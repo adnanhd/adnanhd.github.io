@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#sensor-readings">Sensor readings</a><a href="#calibration">Calibration</a><a href="#six-sensors-one-pose">Six sensors, one pose</a><a href="#physics">Physics</a><a href="#extra-sensors">Extra sensors</a><a href="#results">Results</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#sensor-readings">Sensor readings</a><a href="#calibration">Calibration</a><a href="#six-sensors-one-pose">Six sensors, one pose</a><a href="#physics">Physics</a><a href="#extra-sensors">Extra sensors</a><a href="#results">Results</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Sparse Inertial Motion Capture: IMU Models, Orientation, and Sensor Fusion</h1>
             <div class="blog-meta">IMU-based pose estimation from sparse sensors</div>
             <article class="blog-body">
@@ -420,7 +420,7 @@ href="https://doi.org/10.1109/CVPR52733.2024.00215">https://doi.org/10.1109/CVPR
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
+        <script defer src="../../assets/js/data.js?v=42b01630"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

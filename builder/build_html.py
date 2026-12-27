@@ -1295,37 +1295,24 @@ def _tl_lab_line(parent):
     return line
 
 
-_TL_EDU = {}  # edu-<id> -> (start, end) as fractional years
-
-
-def _tl_edus(data):
-    """One (key, label) per timelined degree, for the Education menu:
-    B.Sc. 2018-22. Fills _TL_EDU with each degree's years."""
+def _tl_confs(data):
+    """One (key, label) per conference of a selected, timelined, accepted
+    paper, for the Conference menu: ICRA 2026."""
     out = []
-    for item in (data.get("education") or {}).get("education") or []:
-        if not (item.get("timelined") and item.get("id")):
+    for p in (data.get("publications") or {}).get("papers") or []:
+        if not (p.get("selected") and p.get("timelined") and p.get("kind") == "proceedings"
+                and p.get("stage") != "submitted" and p.get("label")):
             continue
-        s, e = str(item.get("start_date", "")), str(item.get("end_date", ""))
-        end = _date_frac(e) if e[:4].isdigit() else 9999.0
-        _TL_EDU[f"edu-{item['id']}"] = (_date_frac(s), end)
-        deg = item.get("degree", "")
-        short = "Ph.D." if "Doctor" in deg else "M.Sc." if "Master" in deg else "B.Sc." if "Bachelor" in deg else deg
-        years = f"{s[:4]}-{e[2:4]}" if e[:4].isdigit() else f"{s[:4]}-"
-        out.append((f"edu-{item['id']}", f"{short} {years}"))
+        key = "conf-" + p["label"].split()[0].lower()
+        if key not in [k for k, _ in out]:
+            out.append((key, p["label"]))
     return out
 
 
-def _tl_in_edu(start, end, key):
-    lo, hi = _TL_EDU.get(key, (None, None))
-    return lo is not None and start is not None and start <= hi and (end or start) >= lo
-
-
 def _tl_keeps(e, key):
-    """Does the `key` filter keep this event?"""
+    """Does the `key` filter keep this event? conf-x,lab-y keeps what both keep."""
     if not key:
         return True
-    if key.startswith("edu-"):
-        return _tl_in_edu(e.get("_start"), e.get("_end"), key)
     if key.startswith("lab-"):
         return e.get("pos_id") == key[4:]
     if key == "research":
@@ -1337,9 +1324,6 @@ def _tl_keeps_bar(item, key):
     """Does the `key` filter keep this position's bar?"""
     if not key:
         return True
-    if key.startswith("edu-"):
-        return _tl_in_edu(_date_frac(item.get("start_date")),
-                          _date_frac(item.get("end_date")) if str(item.get("end_date", ""))[:4].isdigit() else 9999.0, key)
     if key.startswith("lab-"):
         return item.get("id") == key[4:]
     if key == "research":
@@ -1525,6 +1509,8 @@ def _render_timeline_card(e, top_px, height_px=None, lane=0, lanes=1, slim=False
     if e.get("pos_color"):
         color = e["pos_color"]
     pos_attr = f' data-pos="{esc(e["pos_id"])}"' if e.get("pos_id") else ""
+    if e.get("conf"):
+        pos_attr += f' data-conf="{esc(e["conf"])}"'
     anchor = f"tl-{slugify(e['title'])}"
     slim_cls = " timeline-slim" if slim else ""
 
@@ -1791,6 +1777,7 @@ def render_timeline(data, only=""):
             "awards": paper.get("awards"),
             "meta_rows": meta_rows,
             "lab_line": _tl_lab_line(raw_parents.get(source)),
+            "conf": "conf-" + (paper.get("label") or "?").split()[0].lower(),
             "pos_id": source if source in raw_parents else None,
             "pos_color": pos_colors.get(source),
         })
@@ -2077,28 +2064,25 @@ def render_timeline(data, only=""):
     # (also what the responsive single-column collapse reads top-to-bottom).
     card_events.sort(key=lambda e: e["_end"] or 0, reverse=True)
 
-    # Type-filter chips: plain links to the per-filter builds.
-    def _chip(key, label):
-        href = f"?tab=timeline&filter={key}" if key else "?tab=timeline"
-        active = " active" if key == only else ""
-        return f'<a class="timeline-filter{active}" href="{href}">{label}</a>'
+    # Conference and Affiliation menus: check boxes that hide the cards and
+    # bars outside the ticked ones (timeline_filter.js).
+    def _menu(cls, label, items):
+        boxes = "".join(
+            f'<label{f" style=\"color: {c}\"" if c else ""}><input type="checkbox" value="{k}"> {esc(n)}</label>'
+            for k, n, c in items)
+        return (f'<details class="timeline-menu {cls}"><summary>{label}</summary>'
+                f'<div class="timeline-menu-list">{boxes}</div></details>')
 
-    chips = [_chip("", "All")]
-    edus = _tl_edus(data)
-    if edus:
-        opts = "".join(f'<option value="{k}"{" selected" if k == only else ""}>{esc(n)}</option>' for k, n in edus)
-        chips.append(f'<select class="timeline-edu" aria-label="Education">'
-                     f'<option value="">Education</option>{opts}</select>')
+    chips = []
+    confs = _tl_confs(data)
+    if confs:
+        chips.append(_menu("timeline-conf", "Conference", [(k, n, "") for k, n in confs]))
     labs = _tl_labs(data)
     if labs:
-        opts = "".join(
-            f'<option value="{k}" style="color: {c}"{" selected" if k == only else ""}>{esc(n)}</option>'
-            for k, n, c in labs)
-        chips.append(f'<select class="timeline-lab" aria-label="Lab">'
-                     f'<option value="">Lab</option>{opts}</select>')
+        chips.append(_menu("timeline-lab", "Affiliation", labs))
     controls = (
         f'<div class="timeline-controls">{"".join(chips)}</div>'
-        if len(chips) > 1 else ""
+        if chips else ""
     )
 
     # Emit the per-build lane counts so the CSS computes one uniform
@@ -2583,14 +2567,7 @@ def generate_rss(bio, blogs_data):
 
 
 def render_timeline_views(data):
-    """Every filter's rail, pre-built, in the one page. `?filter=<key>`
-    picks which one is shown; the others sit hidden next to it."""
-    views = [f'<div class="timeline-view" data-filter="">{render_timeline(data)}</div>']
-    for key, _label in _tl_edus(data) + [(k, n) for k, n, _ in _tl_labs(data)]:
-        html = render_timeline(data, only=key)
-        if "timeline-item" not in html:
-            continue                       # nothing under this filter
-        views.append(
-            f'<div class="timeline-view" data-filter="{key}" hidden>{html}</div>')
+    """The timeline and the script of its Conference and Affiliation menus."""
+    views = [f'<div class="timeline-view">{render_timeline(data)}</div>']
     script = (Path(__file__).parent / "timeline_filter.js").read_text()
     return "\n".join(views) + f"\n<script>{script}</script>"

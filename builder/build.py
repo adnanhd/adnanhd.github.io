@@ -225,8 +225,7 @@ def _tab_page(html, tab, depth, plain=False):
     # ?tab=x[&...][#y] -> the file that now holds x
     def link(m):
         target = TAB_PATHS[m.group(1)]
-        rest = (m.group(2) or "").replace("&filter=", "?filter=")
-        rest = rest.replace("&tags=", "?tags=")
+        rest = (m.group(2) or "").replace("&tags=", "?tags=")
         return f'href="{up}{target}{rest}"'
     html = re.sub(r'href="\?tab=(about|cv|blogs|timeline)([^"]*)"', link, html)
     return html

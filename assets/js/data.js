@@ -3,8 +3,6 @@
 
 // Apply the visual state for a page (toggle sections, nav, scroll). Does NOT
 // touch history -- callers decide whether to push/replace the URL.
-// Show the pre-built rail for ?filter=<key>; the others stay hidden.
-// ?filter=<key> picks one of the rails the build already laid out.
 function initTheme() {
   const themeToggle = document.getElementById("theme-toggle");
   const htmlElement = document.documentElement;

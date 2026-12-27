@@ -131,7 +131,7 @@ a {
    (menu, inline tab links, back and skip links), pill buttons and chips,
    disguised author names, or block card wrappers whose whole text would
    turn purple. */
-a:visited:not(.nav-link):not(.nav-link-inline):not(.social-link):not(.pub-link):not(.timeline-link):not(.work-link):not(.blog-link):not(.author-link):not(.timeline-filter):not(.blog-tag-inline):not(.rss-badge):not(.post-card):not(.blog-back):not(.skip-link) {
+a:visited:not(.nav-link):not(.nav-link-inline):not(.social-link):not(.pub-link):not(.timeline-link):not(.work-link):not(.blog-link):not(.author-link):not(.blog-tag-inline):not(.rss-badge):not(.post-card):not(.blog-back):not(.skip-link) {
     color: var(--visited-color);
 }
 
@@ -1242,35 +1242,13 @@ a:hover {
 .timeline-slim::after { top: 14px; }
 .timeline-slim::before { top: 20px; }
 
-/* Type-filter chips above the timeline (mirrors the blog filter row). */
+/* The Conference and Affiliation menus above the timeline. */
 .timeline-controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 16px;
     margin: 0 auto 20px;
     max-width: 920px;
-}
-.timeline-filter {
-    /* links to the pre-built per-filter rails, styled as chips */
-    display: inline-block;
-    text-decoration: none;
-    padding: 4px 12px;
-    font-size: 0.82em;
-    color: var(--text-secondary);
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
-    cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-}
-.timeline-filter:hover {
-    border-color: var(--accent-color);
-    color: var(--accent-color);
-}
-.timeline-filter.active {
-    color: #fff;
-    background: var(--accent-color);
-    border-color: var(--accent-color);
 }
 
 /* Visual polish: light up a card's border on hover (the dot already
@@ -5150,17 +5128,25 @@ html {
 .widget > .widget-try,
 .widget:has(> .widget-try) > .widget-expand { top: 8px; }
 
-/* The Lab menu beside the timeline chips, styled as one more chip. */
-.timeline-lab {
-    padding: 4px 10px;
-    font: inherit;
-    font-size: 0.82em;
-    color: var(--text-primary);
-    background: var(--bg-secondary);
+/* The Conference and Affiliation menus: a word that opens a list of check boxes. */
+.timeline-menu { position: relative; font-size: 0.85em; color: var(--text-secondary); }
+.timeline-menu > summary { list-style: none; cursor: pointer; }
+.timeline-menu > summary::-webkit-details-marker { display: none; }
+.timeline-menu > summary::after { content: " \25BE"; }
+.timeline-menu.active > summary { color: var(--text-primary); font-weight: 600; }
+.timeline-menu-list {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    padding: 4px 8px;
+    background: var(--bg-primary);
     border: 1px solid var(--border-color);
-    border-radius: 999px;
-    cursor: pointer;
+    white-space: nowrap;
 }
+.timeline-menu-list label { display: block; cursor: pointer; }
+.timeline-menu-list label:has(input:disabled) { opacity: 0.45; cursor: default; }
+.timeline-item[hidden], .tl-posbar[hidden] { display: none !important; }
 
 /* A paper card of the timeline: date and venue with badges, title, authors, lab. */
 .timeline-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
