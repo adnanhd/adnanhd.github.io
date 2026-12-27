@@ -262,14 +262,15 @@ function initLinkableHeaders() {
 }
 
 function initTimelineAnchors() {
-  // Year pills and month labels are deep-linkable: clicking one puts
-  // ?tab=timeline#<id> in the address bar, same as the section headers.
-  document.querySelectorAll(".timeline-year-label[id], .timeline-month-label[id]").forEach(function (el) {
+  // Year pills are deep-linkable: clicking one puts #<year> in the address
+  // bar and goes to the top of that year, as opening the link does.
+  document.querySelectorAll(".timeline-year-label").forEach(function (el) {
     el.style.cursor = "pointer";
     el.title = "Copy link to this point";
     el.addEventListener("click", function () {
-      history.replaceState(null, "", window.location.search + "#" + el.id);
-      el.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+      const start = document.getElementById(el.dataset.year);
+      history.replaceState(null, "", window.location.search + "#" + start.id);
+      start.scrollIntoView({ behavior: scrollBehavior() });
     });
   });
 }

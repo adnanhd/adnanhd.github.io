@@ -1309,27 +1309,6 @@ def _tl_confs(data):
     return out
 
 
-def _tl_keeps(e, key):
-    """Does the `key` filter keep this event? conf-x,lab-y keeps what both keep."""
-    if not key:
-        return True
-    if key.startswith("lab-"):
-        return e.get("pos_id") == key[4:]
-    if key == "research":
-        return e["type"] in _TL_RESEARCH_TYPES
-    return e["type"] == key
-
-
-def _tl_keeps_bar(item, key):
-    """Does the `key` filter keep this position's bar?"""
-    if not key:
-        return True
-    if key.startswith("lab-"):
-        return item.get("id") == key[4:]
-    if key == "research":
-        return item.get("_section") in _TL_POSITION_TYPES
-    return key == "degree" and item.get("_section") == "education"
-
 def _timeline_exp_event(item, ev_type):
     """Build a timeline event from an education/experience/research record.
     The entry's required `id` is the key a publication's `source:` names,
@@ -1404,34 +1383,20 @@ def _render_nested_pub(paper):
 # rendered content exceeds the natural year-derived spacing.
 _TIMELINE_YEAR_PX = 120
 INDENT_STEP = 22  # px a left card steps in per lab
-_TIMELINE_GAP_PX = 44  # min vertical gap between consecutive cards
 
 
-def _estimate_card_height(e, slim=False):
+def _estimate_card_height(e):
     """Rough px-height of a rendered timeline card. Used to push later
     cards down when their natural date position would collide. Tuned to
     over-estimate slightly (better to have a bit of breathing room than
     to clip)."""
-    if slim:
-        pad = 14            # 7px * 2 vertical padding
-        date_h = 17
-        title_lh = 19
-        text_lh = 17
-        title_cpl = 30      # chars per line; conservative for ~280px width
-        text_cpl = 40
-    else:
-        pad = 24
-        date_h = 16
-        title_lh = 18
-        text_lh = 16
-        # Multi-lane left side: with the 0.9em title / 0.78em text a
-        # ~250px lane fits ~25 title chars and ~32 text chars per line.
-        # Anything bigger here undercounts wraps and the per-lane
-        # post-pass leaves siblings overlapping.
-        # Single wide publication lane (~420px): generous lines.
-        shrink = 1 - e.get("_indent", 0) / 440  # an indented card is narrower
-        title_cpl = int(56 * shrink)   # the ~440px card of one lane
-        text_cpl = int(72 * shrink)
+    pad = 24
+    date_h = 16
+    title_lh = 18
+    text_lh = 16
+    shrink = 1 - e.get("_indent", 0) / 440  # an indented card is narrower
+    title_cpl = int(56 * shrink)            # characters a line, on a ~440px card
+    text_cpl = int(72 * shrink)
     if e["type"] != "publication" and not e.get("news_text"):
         pad = 4             # an open card: no box, no links or meta rows, dated notes
     h = pad + date_h + 4
@@ -1497,7 +1462,7 @@ def _date_frac(date_str):
     return None
 
 
-def _render_timeline_card(e, top_px, height_px=None, lane=0, lanes=1, slim=False,
+def _render_timeline_card(e, top_px, height_px=None, lane=0, lanes=1,
                           bar_off=None, bar_top=None, dz=0.0, track=0):
     """Render a single timeline card with absolute positioning + lane info."""
     side, color = _TIMELINE_TYPE_META.get(e["type"], ("right", "var(--accent-color)"))
@@ -1507,7 +1472,6 @@ def _render_timeline_card(e, top_px, height_px=None, lane=0, lanes=1, slim=False
     if e.get("conf"):
         pos_attr += f' data-conf="{esc(e["conf"])}"'
     anchor = f"tl-{slugify(e['title'])}"
-    slim_cls = " timeline-slim" if slim else ""
 
     # A paper that carries a news line answers the News filter too;
     # jobs and research projects share the Positions chip.
@@ -1594,7 +1558,7 @@ def _render_timeline_card(e, top_px, height_px=None, lane=0, lanes=1, slim=False
         style += f" min-height: {height_px:.1f}px;"
     plain_cls = "" if e["type"] == "publication" else " timeline-plain"
     card_html = (
-        f'<div id="{anchor}" class="timeline-item timeline-{e["type"]} timeline-{side}{slim_cls}{plain_cls}{news_cls}"{pos_attr} '
+        f'<div id="{anchor}" class="timeline-item timeline-{e["type"]} timeline-{side}{plain_cls}{news_cls}"{pos_attr} '
         f'style="{style}">{"".join(body)}</div>'
     )
 
@@ -1672,7 +1636,7 @@ def position_colors(data):
     return raw_parents, pos_colors
 
 
-def render_timeline(data, only=""):
+def render_timeline(data):
     """Cartesian timeline: vertical axis is time, absolute Y per event.
     Range entries (B.Sc., M.Sc., experience positions) get min-height
     proportional to their duration so they visibly span their years.
@@ -1800,141 +1764,25 @@ def render_timeline(data, only=""):
     if not events:
         return ""
 
-    fracs = [e["_end"] for e in events] + [e["_start"] for e in events]
-    top_year = int(max(fracs)) + 1
-    bot_year = int(min(fracs))
-
     # Everything on the timeline is atomic now; ranges survive only as
     # the degree cards on the right. All atomic cards (papers, news
     # moments) share the wide left column.
     card_events = events
-    # A filter page (timeline/<key>/) lays out only the events its chip
-    # keeps, so the rail collapses instead of holding the gaps. The chip
-    # row always lists every filter, whichever page you are on.
-    chip_types = {e["type"] for e in card_events}
-    if chip_types & set(_TL_RESEARCH_TYPES):
-        chip_types.add("research")
-    if only:
-        card_events = [e for e in card_events if _tl_keeps(e, only)]
-
     for e in card_events:
         if e.get("pos_id") and not e.get("pos_color"):
             e["pos_color"] = pos_colors.get(e["pos_id"])
 
-    left, right = [], []
-    for e in card_events:
-        side, _ = _TIMELINE_TYPE_META.get(e["type"], ("right", ""))
-        (left if side == "left" else right).append(e)
-
-    # ---- Lane assignment for both sides (greedy interval colouring).
-    # Range events that overlap in time get parallel lanes so they don't
-    # collide horizontally. Point events get a tiny `pad` so even
-    # same-date pubs don't share a lane.
-    def assign_lanes(group, pad=0.1):
-        sorted_g = sorted(group, key=lambda e: e["_start"])
-        lane_ends = []
-        for e in sorted_g:
-            s, en = e["_start"], max(e["_end"], e["_start"] + pad)
-            for i in range(len(lane_ends)):
-                if lane_ends[i] <= s:
-                    lane_ends[i] = en
-                    e["_lane"] = i
-                    break
-            else:
-                e["_lane"] = len(lane_ends)
-                lane_ends.append(en)
-        return max(len(lane_ends), 1)
-
-    # The left side is type-banded: employment hugs the axis (lane 0
-    # upward), everything else (research, orphan pubs, awards) sits in
-    # the lanes further out. Overlapping employment spans still fan out
-    # into their own sub-lanes before the rest begin.
-    # One wide lane for the publication cards; the per-lane post-pass
-    # stacks same-year papers vertically.
-    for e in left:
-        e["_lane"] = 0
-    # Both sides always claim their width, empty or not: the rail has to
-    # stay at the same x in every filter's view, or it jumps as you switch.
-    n_left = 1
-    # Right side is a single column: degree cards and education news
-    # stack; the per-lane post-pass resolves any vertical overlap.
-    for e in right:
-        e["_lane"] = 0
-    n_right = 1
-
-    # ---- VARIABLE-BAND LAYOUT: every year gets its own band whose
-    # height is just enough to hold the densest column's content for
-    # that year. All columns share these band positions, so a 2024
-    # paper on the left and a 2024 internship on the right land in the
-    # same vertical region as the 2024 year label. Years with no events
-    # collapse to a small minimum band; years with three concurrent
-    # papers grow accordingly. This is the "auto-fit" the user asked
-    # for: no wasted whitespace, year labels stay locked to their events.
-    from collections import defaultdict as _dd
-    GAP = _TIMELINE_GAP_PX
-    # MIN_BAND = baseline year-band height. Years with no events still
-    # take a visible slice of rail at this size.
-    # BAND_CAP  = ceiling per year. A short-span dense card (e.g. SIPLab:
-    # 2 pubs in 3 months -> would demand ~1100 px / year if uncapped)
-    # would otherwise blow the canvas up. Past the cap, the extra
-    # content is absorbed by per-lane stacking instead of by year
-    # inflation: the card extends downward, the post-pass bumps its
-    # in-lane neighbour clear of the bottom.
-    MIN_BAND = 90
-    BAND_CAP = 300
-    MIN_GAP_BELOW_YEAR = 8
-
-    # Group both sides by lane. Each lane within a side acts as an
-    # independent column for the variable-band content-fit calc.
-    left_lane_groups = _dd(list)
-    for e in left:
-        left_lane_groups[e.get("_lane", 0)].append(e)
-    right_lane_groups = _dd(list)
-    for e in right:
-        right_lane_groups[e.get("_lane", 0)].append(e)
-
-    # `slim` flag controls the typography/padding of point cards. Range
-    # cards never use slim. Only standalone publications (rare now that
-    # most pubs nest into a parent via `source:`) get slim treatment.
-    def _is_slim(e):
-        return False  # publications are primary cards now, never slim
-
-        return e["type"] == "publication"
-
-    columns = (
-        [(g, False) for g in left_lane_groups.values()]
-        + [(g, False) for g in right_lane_groups.values()]
-    )
-
-    # ---- ASYNC AXIS LAYOUT -------------------------------------------
-    # The axis is monotone in time but deliberately non-linear: busy
-    # stretches expand to hold their cards, quiet stretches collapse to
-    # a minimum step. Cards anchor at their date on this warped axis;
-    # events from the same moment simply stack. No fixed year bands, no
-    # dead whitespace, no card drifting into a foreign year.
-    GAP = _TIMELINE_GAP_PX
-    MIN_STEP = 26        # px between consecutive distinct dates
-    MIN_YEAR_SEG = 150   # room for all twelve month labels even in an empty year
-    TOP_PAD = 34
-
-    for idx, (col, _) in enumerate(columns):
-        for e in col:
-            e["_colkey"] = idx
-            e["_est_h"] = _estimate_card_height(e, slim=_is_slim(e))
-
-    # ---- CALENDAR-BLOCK LAYOUT ---------------------------------------
-    # Years are blocks, newest first. Inside a block the year pill is
-    # the header and the months run Jan -> Dec downwards, each month a
-    # header with its cards beneath it (earliest day first). Busy
-    # months stretch, empty months collapse to MIN_MONTH.
-    GAP = _TIMELINE_GAP_PX
+    # ---- LAYOUT --------------------------------------------------------
+    # Time runs down the rail, newest first, every month MIN_MONTH tall, a
+    # year pill between December and the January above it. A dot stands on
+    # its date. Papers hang on the left, everything else on the right; a
+    # card moves off its dot to clear its neighbours and a Z arm joins them.
     MIN_MONTH = 16
-    YEAR_GAP = 26    # from a year pill to December's line
-    PILL_GAP = 26    # from February's line to the year pill
-    PILL_CLEAR = 26  # half a year pill plus a dot: a January dot below it
-    TOP_PAD = 34
-    DOT_LIFT = 25   # dot centre sits this far below a card's top edge
-    CARD_GAP = 16   # between two cards of a column
+    YEAR_GAP = 26    # from a year pill to the month line on either side
+    JAN_GAP = 34     # from a pill to its January, whose late days stay clear of it
+    DOT_LIFT = 25    # dot centre sits this far below a card's top edge
+    CARD_GAP = 16    # between two cards of a column
+    n_left = n_right = 1    # one column a side, kept even when empty
 
     # Each lab's publications share one indent, newest lab flush left.
     labs = []
@@ -1945,10 +1793,9 @@ def render_timeline(data, only=""):
         if e["type"] == "publication" and e.get("pos_id") in labs:
             e["_indent"] = labs.index(e["pos_id"]) * INDENT_STEP
 
-    for idx, (col, _) in enumerate(columns):
-        for e in col:
-            e["_colkey"] = idx
-            e["_est_h"] = _estimate_card_height(e, slim=_is_slim(e))
+    for e in card_events:
+        e["_colkey"] = _TIMELINE_TYPE_META.get(e["type"], ("right", ""))[0]
+        e["_est_h"] = _estimate_card_height(e)
 
     # Year range covers cards AND position spans (for the bars).
     span_dates = []
@@ -1963,28 +1810,13 @@ def render_timeline(data, only=""):
     # The newest year runs only up to its newest month, with no pill above.
     top_month = min(int((max(all_fracs) - yr_max) * 12 + 1e-6) + 1, 12)
 
-    # Events keyed by (year, month), day-sorted ascending.
-    from collections import defaultdict as _dd2
-    by_month = _dd2(list)
-    for e in card_events:
-        Y = int(e["_end"])
-        M = int((e["_end"] - Y) * 12 + 1e-6) + 1
-        M = min(max(M, 1), 12)
-        by_month[(Y, M)].append(e)
-    for g in by_month.values():
-        g.sort(key=lambda e: e["_end"], reverse=True)  # later days first
+    def _month(d):
+        """(year, month) of a fractional year."""
+        return int(d), min(int((d - int(d)) * 12 + 1e-6) + 1, 12)
 
-    year_label_y = {}
-    month_header_y = {}
-    cursor = 0.0
-
-    DAY_SPAN = 4    # a month's last day this far above its line, its first below
-
-    def _day_px(d):
-        """Px from a month's line to a day of it, given as a fractional year;
-        None for a date without a day."""
-        f = (d * 12) % 1
-        return (0.5 - f) * 2 * DAY_SPAN if 0.01 < f < 0.99 else None
+    by_month = {}
+    for e in sorted(card_events, key=lambda e: e["_end"], reverse=True):
+        by_month.setdefault(_month(e["_end"]), []).append(e)
 
     def _day(e):
         """The day of the month an event ends on, 0 when its date has none."""
@@ -1992,49 +1824,45 @@ def render_timeline(data, only=""):
         return int(m[1]) if m else 0
 
     def _place(line, events):
-        """Put a month's dots beside its label, each on its day; one without
-        a day joins the dot of its lab or else of that month. A column's dots
-        keep MIN_MONTH apart. Returns the line the next month counts from."""
-        dots, placed = {}, []
-        for e in sorted(events, key=lambda e: not _day(e)):
-            ck = e.get("_colkey")
+        """Put a month's dots on their days: the label marks the first of the
+        month and the label above it the first of the next.
+        A dayless dot goes with the dated one of its lab, or else of that
+        month, and next to it when both stand in one column."""
+        dated = [e for e in events if _day(e)]
+        for e in dated:
+            e["_dot_px"] = line - (_day(e) - 1) / 31 * MIN_MONTH
+        used = {}
+        for e in dated:
+            used.setdefault(e.get("_colkey"), []).append(e["_dot_px"])
+        for e in events:
             if _day(e):
-                y = line + (16 - _day(e)) / 15 * DAY_SPAN
-            else:
-                kin = [o for o in placed if o.get("pos_id") and o.get("pos_id") == e.get("pos_id")]
-                y = (kin or placed)[0]["_dot_px"] if placed else line
-            e["_dot_px"] = max(y, dots.get(ck, y))
-            dots[ck] = e["_dot_px"] + MIN_MONTH
-            placed.append(e)
-        rows = max((round((e["_dot_px"] - line) / MIN_MONTH) for e in events), default=0)
-        return line + rows * MIN_MONTH
+                continue
+            kin = sorted(dated, key=lambda o: o.get("pos_id") != e.get("pos_id"))
+            y = kin[0]["_dot_px"] if kin else line
+            own = used.setdefault(e.get("_colkey"), [])
+            while any(abs(y - o) < 7 for o in own):
+                y += 8
+            e["_dot_px"] = y
+            own.append(y)
 
-    # Newest year on top. Each pill heads its own year; beneath it the
-    # months run Dec -> Jan, so time descends the page without a break.
-    # Every month is MIN_MONTH tall: the rail never opens up for a card, the
-    # cards move off their dates instead.
-    carry = -1e9      # lowest dot of the block above, which Dec must clear
+    year_label_y = {}
+    month_header_y = {}
+    y = YEAR_GAP - MIN_MONTH
     for Y in range(yr_max, yr_min - 1, -1):
-        cursor = max(cursor, TOP_PAD - 34)
-        # The pill above a block is the BOUNDARY: start of year Y+1,
-        # end of year Y - months below it belong to year Y.
-        if Y < yr_max:
-            year_label_y[Y + 1] = cursor
-        prev = max(cursor + YEAR_GAP - MIN_MONTH, carry)  # Dec: YEAR_GAP below
         for M in range(top_month if Y == yr_max else 12, 1, -1):
-            evs = by_month.get((Y, M), [])
-            line = prev + MIN_MONTH
-            month_header_y[(Y, M)] = line
-            prev = _place(line, evs)
-        # January owns no label of its own: its line IS the year pill.
-        # Its cards hang just below the pill, so their dot is not hidden
-        # under it.
-        evs = by_month.get((Y, 1), [])
-        jan_y = prev + PILL_GAP
-        month_header_y[(Y, 1)] = jan_y
-        cursor = jan_y
-        carry = _place(jan_y + PILL_CLEAR, evs) if evs else jan_y
-    year_label_y[yr_min] = cursor  # closing boundary sits on the last Jan line
+            y += MIN_MONTH
+            month_header_y[(Y, M)] = y
+            _place(y, by_month.get((Y, M), []))
+        # January's line is the year pill; its events hang below it.
+        y += YEAR_GAP
+        month_header_y[(Y, 1)] = year_label_y[Y] = y
+        if (Y, 1) in by_month:
+            y += JAN_GAP
+            _place(y, by_month[(Y, 1)])
+        else:
+            y += YEAR_GAP - MIN_MONTH
+    last_pill = year_label_y[yr_min]
+
     # Each column's cards take the order-keeping, non-overlapping tops
     # nearest their dots (least squares, pool adjacent violators), above or
     # below; a Z arm joins a card to its dot.
@@ -2042,7 +1870,7 @@ def render_timeline(data, only=""):
     for e in card_events:
         cols.setdefault(e.get("_colkey"), []).append(e)
     for col in cols.values():
-        col.sort(key=lambda e: e["_dot_px"])
+        col.sort(key=lambda e: (e["_dot_px"], -e["_end"]))
         off, acc = [], 0.0
         for e in col:
             off.append(acc)
@@ -2072,20 +1900,13 @@ def render_timeline(data, only=""):
                 meets = last and min(arm, dot) < last[1] + 6 and max(arm, dot) > last[0] - 6
                 e["_track"] = last[2] + 1 if meets else 0
                 last = (min(arm, dot), max(arm, dot), e["_track"])
-    cursor += 8
-    order = card_events
-    bottom = max((e["_top_px"] + e["_est_h"] for e in order), default=TOP_PAD)
-    total_h = int(max(bottom, cursor) + 40)
+    bottom = max((e["_top_px"] + e["_est_h"] for e in card_events), default=0)
+    total_h = int(max(bottom, last_pill + 8) + 40)
 
     def _y_at_date(d):
-        """Date -> y inside its own year block (piecewise per month)."""
-        Y = int(d)
-        M = int((d - Y) * 12 + 1e-6) + 1
-        M = min(max(M, 1), 12)
-        top = month_header_y.get((Y, M))
-        if top is None:
-            return None
-        return top + (_day_px(d) or 0.0)
+        """Rail y of a fractional year, None off the rail."""
+        line = month_header_y.get(_month(d))
+        return line if line is None else line - (d * 12 + 1e-6) % 1 * MIN_MONTH
 
     # Render newest end first so DOM order matches visual stacking
     # (also what the responsive single-column collapse reads top-to-bottom).
@@ -2143,7 +1964,7 @@ def render_timeline(data, only=""):
             # the label stands there, beside their dots, when it has any.
             if by_month.get((Y, 1)):
                 parts.append(f'<div class="timeline-month-label" '
-                             f'style="top: {ty + PILL_CLEAR:.1f}px">Jan</div>')
+                             f'style="top: {ty + JAN_GAP:.1f}px">Jan</div>')
             continue
         parts.append(
             f'<div class="timeline-month-tick" style="top: {ty:.1f}px"></div>')
@@ -2153,8 +1974,11 @@ def render_timeline(data, only=""):
 
     for y, y_pos in year_label_y.items():
         parts.append(
-            f'<div id="{y}" class="timeline-year-label" style="top: {y_pos:.1f}px">{y}</div>'
+            f'<div class="timeline-year-label" data-year="{y}" style="top: {y_pos:.1f}px">{y}</div>'
         )
+        # The pill closes its year from below; #2023 leads to where it opens.
+        parts.append(f'<span id="{y}" class="timeline-year-anchor" '
+                     f'style="top: {year_label_y.get(y + 1, -18.0) + 18:.1f}px"></span>')
 
     # Position bars: one thin vertical bar per employment / research
     # span, colour-matched to that position's publications, fanned out
@@ -2164,7 +1988,7 @@ def render_timeline(data, only=""):
     # over the months it covers inside that block.
     spans = []
     for pid, item in raw_parents.items():
-        if not _tl_keeps_bar(item, only) or not item.get("timelined"):
+        if not item.get("timelined"):
             continue  # a bar only for a position that has its card
         sfrac = _date_frac(item.get("start_date"))
         efrac = _date_frac(item.get("end_date")) or sfrac
@@ -2221,14 +2045,13 @@ def render_timeline(data, only=""):
         side, color = _TIMELINE_TYPE_META.get(e["type"], ("right", ""))
         top_px = e["_top_px"]
         n_lanes = n_left if side == "left" else n_right
-        slim = _is_slim(e)
         # est_h only spaces siblings during layout; the rendered card
         # keeps its natural CSS height, so an over-estimate leaves air
         # between cards, never dead space inside one.
         height_px = None
         parts.append(_render_timeline_card(
             e, top_px, height_px, lane=e.get("_lane", 0), lanes=n_lanes,
-            slim=slim, bar_off=bar_offsets.get(e.get("pos_id")),
+            bar_off=bar_offsets.get(e.get("pos_id")),
             bar_top=bar_tops.get(e.get("pos_id")),
             dz=top_px + DOT_LIFT - e.get("_dot_px", top_px + DOT_LIFT),
             track=e.get("_track", 0),

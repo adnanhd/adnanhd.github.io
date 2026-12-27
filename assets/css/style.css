@@ -892,7 +892,7 @@ a:hover {
     /* level with the month's dots; an arm breaks off on either side of it */
     right: calc(100% - var(--rail-x) + 11px);
     padding: 0 2px;
-    line-height: 1.2;
+    line-height: 0.85;
     transform: translateY(-50%);
     background: var(--bg-primary);
     font-size: 0.58em;
@@ -913,6 +913,7 @@ a:hover {
     z-index: 0;
 }
 
+.timeline-year-anchor { position: absolute; scroll-margin-top: 12px; }
 .timeline-year-label {
     position: absolute;
     left: var(--rail-x);
@@ -1272,6 +1273,7 @@ a:hover {
     .timeline::before,
     .timeline-month-tick,
     .timeline-month-label,
+    .timeline-year-anchor,
     .timeline-year-label,
     .tl-posbar,
     .rail-marker {
@@ -5215,7 +5217,7 @@ html {
     box-sizing: border-box;
 }
 .tl-posbar.pos-hot { width: 4px; margin-left: -2px; }
-.rail-marker-right::before { z-index: 1; box-shadow: 0 -2px 0 var(--bg-primary), 0 2px 0 var(--bg-primary); background: var(--dot-color, var(--border-color)); }
+.rail-marker-right::before { z-index: 1; background: var(--dot-color, var(--border-color)); }
 
 /* Blog views */
 .blog-views { font-size: 0.9em; color: var(--text-secondary); margin: 8px 0 12px; }
@@ -5252,7 +5254,6 @@ html {
     width: calc(var(--left-gap) - var(--zx) + 2px + var(--lane-ratio) * (var(--left-side-w) + var(--lane-gap)));
 }
 .rail-marker-z .rail-dot-hit { top: calc(11px - var(--dz)); }
-.rail-marker-z::before { box-shadow: none; }   /* its halo would cut the climb */
 /* A card moved above its date: the arm climbs from the dot to the card. */
 .rail-marker-zup .rail-z {
     top: 24px;
