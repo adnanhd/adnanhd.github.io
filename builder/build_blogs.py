@@ -258,8 +258,8 @@ BLOG_SHELL = """<!doctype html>
         <script type="application/ld+json">
 {json_ld}
         </script>
-        <link rel="stylesheet" href="../../assets/css/vendor.css" />
-        <link rel="stylesheet" href="../../assets/css/style.css" />
+        <link rel="stylesheet" href="../../{vendor_css}" />
+        <link rel="stylesheet" href="../../{style_css}" />
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
@@ -315,6 +315,7 @@ def build_blog(spec):
         title=spec.title, title_attr=escape(spec.title),
         description_attr=escape(spec.description), meta=spec.meta, body=body,
         url=url, og_image=og_image, json_ld=json_ld, contents=contents_html(body),
+        vendor_css=versioned("assets/css/vendor.css", BASE_DIR), style_css=versioned("assets/css/style.css", BASE_DIR),
         # the site's top menu, column and footer, as on the paper pages
         top=PLAIN_TOP, bottom=PLAIN_BOTTOM.format(name=AUTHOR, js=versioned("assets/js/data.js", BASE_DIR)),
     )

@@ -21,7 +21,7 @@ from .build_config import (
     SECONDARY_CATEGORIES,
     URL_TEMPLATES,
 )
-from .build_utils import apa_year, badge, certificate_line, cite, esc, format_date, logo_size, highlight_author, highlight_author_span, linkify_names_html, paper_groups, parse_date, section_runs, slugify, versioned, web_links, PRINTED_LINKS
+from .build_utils import apa_year, badge, certificate_line, cite, esc, format_date, logo_size, highlight_author, highlight_author_span, linkify_names_html, paper_groups, parse_date, section_runs, slugify, versioned, web_image, web_links, PRINTED_LINKS
 
 
 # ---------------------------------------------------------------------------
@@ -465,7 +465,7 @@ def render_publication_card(paper):
                 f'preload="metadata" aria-label="{esc(paper["title"])}"></video>'
             )
         else:  # png / jpg / gif / webp all render through <img>
-            tag = f'<img src="{esc(versioned(media))}" alt="{esc(paper["title"])}" loading="lazy" />'
+            tag = f'<img src="{esc(web_image(media))}" alt="{esc(paper["title"])}" loading="lazy" />'
         parts.append(f'<div class="publication-image">{tag}</div>')
     parts.append("</div>")
 
@@ -664,13 +664,13 @@ def render_plain_publication(paper):
             thumb = (f'<video src="{esc(media)}" muted playsinline preload="metadata" '
                      f'aria-label="{esc(paper["title"])}"></video>')
         else:
-            thumb = (f'<img src="{esc(versioned(media))}" alt="{esc(paper["title"])}" '
+            thumb = (f'<img src="{esc(web_image(media))}" alt="{esc(paper["title"])}" '
                      f'data-caption="{esc(paper.get("image_caption", ""))}" />')
             motion = paper.get("image_motion")
             if motion:
                 # the animation in the list, the still for who wants less motion
                 # and as what opens at full size
-                still = esc(versioned(media))
+                still = esc(web_image(media))
                 thumb = (f'<picture><source srcset="{still}" media="(prefers-reduced-motion: reduce)" />'
                          + thumb.replace(f'src="{still}"', f'src="{esc(versioned(motion))}" data-full="{still}"') + "</picture>")
     href = _plain_title_href(paper)

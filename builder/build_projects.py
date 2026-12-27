@@ -15,7 +15,7 @@ from pathlib import Path
 
 from .build_config import BASE_DIR
 from .build_html import _timeline_exp_event, home_config, position_colors, render_tags
-from .build_utils import link_whole_citations, BIBTEX_DIR, badge, contents_html, esc, file_hash, format_date, link_headings, slugify, versioned, web_links
+from .build_utils import link_whole_citations, BIBTEX_DIR, badge, contents_html, esc, format_date, link_headings, slugify, versioned, web_image, web_links
 
 PROJECT_SHELL = """<!doctype html>
 <html lang="en" data-root="../../"{motion}>
@@ -25,25 +25,10 @@ PROJECT_SHELL = """<!doctype html>
         <meta name="description" content="{description}" />
         {head}
         <title>{title} - Adnan Harun Dogan</title>
-        <link rel="stylesheet" href="../../assets/css/vendor.css" />
-        <link rel="stylesheet" href="../../assets/css/style.css?v={css_v}" />
+        <link rel="stylesheet" href="../../{vendor_css}" />
+        <link rel="stylesheet" href="../../{style_css}" />{widget_css}
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
-        <script>
-            window.MathJax = {{
-                tex: {{ tags: "ams" }},
-                startup: {{ pageReady: () => MathJax.startup.defaultPageReady().then(() => {{
-                    // for a reader view, which drops what has "menu" in its class name
-                    // and has no numbered row of an equation, only plain ones
-                    document.querySelectorAll("mjx-container").forEach((e) => {{ e.className = "MathJax"; }});
-                    document.querySelectorAll("mlabeledtr").forEach((e) => {{
-                        const row = document.createElementNS(e.namespaceURI, "mtr");
-                        row.append(...Array.from(e.children).slice(1), e.children[0]);
-                        e.replaceWith(row);
-                    }});
-                }}) }},
-            }};
-        </script>
-        <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+        {libs}
     </head>
     <body>
         {top}
@@ -63,11 +48,31 @@ PROJECT_SHELL = """<!doctype html>
             else if (window.matchMedia("(prefers-color-scheme: dark)").matches)
                 document.documentElement.setAttribute("data-theme", "dark");
         </script>
-        <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
-        <script>if (window.hljs) hljs.highlightAll();</script>
+        {code}
     </body>
 </html>
 """
+
+
+# Loaded only by a page that has a formula, and by one that has a code block.
+MATH = """<script>
+            window.MathJax = {
+                tex: { tags: "ams" },
+                startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => {
+                    // for a reader view, which drops what has "menu" in its class name
+                    // and has no numbered row of an equation, only plain ones
+                    document.querySelectorAll("mjx-container").forEach((e) => { e.className = "MathJax"; });
+                    document.querySelectorAll("mlabeledtr").forEach((e) => {
+                        const row = document.createElementNS(e.namespaceURI, "mtr");
+                        row.append(...Array.from(e.children).slice(1), e.children[0]);
+                        e.replaceWith(row);
+                    });
+                }) },
+            };
+        </script>
+        <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>"""
+CODE = """<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+        <script>if (window.hljs) hljs.highlightAll();</script>"""
 
 
 # With home.layout: plain a project page sits in the site's one column
@@ -194,9 +199,9 @@ def _figure(src, caption, alt, floats=None, name="", side=False):
             if not (BASE_DIR / needed).exists():
                 raise ValueError(f"the widget {widget} has no {needed}")
         return (f'<figure class="project-figure{ident}><div class="widget" data-widget="{esc(widget)}"></div>'
-                f'<img class="widget-still" loading="lazy" src="../../{esc(versioned(still, BASE_DIR))}" alt="{esc(alt)}" />{below}</figure>')
+                f'<img class="widget-still" loading="lazy" src="../../{esc(web_image(still, BASE_DIR))}" alt="{esc(alt)}" />{below}</figure>')
     return (f'<figure class="project-figure{ident}>'
-            f'<img class="project-image" src="../../{esc(versioned(src, BASE_DIR))}" '
+            f'<img class="project-image" src="../../{esc(web_image(src, BASE_DIR))}" '
             f'alt="{esc(alt)}" data-caption="{esc(said)}" />{below}</figure>')
 
 
@@ -548,11 +553,14 @@ def _write(slug, *, title, meta, description, back, back_label,
     for script in ["widget"] * bool(widgets) + [f"widgets/{w}" for w in widgets]:
         src = versioned(f"assets/js/{script}.js", BASE_DIR)
         head += f'\n        <script defer src="../../{esc(src)}"></script>'
+    has_math = re.search(r"\\\(|\\\[|\$\$|\\begin\{", image + body)
     body = link_headings(body)
     page = PROJECT_SHELL.format(
+        widget_css=f'\n        <link rel="stylesheet" href="../../{versioned("assets/css/widget.css", BASE_DIR)}" />' if widgets else "",
+        libs=MATH if has_math or widgets else "", code=CODE if re.search(r'<code class="language-(?!plaintext)', body) else "",
         title=esc(title), meta=meta, description=esc(description),
         back=back, back_label=back_label,
-        css_v=file_hash(BASE_DIR / "assets" / "css" / "style.css"),
+        vendor_css=versioned("assets/css/vendor.css", BASE_DIR), style_css=versioned("assets/css/style.css", BASE_DIR),
         image=image, body=body, contents=contents_html(body), motion=motion, head=head,
         page_class=f" {page_class}" if page_class else "",
         links_top=_links_html(links, badges) if links_first else "",

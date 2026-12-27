@@ -12,7 +12,7 @@ LINKS = [{"name": "arXiv", "url": "https://arxiv.org/abs/1"}]
 
 
 def page(tmp_path, monkeypatch, **kwargs):
-    (tmp_path / "assets" / "css").mkdir(parents=True)
+    (tmp_path / "assets" / "css").mkdir(parents=True, exist_ok=True)
     (tmp_path / "assets" / "css" / "style.css").write_text("")
     monkeypatch.setattr(build_projects, "BASE_DIR", tmp_path)
     build_projects._write("p", title="T", meta="", description="", back="..", back_label="Back",
@@ -140,8 +140,13 @@ def test_marked_lines_make_one_highlighted_block():
     assert html == '<p>Lead.</p><div class="project-block"><p>The main \\(x\\) result.</p></div><p>Text.</p>'
 
 
-def test_the_page_asks_mathjax_to_number_equations(tmp_path, monkeypatch):
-    assert 'tags: "ams"' in page(tmp_path, monkeypatch)
+def test_math_and_code_libraries_load_only_where_used(tmp_path, monkeypatch):
+    plain = page(tmp_path, monkeypatch, body="<p>text</p>")
+    assert "mathjax" not in plain and "highlight.min.js" not in plain
+    math = page(tmp_path, monkeypatch, body="<p>\\(x\\)</p>")
+    assert 'tags: "ams"' in math and "highlight.min.js" not in math
+    code = page(tmp_path, monkeypatch, body='<pre><code class="language-python">x</code></pre>')
+    assert "highlight.min.js" in code and "mathjax" not in code
 
 
 def test_bold_and_underline_marks_stay_out_of_math():
@@ -264,3 +269,25 @@ def test_a_card_moves_and_opens_the_still_figure():
     assert '<source srcset="assets/img/a.png' in html and 'media="(prefers-reduced-motion: reduce)"' in html
     assert re.search(r'<img src="assets/img/a\.gif[^"]*" data-full="assets/img/a\.png', html)
     assert "<picture>" not in render_plain_publication({**paper, "image_motion": None})
+
+
+def test_webp_copies_equal_their_png():
+    from PIL import Image
+    from builder.build_config import BASE_DIR
+    for copy in (BASE_DIR / "assets" / "img").rglob("*.webp"):
+        with Image.open(copy) as a, Image.open(copy.with_suffix(".png")) as b:
+            assert a.convert("RGB").tobytes() == b.convert("RGB").tobytes(), copy.name
+
+
+def test_web_image_prefers_the_webp_copy(tmp_path):
+    from builder.build_utils import web_image
+    (tmp_path / "a.png").write_bytes(b"png")
+    assert web_image("a.png", tmp_path).startswith("a.png?v=")
+    (tmp_path / "a.webp").write_bytes(b"webp")
+    assert web_image("a.png", tmp_path).startswith("a.webp?v=")
+
+
+def test_a_local_build_keeps_local_papers_off_the_blog_list():
+    from builder.build_utils import load_data
+    titles = [{b["title"] for b in load_data(local=on)["blogs"]["blogs"]} for on in (False, True)]
+    assert titles[0] == titles[1]

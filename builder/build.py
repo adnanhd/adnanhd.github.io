@@ -40,7 +40,7 @@ from . import check_lines
 from .build_projects import generate_project_pages
 from .build_cv import build_cv_pdf
 from .build_resume import build_resume_pdf
-from .build_utils import BIBTEX_DIR, esc, file_hash, load_data
+from .build_utils import BIBTEX_DIR, esc, file_hash, load_data, versioned
 
 
 def main():
@@ -68,7 +68,12 @@ def main():
     # bio.yaml `animations` (default off): the stylesheet only runs hover
     # effects and transitions under data-motion="on".
     motion = ' data-motion="on"' if bio.get("animations") else ""
+    plain = home_config(bio)["layout"] == "plain"
+    sidebar_assets = "" if plain else (
+        f'<link rel="stylesheet" href="{versioned("assets/css/sidebar.css")}" />'
+        f'<script defer src="{versioned("assets/js/sidebar.js")}"></script>')
     replacements = {
+        "{{SIDEBAR_ASSETS}}": sidebar_assets,
         "{{HTML_ATTRS}}": motion,
         "{{HOME}}": render_home(data),
         "{{BLOGS_OPEN_SOURCE}}": render_blogs_open_source(data),
@@ -102,7 +107,6 @@ def main():
     # plain links between real files, so a refresh lands where it should
     # without JavaScript deciding anything.
     # home.layout: plain drops the sidebar on every tab page, not only About.
-    plain = home_config(bio)["layout"] == "plain"
     for tab, out_path, depth in TAB_PAGES:
         page = _tab_page(output, tab, depth, plain=plain)
         out_path.parent.mkdir(parents=True, exist_ok=True)

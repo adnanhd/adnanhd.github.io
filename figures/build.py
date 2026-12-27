@@ -44,6 +44,13 @@ def paper_figures():
                   if p.suffix in (".tex", ".py") and not p.stem.endswith("-style"))
 
 
+def write_webp(png):
+    """The lossless .webp copy of a PNG, which the pages load in its place."""
+    from PIL import Image
+    with Image.open(png) as im:
+        im.save(png.with_suffix(".webp"), lossless=True, quality=100, method=6, exact=True)
+
+
 def build_paper(stem):
     """Make figures/papers/<stem> as a PDF, by pdflatex for a .tex and by
     running a .py with the PDF's path, and render it to its PNG; return an
@@ -63,6 +70,7 @@ def build_paper(stem):
             result = subprocess.run(cmd, cwd=PAPERS, capture_output=True, text=True)
             if result.returncode != 0:
                 return (result.stdout + result.stderr).strip()[-2000:]
+    write_webp(PAPER_IMAGES / f"{stem}.png")
     return None
 
 

@@ -34,6 +34,13 @@ def versioned(path, base=BASE_DIR):
     return f"{path}?v={file_hash(f)}" if f.is_file() else path
 
 
+def web_image(path, base=BASE_DIR):
+    """A figure as a page loads it: its lossless .webp copy beside the .png
+    when there is one (figures/build.py), versioned."""
+    copy = Path(path).with_suffix(".webp")
+    return versioned(copy.as_posix() if (Path(base) / copy).is_file() else path, base)
+
+
 def esc(s):
     """HTML-escape a string."""
     if not s:
@@ -260,7 +267,7 @@ def load_data(local=False):
     pubs["hidden"] = {p["id"] for p in pubs.get("papers") or [] if p.get("local")}
     pubs["papers"], pubs["local_papers"] = split_local(pubs.get("papers") or [], local)
     # the post of a `local: true` paper stays off the public lists and feed
-    hidden_titles = set() if local else {
+    hidden_titles = {
         p["data"]["title"] for p in (yaml.safe_load(open(DATA_DIR / "publications.yaml")) or {}).get("papers") or []
         if p.get("local")}
     bd = data.get("blogs") or {}

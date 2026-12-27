@@ -1,0 +1,402 @@
+/* The sidebar of home.layout: sidebar (data/bio.yaml). */
+/* Left Sidebar - Fixed */
+.sidebar {
+    position: sticky;
+    top: 0;
+    width: 250px;
+    height: 100vh;
+    background-color: var(--bg-primary);
+    border-right: 1px solid var(--border-color);
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.bio-image img {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 15px;
+}
+
+.sidebar-name {
+    font-size: 1.2em;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.sidebar-affiliations {
+    list-style: none;
+    margin: 0;
+    padding: 14px 0 0;
+    width: 100%;
+    border-top: 1px solid var(--border-color);
+}
+
+.affiliation {
+    font-size: 0.82em;
+    color: var(--text-tertiary);
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+.affiliation:last-child {
+    margin-bottom: 0;
+}
+.affiliation-name {
+    display: block;
+    color: var(--text-secondary);
+}
+.affiliation-name a {
+    color: var(--text-secondary);
+    text-decoration: none;
+}
+.affiliation-name a:hover {
+    text-decoration: underline;
+}
+/* Office + phone sit side by side on one row, separated by a dot. */
+.affiliation-contact {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.92em;
+    font-size: 1em;
+}
+.affiliation-detail,
+.affiliation-phone {
+    display: inline-flex;
+    align-items: center;
+}
+.affiliation-detail + .affiliation-phone::before {
+    content: "\00b7";
+    margin-right: 6px;
+    color: var(--text-tertiary);
+}
+.affiliation-detail a,
+.affiliation-phone a {
+    color: var(--accent-color);
+    text-decoration: none;
+}
+.affiliation-detail a:hover,
+.affiliation-phone a:hover {
+    text-decoration: underline;
+}
+.affiliation-phone i {
+    font-size: 0.85em;
+    color: var(--text-tertiary);
+}
+
+/* Location + GitHub-style live local clock. */
+.sidebar-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    font-size: 0.8em;
+    color: var(--text-tertiary);
+}
+.sidebar-location i,
+.sidebar-localtime i {
+    color: var(--accent-color);
+    margin-right: 3px;
+}
+.local-time {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+.lt-label {
+    color: var(--text-tertiary);
+}
+
+.bio-short {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-tertiary);
+    margin: 0;
+    text-align: center;
+    padding: 0 10px;
+}
+
+/* Social link styling - icon + label */
+.social-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    text-decoration: none;
+    color: var(--text-tertiary);
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    font-size: 12px;
+}
+
+.social-link i {
+    font-size: 14px;
+    width: 16px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.social-link .social-label {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 1em;
+}
+
+:root[data-motion="on"] .social-link:hover {
+    background-color: var(--hover-bg);
+    color: var(--accent-color);
+}
+
+/* Sidebar link categories */
+.links-category {
+    width: 100%;
+    margin-top: 4px;
+}
+
+.links-category-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 4px 8px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+:root[data-motion="on"] .links-category-toggle:hover {
+    background-color: var(--hover-bg);
+    color: var(--text-secondary);
+}
+
+.category-chevron {
+    font-size: 9px;
+    transition: transform 0.2s ease;
+}
+
+.links-category-toggle[aria-expanded="true"] .category-chevron {
+    transform: rotate(180deg);
+}
+
+.links-category-items {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding-left: 4px;
+}
+
+.links-category-toggle[aria-expanded="true"] + .links-category-items {
+    display: flex;
+}
+
+@media (max-width: 768px) {
+
+    /* Sidebar: compact layout */
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .bio-image img {
+        width: 80px;
+        height: 80px;
+    }
+
+    .sidebar-name {
+        font-size: 1em;
+        margin-bottom: 4px;
+    }
+
+    .bio-short {
+        font-size: 12px;
+        margin-bottom: 5px;
+        padding: 0;
+    }
+
+    .social-link .social-label {
+        display: none;
+    }
+
+    .social-link {
+        padding: 6px;
+    }
+
+    .social-link i {
+        font-size: 16px;
+    }
+
+    .links-category-toggle {
+        font-size: 10px;
+        padding: 2px 4px;
+    }
+
+    .links-category-items {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding-left: 0;
+    }
+}
+
+@media print {
+
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        background: #fff;
+        border: none;
+        border-bottom: 1pt solid #000;
+        margin-bottom: 12pt;
+    }
+    .bio-image img { width: 70px; height: 70px; margin: 0; }
+    .sidebar-name {
+        font-size: 16pt;
+        font-weight: 700;
+        margin: 0;
+        text-align: left;
+        color: #000;
+    }
+    .bio-short { display: none; }
+    .links-category-toggle { display: none; }
+    .links-category-items { display: flex !important; flex-direction: row; gap: 4pt 10pt; }
+    .social-link i { color: #000; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Live profile metrics under their sidebar link (Scholar / GitHub)     */
+/* ------------------------------------------------------------------ */
+/* Metric badges sit inline on the right of their link row, same line. */
+.link-metrics {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 3px;
+    margin-left: auto;       /* push to the right edge of the link row */
+    flex-shrink: 0;
+}
+.link-metric {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    padding: 0 5px;
+    font-size: 9.5px;
+    line-height: 1.5;
+    color: var(--text-tertiary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 1em;
+}
+.lm-value {
+    font-weight: 700;
+    color: var(--accent-color);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sidebar "Schedule a meeting" link                                    */
+/* ------------------------------------------------------------------ */
+/* "Schedule a meeting" sits in the sidebar-meta group, styled like the
+   location / local-time lines (icon + text, same size/font). */
+.sidebar-schedule {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-tertiary);
+    text-decoration: none;
+}
+.sidebar-schedule i {
+    color: var(--accent-color);
+    margin-right: 3px;
+}
+.sidebar-schedule:hover {
+    color: var(--accent-color);
+    text-decoration: underline;
+}
+
+/* In-page booking overlay (dimmed backdrop + centered white dialog). The
+   dialog is intentionally white in both themes so the Google booking widget
+   inside it never clashes with a dark page theme. */
+.booking-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 24px;
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+}
+.booking-overlay.active {
+    display: flex;
+}
+.booking-dialog {
+    position: relative;
+    width: min(1100px, 95vw);
+    height: min(88vh, 920px);
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 16px 60px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+}
+.booking-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+}
+.booking-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 2;
+}
+
+@media (max-width: 768px) {
+    .sidebar-meta {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px 14px;
+    }
+    .sidebar-affiliations {
+        width: auto;
+        padding-top: 0;
+        border-top: none;
+        text-align: center;
+    }
+    .affiliation {
+        font-size: 0.8em;
+        margin-bottom: 4px;
+    }
+    .affiliation-contact {
+        white-space: normal;
+    }
+    .booking-overlay {
+        padding: 12px;
+    }
+    .booking-dialog {
+        width: 100%;
+        height: 90vh;
+    }
+}
