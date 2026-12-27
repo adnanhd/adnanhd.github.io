@@ -1,4 +1,4 @@
-"""Warn when a former bullet line wraps, or leaves a gap, in cv.pdf or resume.pdf.
+"""Warn when a bullet line wraps on the CV page, or wraps or leaves a gap in cv.pdf or resume.pdf.
 
 Every `bullets:` line of experience.yaml and research.yaml is one
 sentence that must fit on one printed line. After the PDFs are built,
@@ -7,8 +7,9 @@ one entry per printed line): found whole on one line, it fits; found only
 by its opening words, it wraps and a warning names it. A line that fits
 but spans less than MIN_FILL of its column (from pdftotext -bbox-layout,
 the column's right edge being the page's rightmost text) leaves a gap and
-is named too. A line a PDF does not print is skipped for that PDF. Runs
-from the build; warns, never fails.
+is named too. A line a PDF does not print is skipped for that PDF. For
+the CV page a line is measured in the page's own font against the width
+of its column on a wide screen. Runs from the build; warns, never fails.
 """
 import re
 import shutil
@@ -17,9 +18,13 @@ import sys
 
 from xml.etree import ElementTree
 
-from .build_config import CV_OUTPUT_PATH, RESUME_OUTPUT_PATH
+from .build_config import BASE_DIR, CV_OUTPUT_PATH, RESUME_OUTPUT_PATH
 
 MIN_FILL = 0.88
+
+# A bullet of the CV page (.layout-cv .resume-bullets li): its column and font size in px.
+WEB_COLUMN = 748
+WEB_FONT_SIZE = 14
 
 _MD_LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 _FOLD = str.maketrans({"–": "-", "—": "-", "’": "'", "‘": "'",
@@ -98,7 +103,17 @@ def short(data):
     return bad
 
 
+def web_wrapped(data):
+    """[(entry id, width in px, text)] for each bullet wider than its column on the CV page."""
+    from PIL import ImageFont
+    font = ImageFont.truetype(BASE_DIR / "assets" / "fonts" / "inter-400.woff2", 100)
+    widths = [(eid, font.getlength(_norm(text)) * WEB_FONT_SIZE / 100, _norm(text)) for eid, text in bullet_lines(data)]
+    return [row for row in widths if row[1] > WEB_COLUMN]
+
+
 def warn(data):
+    for eid, width, text in web_wrapped(data):
+        print(f"Warning: cv/index.html: bullet of {eid} wraps, {width:.0f} of {WEB_COLUMN} px: {text}", file=sys.stderr)
     for pdf, eid, text in wrapped(data):
         print(f"Warning: {pdf}: bullet of {eid} wraps: {text}", file=sys.stderr)
     for pdf, eid, fill, text in short(data):

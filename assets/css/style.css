@@ -3429,13 +3429,13 @@ html {
 .layout-cv .resume-header strong,
 .layout-cv .resume-description,
 .layout-cv .resume-details > p,
-.layout-cv .resume-bullets li,
 .layout-cv .pub-compact-reference,
 .layout-cv .resume-coursework,
 .layout-cv .resume-thesis {
     font-size: var(--cv-body) !important;
 }
 .layout-cv .resume-header .date,
+.layout-cv .resume-bullets li,
 .layout-cv .resume-subheader,
 .layout-cv .resume-subheader span,
 .layout-cv .resume-advisor,

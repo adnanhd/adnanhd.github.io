@@ -1,9 +1,10 @@
 @inproceedings{sever2022empiricalanalysisidsapproaches,
       title={An Empirical Analysis of IDS Approaches in Container Security}, 
-      author={Y. Sever and G. Ekinci and Adnan Harun Dogan and B. Alparslan and A. S. Gurbuz and V. Jabrayilov and Pelin Angin},
+      author={Yigit Sever and Goktug Ekinci and Adnan Harun Dogan and Bugra Alparslan and Abdurrahman Said Gurbuz and Vahab Jabrayilov and Pelin Angin},
       booktitle={2022 International Workshop on Secure and Reliable Microservices and Containers (SRMC)},
       year={2022},
       pages={18--26},
-      doi={https://doi.org/10.1109/SRMC57347.2022.00007},
+      publisher={IEEE},
+      doi={10.1109/SRMC57347.2022.00007},
       url={https://doi.org/10.1109/SRMC57347.2022.00007}, 
 }

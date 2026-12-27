@@ -398,7 +398,11 @@ def _render_awards(awards, compact=False):
     rows = []
     for a in awards:
         name = esc(a["name"])
-        org = a.get("organization")
+        org = a.get("organization") or ""
+        # "TUBITAK 2247-C - ... of Turkey (TUBITAK)" says the short name once
+        short = re.search(r" \((\w+)\)$", org)
+        if short and short.group(1) in a["name"].split():
+            org = org[:short.start()]
         link = a.get("url")
         org_html = "" if compact else (
             f' <span class="award-org">- {esc(org)}</span>' if org else "")

@@ -928,7 +928,9 @@ def _normalize_publications(data):
         if spec.get("detail"):
             paper["venue_detail"] = spec["detail"]
         if paper["stage"] != "submitted":
-            paper["bibtex"] = bibtex.record(paper, people, cited_in, spec.get("volume"))
+            paper["bibtex"] = bibtex.record(
+                paper, people, cited_in, spec.get("volume"),
+                spec.get("apa_detail") or spec.get("detail") or "", spec.get("prefix") or "")
         # The APA reference names the proceedings volume, not the meeting:
         # apa_name / apa_prefix / apa_detail override the venue in the
         # reference lists (CV PDF, web CV) and leave the cards alone.

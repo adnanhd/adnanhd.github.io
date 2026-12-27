@@ -4,6 +4,7 @@
       booktitle={2021 Computing in Cardiology (CinC)},
       year={2021},
       pages={1--4},
-      doi={https://doi.org/10.23919/cinc53138.2021.9662935},
+      publisher={IEEE},
+      doi={10.23919/cinc53138.2021.9662935},
       url={https://doi.org/10.23919/cinc53138.2021.9662935}, 
 }

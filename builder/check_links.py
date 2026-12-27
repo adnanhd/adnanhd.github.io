@@ -7,7 +7,8 @@ from. The pre-commit hook runs it after the build.
 
 Exit status: 0 when every URL answers; 2 when any URL is gone (HTTP 404
 or 410); 1 for the other failures only (network down, timeouts, 403 from
-sites that refuse scripts, 5xx), which the hook reports as a warning.
+sites that refuse scripts, 5xx, the DOI of a paper in press, which is not
+registered yet), which the hook reports as a warning.
 """
 import re
 import sys
@@ -51,6 +52,14 @@ def collect():
     return found
 
 
+def in_press_dois():
+    """The DOI links of the papers in press."""
+    with open(DATA_DIR / "publications.yaml") as f:
+        papers = (yaml.safe_load(f) or {}).get("papers") or []
+    return {ln["url"] for p in papers if p.get("stage") == "in_press"
+            for ln in p.get("links") or [] if ln["name"] == "DOI"}
+
+
 def probe(url):
     """None when the URL answers below 400, else a short reason."""
     last = None
@@ -78,7 +87,8 @@ def main():
         for where in found[u]:
             print(f"    {where}")
     print(f"{len(bad)} of {len(found)} URLs failed", file=sys.stderr)
-    if any(r in ("HTTP 404", "HTTP 410") for r in bad.values()):
+    pending = in_press_dois()
+    if any(r in ("HTTP 404", "HTTP 410") and u not in pending for u, r in bad.items()):
         return 2
     return 1 if bad else 0
 

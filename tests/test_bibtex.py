@@ -52,7 +52,7 @@ def test_record_is_built_from_the_fields():
         "      volume={4},\n"
         "      number={2},\n"
         "      pages={383--388},\n"
-        "      doi={https://doi.org/10.1/x},\n"
+        "      doi={10.1/x},\n"
         "      url={https://doi.org/10.1/x}, \n"
         "}")
 
@@ -69,3 +69,10 @@ def test_an_arxiv_paper_needs_arxivs_record():
         bibtex.record({**arxiv, "bibtex": "@misc{k,\n      eprint={2407.00000},\n}"}, PEOPLE, "arXiv")
     stored = "@misc{k,\n      eprint={2407.14204},\n}"
     assert bibtex.record({**arxiv, "bibtex": stored}, PEOPLE, "arXiv") == stored
+
+
+def test_a_book_paper_names_its_series_publisher_and_editors():
+    paper = {**PAPER, "kind": "chapter", "venue_detail": "pp. 3-9"}
+    got = bibtex.record(paper, PEOPLE, "A Book", None, "(Notes, Vol. 7, pp. 3-9). Springer. ISBN 1", "In A. One & B. Two (Eds.),")
+    for line in ("editor={A. One and B. Two}", "series={Notes}", "volume={7}", "pages={3--9}", "publisher={Springer}"):
+        assert f"      {line},\n" in got

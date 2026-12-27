@@ -1,8 +1,10 @@
 @incollection{karagoz2023enhancingundergroundbuiltheritage,
       title={Enhancing Underground Built Heritage Analysis with Text Mining: A Case Study on Cappadocia}, 
       author={Pinar Karagoz and R. F. Cekinel and Adnan Harun Dogan and B. Oktay and A. U. Ozturk and T. S. Tonay and B. M. Tuncel},
+      editor={M. Akkar Ercan and K. Aydiner},
       booktitle={Valorising Underground Built Heritage in Cappadocia},
       year={2023},
       pages={61--92},
+      publisher={CNR Edizioni},
       url={https://www.cnr.it/sites/default/files/public/media/attivita/editoria/collana_heritage_community_identity/9788880806059_Heritage%20and%20Community%20Identity%205_2023.pdf#page=83}, 
 }

@@ -16,7 +16,7 @@ ENTRY = {
     "proceedings": ("inproceedings", "booktitle"),
     "article": ("article", "journal"),
     "chapter": ("incollection", "booktitle"),
-    "thesis": ("misc", "howpublished"),
+    "thesis": ("mastersthesis", "school"),
 }
 
 
@@ -35,9 +35,20 @@ def entry(kind, key, fields):
     return "@" + kind + "{" + key + ",\n" + "\n".join(lines) + "\n}"
 
 
-def record(paper, people, venue, volume=None):
+def cited_detail(detail):
+    """The fields in an APA detail such as "(Lecture Notes in Computer
+    Science, Vol. 12925, pp. 152-157). Springer"."""
+    inside, _, after = detail.partition("). ")
+    series = re.match(r"\((.+), Vol\. (\d+), pp\. ", inside)
+    return {"series": series and series.group(1), "volume": series and series.group(2),
+            "publisher": after.split(". ")[0].rstrip(".")}
+
+
+def record(paper, people, venue, volume=None, detail="", editors=""):
     """The record a paper publishes. `people` is its (surname, full name)
-    pairs in order, `venue` the title of the journal, book or meeting."""
+    pairs in order, `venue` the title of the journal, book or meeting,
+    `detail` its APA detail and `editors` the "In A. Name & B. Name (Eds.),"
+    before a book."""
     links = {ln["name"]: ln["url"] for ln in paper.get("links") or []}
     stored = (paper.get("bibtex") or "").strip()
     if "arXiv" in links:
@@ -49,17 +60,24 @@ def record(paper, people, venue, volume=None):
         return stored
     kind, container = ENTRY[paper["kind"]]
     year = str(paper["date"])[:4]
-    detail = paper.get("venue_detail") or ""
-    issue = re.search(r"\((\d+)\), (\d+)-(\d+)", detail)
-    pages = issue or re.search(r"pp\. ()(\d+)-(\d+)", detail)
+    where = paper.get("venue_detail") or ""
+    issue = re.search(r"\((\d+)\), (\d+)-(\d+)", where)
+    pages = issue or re.search(r"pp\. ()(\d+)-(\d+)", where)
+    book = {} if issue else cited_detail(detail)
+    named = re.fullmatch(r"In (.+) \(Eds?\.\),", editors)
+    if kind == "mastersthesis":
+        venue = venue.split(", ", 1)[-1]
     return entry(kind, key(people[0][0], year, paper["title"]), [
         ("title", paper["title"]),
         ("author", " and ".join(name for _, name in people)),
+        ("editor", named and " and ".join(re.split(r", & |, | & ", named.group(1)))),
         (container, venue),
         ("year", year),
-        ("volume", volume),
+        ("series", book.get("series")),
+        ("volume", volume or book.get("volume")),
         ("number", issue and issue.group(1)),
         ("pages", pages and f"{pages.group(2)}--{pages.group(3)}"),
-        ("doi", links.get("DOI")),
+        ("publisher", book.get("publisher")),
+        ("doi", links.get("DOI", "").removeprefix("https://doi.org/")),
         ("url", next((links[n] for n in ("DOI", "OpenReview", "PDF", "Thesis", "ISBN") if n in links), None)),
     ])
