@@ -11,11 +11,11 @@
         <meta property="og:title" content="CNN Object Detection: From LeNet and AlexNet to Modern Detector Backbones" />
         <meta property="og:description" content="LeNet, AlexNet, VGG, ResNet, Inception, and the CNN object detection lineage built on them." />
         <meta property="og:url" content="https://adnanhd.github.io/blogs/cnn-object-detection/" />
-        <meta property="og:image" content="https://adnanhd.github.io/blogs/cnn-object-detection/og-image.png" />
+        <meta property="og:image" content="https://adnanhd.github.io/assets/img/profile.jpeg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="CNN Object Detection: From LeNet and AlexNet to Modern Detector Backbones" />
         <meta name="twitter:description" content="LeNet, AlexNet, VGG, ResNet, Inception, and the CNN object detection lineage built on them." />
-        <meta name="twitter:image" content="https://adnanhd.github.io/blogs/cnn-object-detection/og-image.png" />
+        <meta name="twitter:image" content="https://adnanhd.github.io/assets/img/profile.jpeg" />
         <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -23,7 +23,7 @@
   "headline": "CNN Object Detection: From LeNet and AlexNet to Modern Detector Backbones",
   "description": "LeNet, AlexNet, VGG, ResNet, Inception, and the CNN object detection lineage built on them.",
   "url": "https://adnanhd.github.io/blogs/cnn-object-detection/",
-  "image": "https://adnanhd.github.io/blogs/cnn-object-detection/og-image.png",
+  "image": "https://adnanhd.github.io/assets/img/profile.jpeg",
   "author": {
     "@type": "Person",
     "name": "Adnan Harun Dogan",
@@ -42,341 +42,287 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#from-lenet-to-resnet">From LeNet to ResNet</a><a href="#two-stages">Two stages</a><a href="#one-stage">One stage</a><a href="#small-objects">Small objects</a><a href="#detection-without-anchors">Detection without anchors</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>CNN Object Detection: From LeNet and AlexNet to Modern Detector Backbones</h1>
             <div class="blog-meta">Convolutional backbones and CNN-based object detection</div>
             <article class="blog-body">
-<p>Object detection localizes and classifies multiple objects in images
-via bounding boxes. Across roughly six years (2014-2020) the literature
-settled into five overlapping families: <strong>two-stage</strong>
-refinement, <strong>single-shot</strong> dense prediction,
-<strong>focal</strong>-loss balanced one-stage,
-<strong>anchor-free</strong> per-pixel and keypoint heads, and
-<strong>set-prediction</strong> transformers. Each occupies a different
-point on the accuracy/speed/simplicity frontier, and each family also
-addressed a characteristic set of well-known problems (scale, imbalance,
-NMS heuristics, anchor design, slow convergence) walked through
-paragraph-by-paragraph after the SoTA leaderboard below.</p>
-<p><u>The historical context matters because the same problems recur
-under new names.</u> Pre-deep-learning detection plateaued near 33% mAP
-on PASCAL VOC under <a
-href="https://en.wikipedia.org/wiki/Histogram_of_oriented_gradients">HOG</a>-feature pipelines<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> <span class="citation"
-data-cites="dalal_histograms_2005">(Dalal and Triggs 2005)</span> and
-the deformable part model <span class="citation"
+<p>An object detector says which objects an image contains and draws a
+box around each of them. Before deep learning the best systems had
+stalled near 33% on the PASCAL VOC benchmark, measured in mean average
+precision (mAP), a score that drops with every missed, misplaced or
+invented box. R-CNN <span class="citation"
+data-cites="girshick_rich_2014">(Girshick et al. 2014)</span> passed
+image regions to a convolutional network (CNN) that had been trained to
+classify ImageNet photographs, and the score rose to 53.3%.</p>
+<p>Detectors have been built in two parts since then. The backbone is a
+classification network without its last layers, and it turns the image
+into feature maps. The head reads boxes and class labels from these
+maps. Both parts improved over the years, often in the same paper.</p>
+<h2 id="from-lenet-to-resnet">From LeNet to ResNet<a class="heading-link" href="#from-lenet-to-resnet" aria-label="Link to this section"></a></h2>
+<p>LeNet <span class="citation"
+data-cites="lecun_gradient-based_1998">(LeCun et al. 1998)</span> fixed
+the form of the backbone in 1998. Small learned filters slide over the
+image, the result is shrunk and filtered again, and the whole network is
+trained end to end, in this case to read handwritten digits. AlexNet
+<span class="citation" data-cites="krizhevsky_imagenet_2017">(Krizhevsky
+et al. 2017)</span> did the same at the scale of ImageNet <span
+class="citation" data-cites="deng_imagenet_2009">(Deng et al.
+2009)</span> in 2012 and beat every system with hand-made features by a
+wide margin. VGG <span class="citation"
+data-cites="simonyan_very_2015">(Simonyan and Zisserman 2015)</span>
+replaced large filters by many layers of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math>
+ones, and Inception <span class="citation"
+data-cites="szegedy_going_2014">(Szegedy et al. 2015)</span> applied
+filters of several sizes side by side. Deeper networks were better but
+harder to train, until ResNet <span class="citation"
+data-cites="he_deep_2015">(He et al. 2016)</span> gave each block a
+shortcut around itself. The block then only has to learn a change to its
+input, and networks of a hundred layers became practical.</p>
+<p>The features of such a network are useful well beyond classification.
+DeCAF <span class="citation" data-cites="donahue_decaf_2014">(Donahue et
+al. 2014)</span> took the middle layers of a CNN trained on ImageNet
+labels, used them unchanged on other tasks and got good results.
+Detection gains a lot from this, because its labels are expensive:
+someone has to draw every box. Most detectors therefore start from a
+backbone trained on ImageNet, and a better classifier usually makes a
+better detector.</p>
+<h2 id="two-stages">Two stages<a class="heading-link" href="#two-stages" aria-label="Link to this section"></a></h2>
+<p>The detectors of the 2000s slid a window over the image and scored
+hand-made features inside it, such as the histograms of gradient
+directions (HOG) of <span class="citation"
+data-cites="dalal_histograms_2005">Dalal and Triggs (2005)</span> or the
+movable object parts of the deformable part model <span class="citation"
 data-cites="felzenszwalb_discriminatively_2008">(Felzenszwalb et al.
-2008)</span> (a sliding-window root + parts mixture trained with
-latent-SVM that defined the pre-CNN state of the art for almost a
-decade); R-CNN <span class="citation"
-data-cites="girshick_rich_2014">(Girshick et al. 2014)</span> (2014)
-lifted it to 53.3% by reusing ImageNet <span class="citation"
-data-cites="deng_imagenet_2009">(Deng et al. 2009)</span> pretrained CNN
-features on selective-search proposals, but at ~49 seconds per image.
-Fast R-CNN <span class="citation"
-data-cites="girshick_fast_2015">(Girshick 2015)</span> (2015) shared
-backbone computation across proposals for a
-213<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
-speedup; Faster R-CNN <span class="citation"
-data-cites="ren_faster_2016">(Ren et al. 2015)</span> (2015) replaced
-the external proposal stage with a learned Region Proposal Network.
-Single-shot detectors emerged in parallel: YOLO <span class="citation"
-data-cites="redmon_you_2016">(Redmon et al. 2016)</span> (2016) reframed
-detection as direct regression on a
-7<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>7
-grid at 45 FPS, SSD <span class="citation"
-data-cites="liu_ssd_2016">(Liu et al. 2016)</span> (2016) added
-multi-scale feature maps. RetinaNet (2017) closed the
-one-stage/two-stage accuracy gap with focal
-loss <span class="citation" data-cites="lin_focal_2018">(Lin, Goyal,
-et al. 2017)</span>, while FPN <span
-class="citation" data-cites="lin_feature_2017">(Lin, Dollár, et al.
-2017)</span> became the universal neck. Anchor-free methods (CornerNet
-<span class="citation" data-cites="law_cornernet_2019">(Law and Deng
-2018)</span>, FCOS <span class="citation"
-data-cites="tian_fcos_2019">(Tian et al. 2019)</span>, CenterNet <span
-class="citation" data-cites="zhou_objects_2019">(Zhou et al.
-2019)</span>) eliminated the anchor-design hyperparameters in 2019; DETR
-<span class="citation" data-cites="carion_end--end_2020">(Carion et al.
-2020)</span> removed NMS via Hungarian matching in 2020 (covered in the
-transformer
-chapter).</p>
-<p>The five families differ on which problems they accept and which they
-engineer away. Two-stage detectors handle the foreground/background
-imbalance via balanced sampling at the RoI head, but inherit a complex
-multi-stage pipeline and slow inference. One-stage detectors face the
-imbalance directly through hard mining (SSD), focal loss (RetinaNet), or
-implicit balanced anchors (YOLO grid). Anchor-free heads sidestep the
-entire scale-and-aspect anchor-tuning enterprise but still need a
-label-assignment heuristic (smallest-area box or centerness).
-Set-prediction transformers bypass NMS at the cost of 500-epoch
-training. <strong>No family dominates</strong>: the COCO leaderboard top
-is a moving boundary between Cascade-style two-stage refinement,
-EfficientDet-style compound-scaled one-stage, and DINO-DETR-style
-transformers, and <u>the production-grade default depends on whether
-latency, throughput, or peak accuracy is the primary constraint</u><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a><sup class="footnote-sep">,</sup><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>.</p>
-<div class="blog-table"><table id="tbl:cnn-detection-sota">
-<caption><span class="blog-label">Table 1.</span> CNN object-detection SoTA leaderboard. Method links to the
-chapter section, with citation attached. Year is the conference/arXiv
-year. Backbone is the canonical reported configuration; Head/Loss
-summarises the detection head and the canonical
-regression/classification loss with key hyperparameters in parentheses.
-Data names the training set (VOC07+12 trainval / COCO trainval <span
-class="citation" data-cites="lin_coco_2014">(Lin et al. 2014)</span> /
-OpenImages). VOC = PASCAL VOC 2007 test mAP at IoU=0.5. COCO columns: AP
-is the mean over IoU thresholds 0.5:0.05:0.95 on val2017 single-scale;
-AP50 at IoU=0.5; AP<sub>S</sub>, AP<sub>M</sub>, AP<sub>L</sub> are the
-standard small (&lt;32<sup>2</sup> px) / medium (32-96<sup>2</sup> px) /
-large (&gt;96<sup>2</sup> px) splits. FPS is the original paper's
-reported speed on its own GPU (K40, Titan X, V100, A100); cross-family
-comparisons unreliable (see fn ref in prose). Dashes mark unreported
-settings. RPN+RoI(softmax) denotes Faster-style two-stage
-classification; Focal denotes RetinaNet-style focal cross-entropy;
-Hungarian denotes DETR-style set matching.</caption>
+2008)</span>. R-CNN still scored regions one by one, but with CNN
+features. An older algorithm, selective search, proposes about 2000
+regions per image, and each of them goes through the network separately.
+One image takes tens of seconds.</p>
+<p>Fast R-CNN <span class="citation"
+data-cites="girshick_fast_2015">(Girshick 2015)</span> runs the backbone
+once over the whole image and cuts the features of each region out of
+the shared map. This made the network 213 times faster at test time and
+left the proposals as the slow step. Faster R-CNN <span class="citation"
+data-cites="ren_faster_2016">(Ren et al. 2015)</span> therefore learns
+the proposals as well. A small network on the same feature map scores
+nine reference boxes of fixed sizes and shapes, called anchors, at each
+position, and passes the promising ones to the second stage. The
+detector reached 73.2% on VOC at 5 images per second.</p>
+<p>The second stage was improved further. Mask R-CNN <span
+class="citation" data-cites="he_mask_2018">(He et al. 2017)</span> also
+predicts a mask for each object, and it samples region features by
+interpolation, where its predecessors had rounded the positions to the
+grid. Cascade R-CNN <span class="citation"
+data-cites="cai_cascade_2017">(Cai and Vasconcelos 2018)</span> looks at
+how boxes are judged. A predicted box counts as correct if its overlap
+with the true box, their intersection divided by their union, exceeds a
+threshold, and a head trained with a low threshold is bad at improving
+boxes that are already tight. The cascade has three heads in a row,
+trained at 0.5, 0.6 and 0.7.</p>
+<h2 id="one-stage">One stage<a class="heading-link" href="#one-stage" aria-label="Link to this section"></a></h2>
+<p>YOLO <span class="citation" data-cites="redmon_you_2016">(Redmon et
+al. 2016)</span> dropped the proposals. It divides the image into a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>×</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">7 \times 7</annotation></semantics></math>
+grid, and each cell predicts two boxes and the class probabilities
+directly. It ran at 45 images per second, but its boxes were less
+precise, and it reached only 63.4% on VOC. SSD <span class="citation"
+data-cites="liu_ssd_2016">(Liu et al. 2016)</span> predicts from several
+feature maps, fine ones for small objects and coarse ones for large. It
+got to 76.8% at 22 images per second. Two-stage detectors with deeper
+backbones soon moved ahead again, and the reason lay in the
+training.</p>
+<p>A one-stage detector scores about 100,000 locations in an image that
+holds perhaps ten objects. Almost all of them are easy background. Each
+adds only a little to the loss, but their sum outweighs the objects. A
+two-stage detector avoids this, since its first stage discards most of
+the background. RetinaNet <span class="citation"
+data-cites="lin_focal_2018">(Lin, Goyal, et al. 2017)</span> changed the
+loss function. The focal loss of one location is</p>
+<p><span class="blog-math" id="eq:focal"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">L</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>t</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>γ</mi></msup><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:focal}
+\mathrm{FL}(p_t) = -(1 - p_t)^{\gamma} \log p_t
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>t</mi></msub><annotation encoding="application/x-tex">p_t</annotation></semantics></math>
+is the probability that the network gives to the correct class. The
+logarithm alone is the usual cross-entropy. The factor in front of it
+reduces the loss of locations that are already right: with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\gamma = 2</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">p_t = 0.9</annotation></semantics></math>
+it is 0.01. Trained with Eq. <a href="#eq:focal">1</a>, RetinaNet
+was the first one-stage detector as accurate as the two-stage detectors
+of its time.</p>
+<h2 id="small-objects">Small objects<a class="heading-link" href="#small-objects" aria-label="Link to this section"></a></h2>
+<p>A backbone shrinks its feature map step by step. The deep layers can
+tell a car from a bus, but a small object has almost vanished from them.
+The early layers still contain it, and their features are too simple to
+name it. The feature pyramid network (FPN) <span class="citation"
+data-cites="lin_feature_2017">(Lin, Dollár, et al. 2017)</span> adds a
+second path that carries the deep features back to the finer maps and
+merges the two level by level. Every level then has strong features, at
+little extra cost. Mask R-CNN and RetinaNet both use it.</p>
+<p>EfficientDet <span class="citation"
+data-cites="tan_efficientdet_2020">(Tan et al. 2020)</span> lets
+information pass between the levels in both directions and enlarges the
+backbone, the pyramid and the input image together. YOLO v3 <span
+class="citation" data-cites="redmon_yolov3_2018">(Redmon and Farhadi
+2018)</span> predicts boxes at three scales in a similar way, and YOLO
+v4 <span class="citation"
+data-cites="bochkovskiy_yolov4_2020">(Bochkovskiy et al. 2020)</span>
+then collected many small improvements in training and design. On COCO
+<span class="citation" data-cites="lin_coco_2014">(Lin et al.
+2014)</span>, a later benchmark with a stricter average precision (AP),
+it reached 43.5 at 65 images per second.</p>
+<h2 id="detection-without-anchors">Detection without anchors<a class="heading-link" href="#detection-without-anchors" aria-label="Link to this section"></a></h2>
+<p>The sizes and shapes of the anchors are set by hand and have to be
+chosen again for a new data set. Three detectors of 2018 and 2019
+removed them. CornerNet <span class="citation"
+data-cites="law_cornernet_2019">(Law and Deng 2018)</span> finds the
+top-left and bottom-right corners of the boxes and pairs them up.
+CenterNet <span class="citation" data-cites="zhou_objects_2019">(Zhou et
+al. 2019)</span> finds the centre of each object and reads the width and
+height at that point. In FCOS <span class="citation"
+data-cites="tian_fcos_2019">(Tian et al. 2019)</span> every position
+inside an object predicts its distance to the four sides of the box, and
+positions far from the centre get a lower score, which alone adds 3.6
+AP. All three reached about 42 AP on COCO, close to the anchor-based
+Cascade R-CNN.</p>
+<p>One hand-made step remained in most of these detectors. They report
+the same object several times, and a rule called non-maximum suppression
+keeps the best box and deletes the ones that overlap it. In a crowd it
+also deletes boxes of other people. DETR <span class="citation"
+data-cites="carion_end--end_2020">(Carion et al. 2020)</span> needed no
+such rule: it put a Transformer on top of a ResNet and trained it to
+report each object once.</p>
+<p>Table <a href="#tbl:cnn-detectors">1</a> gives the
+COCO results of the detectors above. AP is the average over overlap
+thresholds from 0.5 to 0.95, and AP50 uses the threshold 0.5 alone.
+Small objects cover less than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>32</mn><mo>×</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">32 \times 32</annotation></semantics></math>
+pixels, large ones more than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>96</mn><mo>×</mo><mn>96</mn></mrow><annotation encoding="application/x-tex">96 \times 96</annotation></semantics></math>.
+The papers differ in image size and testing procedure, and a new head
+often came with a new backbone, so a gain between two rows has several
+causes. One weakness is common to all rows that report it. Small objects
+score 24 to 36 points below large ones.</p>
+<div class="blog-table"><table id="tbl:cnn-detectors">
+<caption><span class="blog-label">Table 1.</span> COCO results of CNN detectors, in percent</caption>
 <thead>
 <tr>
-<th>Method</th>
+<th>Detector</th>
 <th>Year</th>
 <th>Backbone</th>
-<th>Head/Loss</th>
-<th>Data</th>
-<th>VOC mAP</th>
-<th>COCO AP</th>
+<th>AP</th>
 <th>AP50</th>
-<th>AP<sub>S</sub></th>
-<th>AP<sub>M</sub></th>
-<th>AP<sub>L</sub></th>
-<th>Speed FPS</th>
+<th>AP small</th>
+<th>AP large</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>R-CNN <span class="citation"
-data-cites="girshick_rich_2014">(Girshick et al. 2014)</span></td>
-<td>2014</td>
-<td>AlexNet</td>
-<td>SVM + ridge-reg</td>
-<td>VOC07+12</td>
-<td>53.3</td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
-<td>0.05</td>
-</tr>
 <tr>
 <td>Fast R-CNN <span class="citation"
 data-cites="girshick_fast_2015">(Girshick 2015)</span></td>
 <td>2015</td>
 <td>VGG-16</td>
-<td>RoI(softmax) + sm-L1</td>
-<td>VOC07+12</td>
-<td>70.0</td>
 <td>19.7</td>
 <td>35.9</td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
-<td>0.5</td>
+<td>-</td>
+<td>-</td>
 </tr>
 <tr>
 <td>Faster R-CNN <span class="citation"
 data-cites="ren_faster_2016">(Ren et al. 2015)</span></td>
 <td>2015</td>
 <td>VGG-16</td>
-<td>RPN + RoI(softmax) + sm-L1</td>
-<td>VOC07+12</td>
-<td>73.2</td>
 <td>21.9</td>
 <td>42.7</td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
-<td>5</td>
+<td>-</td>
+<td>-</td>
 </tr>
 <tr>
-<td>YOLO v1 <span class="citation"
-data-cites="redmon_you_2016">(Redmon et al. 2016)</span></td>
-<td>2016</td>
-<td>Darknet (custom)</td>
-<td>grid-MSE(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>c</mi></msub><annotation encoding="application/x-tex">\lambda_c</annotation></semantics></math>=5,<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>n</mi></msub><annotation encoding="application/x-tex">\lambda_n</annotation></semantics></math>=0.5)</td>
-<td>VOC07+12</td>
-<td>63.4</td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
-<td>45</td>
-</tr>
-<tr>
-<td>SSD-512 <span class="citation"
-data-cites="liu_ssd_2016">(Liu et al. 2016)</span></td>
+<td>SSD-512 <span class="citation" data-cites="liu_ssd_2016">(Liu et al.
+2016)</span></td>
 <td>2016</td>
 <td>VGG-16</td>
-<td>hard-mining(3:1) + sm-L1</td>
-<td>VOC07+12</td>
-<td>76.8</td>
 <td>28.8</td>
 <td>48.5</td>
 <td>10.9</td>
-<td>31.8</td>
 <td>43.5</td>
-<td>22</td>
 </tr>
 <tr>
-<td>FPN (Faster R-CNN) <span
-class="citation" data-cites="lin_feature_2017">(Lin, Dollár, et al.
-2017)</span></td>
+<td>Faster R-CNN, FPN <span class="citation"
+data-cites="lin_feature_2017">(Lin, Dollár, et al. 2017)</span></td>
 <td>2017</td>
 <td>ResNet-101</td>
-<td>RPN + RoI(softmax) + sm-L1</td>
-<td>COCO</td>
-<td> - </td>
 <td>36.2</td>
 <td>59.1</td>
 <td>18.2</td>
-<td>39.0</td>
 <td>48.2</td>
-<td>5</td>
 </tr>
 <tr>
-<td>Mask R-CNN <span class="citation"
-data-cites="he_mask_2018">(He et al. 2017)</span></td>
+<td>RetinaNet <span class="citation" data-cites="lin_focal_2018">(Lin,
+Goyal, et al. 2017)</span></td>
 <td>2017</td>
-<td>ResNet-101 + FPN</td>
-<td>RPN + RoI(softmax) + sm-L1 + mask</td>
-<td>COCO</td>
-<td> - </td>
-<td>39.8</td>
-<td>62.3</td>
-<td>22.1</td>
-<td>43.2</td>
-<td>51.2</td>
-<td>5</td>
-</tr>
-<tr>
-<td>RetinaNet <span class="citation"
-data-cites="lin_focal_2018">(Lin, Goyal, et al. 2017)</span></td>
-<td>2017</td>
-<td>ResNet-101 + FPN</td>
-<td>Focal(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>=2,<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>=0.25)
-+ sm-L1</td>
-<td>COCO</td>
-<td> - </td>
+<td>ResNet-101</td>
 <td>39.1</td>
 <td>59.1</td>
 <td>21.8</td>
-<td>42.7</td>
 <td>50.2</td>
-<td>5</td>
 </tr>
 <tr>
 <td>YOLO v3 <span class="citation"
 data-cites="redmon_yolov3_2018">(Redmon and Farhadi 2018)</span></td>
 <td>2018</td>
 <td>Darknet-53</td>
-<td>BCE(per-anchor obj) + sm-L1</td>
-<td>COCO</td>
-<td> - </td>
 <td>33.0</td>
 <td>57.9</td>
 <td>18.3</td>
-<td>35.4</td>
 <td>41.9</td>
-<td>35</td>
 </tr>
 <tr>
 <td>Cascade R-CNN <span class="citation"
 data-cites="cai_cascade_2017">(Cai and Vasconcelos 2018)</span></td>
 <td>2018</td>
-<td>ResNet-101 + FPN</td>
-<td>3-head cascade(0.5/0.6/0.7)</td>
-<td>COCO</td>
-<td> - </td>
+<td>ResNet-101</td>
 <td>42.8</td>
 <td>62.1</td>
 <td>23.7</td>
-<td>45.5</td>
 <td>55.2</td>
-<td>7</td>
 </tr>
 <tr>
-<td>PANet <span class="citation"
-data-cites="liu_path_2018">(Liu et al. 2018)</span></td>
+<td>CornerNet <span class="citation"
+data-cites="law_cornernet_2019">(Law and Deng 2018)</span></td>
 <td>2018</td>
-<td>ResNeXt-101</td>
-<td>PAFPN + RoI(softmax) + sm-L1</td>
-<td>COCO</td>
-<td> - </td>
-<td>47.4</td>
-<td>67.2</td>
-<td>27.2</td>
-<td>51.0</td>
-<td>60.0</td>
-<td>4</td>
-</tr>
-<tr>
-<td>CornerNet <span
-class="citation" data-cites="law_cornernet_2019">(Law and Deng
-2018)</span></td>
-<td>2019</td>
 <td>Hourglass-104</td>
-<td>Focal-heatmap + pull/push</td>
-<td>COCO</td>
-<td> - </td>
 <td>42.1</td>
 <td>57.8</td>
 <td>20.8</td>
-<td>44.8</td>
 <td>56.7</td>
-<td>4</td>
 </tr>
 <tr>
-<td>FCOS <span class="citation"
-data-cites="tian_fcos_2019">(Tian et al. 2019)</span></td>
+<td>FCOS <span class="citation" data-cites="tian_fcos_2019">(Tian et al.
+2019)</span></td>
 <td>2019</td>
-<td>ResNet-101 + FPN</td>
-<td>center-ness + GIoU + focal-cls</td>
-<td>COCO</td>
-<td> - </td>
+<td>ResNet-101</td>
 <td>41.5</td>
 <td>60.7</td>
 <td>24.4</td>
-<td>44.8</td>
 <td>51.6</td>
-<td>17</td>
-</tr>
-<tr>
-<td>CenterNet <span
-class="citation" data-cites="zhou_objects_2019">(Zhou et al.
-2019)</span></td>
-<td>2019</td>
-<td>Hourglass-104</td>
-<td>Gaussian-heatmap + L1(size)</td>
-<td>COCO</td>
-<td> - </td>
-<td>42.1</td>
-<td>61.1</td>
-<td>19.9</td>
-<td>43.0</td>
-<td>51.4</td>
-<td>7</td>
-</tr>
-<tr>
-<td>EfficientDet-D7 <span class="citation"
-data-cites="tan_efficientdet_2020">(Tan et al. 2020)</span></td>
-<td>2020</td>
-<td>EfficientNet-B6</td>
-<td>BiFPN + Focal + sm-L1</td>
-<td>COCO</td>
-<td> - </td>
-<td>53.7</td>
-<td>72.4</td>
-<td>35.8</td>
-<td>57.0</td>
-<td>66.3</td>
-<td>6</td>
 </tr>
 <tr>
 <td>YOLO v4 <span class="citation"
@@ -384,236 +330,24 @@ data-cites="bochkovskiy_yolov4_2020">(Bochkovskiy et al.
 2020)</span></td>
 <td>2020</td>
 <td>CSPDarknet-53</td>
-<td>CIoU + BCE-obj + Mosaic-aug</td>
-<td>COCO</td>
-<td> - </td>
 <td>43.5</td>
 <td>65.7</td>
 <td>26.7</td>
-<td>46.7</td>
 <td>53.3</td>
-<td>65</td>
 </tr>
 <tr>
-<td>DETR <span class="citation"
-data-cites="carion_end--end_2020">(Carion et al. 2020)</span></td>
+<td>EfficientDet-D7 <span class="citation"
+data-cites="tan_efficientdet_2020">(Tan et al. 2020)</span></td>
 <td>2020</td>
-<td>ResNet-101</td>
-<td>Hungarian + CE + L1 + GIoU(5,2)</td>
-<td>COCO</td>
-<td> - </td>
-<td>44.9</td>
-<td>64.7</td>
-<td>23.7</td>
-<td>49.5</td>
-<td>62.3</td>
-<td>28</td>
-</tr>
-<tr>
-<td>Deformable DETR <span class="citation"
-data-cites="zhu_deformable_2021">(Zhu et al. 2021)</span></td>
-<td>2021</td>
-<td>ResNet-50</td>
-<td>Hungarian + CE + L1 + GIoU + def-att</td>
-<td>COCO</td>
-<td> - </td>
-<td>46.2</td>
-<td>65.2</td>
-<td>28.8</td>
-<td>49.2</td>
-<td>61.7</td>
-<td>19</td>
-</tr>
-<tr>
-<td>DINO-DETR <span class="citation" data-cites="zhang_dino_2022">(Zhang
-et al. 2023)</span></td>
-<td>2022</td>
-<td>Swin-L</td>
-<td>Hungarian + denoising + contrast</td>
-<td>COCO+O365</td>
-<td> - </td>
-<td>58.5</td>
-<td>77.1</td>
-<td>41.5</td>
-<td>62.7</td>
-<td>74.0</td>
-<td>10</td>
-</tr>
-<tr>
-<td>Co-DETR <span class="citation" data-cites="zong_detrs_2023">(Zong et
-al. 2023)</span></td>
-<td>2023</td>
-<td>ViT-L (MAE)</td>
-<td>hybrid Hungarian + ATSS + Faster</td>
-<td>COCO+O365</td>
-<td> - </td>
-<td>66.0</td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
+<td>EfficientNet-B6</td>
+<td>53.7</td>
+<td>72.4</td>
+<td>35.8</td>
+<td>66.3</td>
 </tr>
 </tbody>
 </table></div>
-<p>The leaderboard separates <strong>six eras</strong> and a
-<strong>speed column</strong> whose meaning differs from the accuracy
-columns. Reading the table from left to right gives the family-by-family
-progression (R-CNN
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-one-stage
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-Focal
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-anchor-free
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-compound-scaled
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-transformer); reading top-to-bottom by Year reveals the COCO AP
-trajectory from 19.7 (Fast R-CNN, 2015) to 66.0 (Co-DETR, 2023), a
-3.4<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
-gain spread across backbone scaling<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a>, pyramid
-sophistication<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>, and head redesign. Three
-diagnostics. First, <u>AP<sub>S</sub> almost always lags AP<sub>M</sub>
-and AP<sub>L</sub> by 15-25 points</u>, the single most persistent
-failure mode of CNN detectors<a href="#fn5" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>5</sup></a>. Second, FPS within a
-family is reliable but cross-family comparisons span four GPU
-generations<a href="#fn3" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>3</sup></a>. Third, <u>the gap between best
-two-stage and best one-stage inverted between 2018 and 2020</u>,
-eliminating the historical "two-stage = accuracy, one-stage = speed"
-dichotomy<a href="#fn2" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>2</sup></a>.</p>
-<p>The <strong>two-stage R-CNN family</strong> defines the era. R-CNN
-ran 2000 selective-search proposals through an AlexNet/VGG forward pass
-each, so per-image inference at ~49s was untenable; Fast R-CNN shared a
-single backbone pass and replaced the per-class SVM cascade with a
-softmax + smooth-L1 multi-task head, while Faster R-CNN folded proposals
-into a learned RPN sliding 9 hand-tuned anchors per location<a href="#fn6" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>6</sup></a>. Mask R-CNN extended the same
-scaffolding with a per-class binary mask branch and replaced quantising
-RoIPool with bilinear <strong>RoIAlign</strong>; the pixel-precise
-alignment matters far more at strict IoU thresholds<a href="#fn5" class="footnote-ref" id="fnref10" role="doc-noteref"><sup>5</sup></a>.
-Cascade R-CNN refines proposals through three heads at IoU thresholds
-0.5/0.6/0.7, exploiting the <strong>quality-mismatch</strong>
-observation that <u>a single head cannot simultaneously be accurate at
-all IoU regimes</u>; this is also where label assignment becomes
-structurally explicit<a href="#fn7" class="footnote-ref" id="fnref11" role="doc-noteref"><sup>7</sup></a>.</p>
-<p>The <strong>single-shot SSD/YOLO line</strong> trades the proposal
-stage for direct dense prediction. YOLO partitioned the image into a
-7<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>7
-grid where each cell predicts
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">B=2</annotation></semantics></math>
-boxes plus class probabilities at 45 FPS but only 63.4 VOC mAP, paying
-for speed in localization (19% of YOLO's error is localization vs Fast
-R-CNN's 8%); SSD recovered accuracy by attaching prediction heads to
-multiple feature-map resolutions
-(38<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>38
-through
-1<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>1)
-so that <u>small objects map to high-resolution layers and large objects
-to coarse layers</u>, a structurally different solution to <strong>scale
-variance</strong><a href="#fn5" class="footnote-ref" id="fnref12" role="doc-noteref"><sup>5</sup></a>. SSD also introduced 3:1 hard
-negative mining as its blunt-instrument response to
-<strong>foreground/background imbalance</strong><a href="#fn8" class="footnote-ref" id="fnref13" role="doc-noteref"><sup>8</sup></a>,
-and depends notoriously hard on data augmentation (74.3
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-65.5 mAP without augmentation). YOLOv3 added k-means anchor priors and
-FPN-style three-scale prediction; YOLOv4 split engineering into "Bag of
-Freebies" (Mosaic, CIoU, label smoothing) and "Bag of Specials" (Mish,
-DIoU-NMS, PANet neck), reaching 43.5 COCO AP at 65 FPS by combining many
-small engineering tricks rather than one architectural insight.</p>
-<p><strong>RetinaNet + FPN</strong> closed the one-stage/two-stage
-accuracy gap with two orthogonal contributions. <strong>Focal
-loss</strong>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>t</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>γ</mi></msup><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex"> -(1-p_t)^\gamma \log p_t </annotation></semantics></math>
-with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>α</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">\gamma=2,\alpha=0.25</annotation></semantics></math>
-reweights cross-entropy by prediction confidence so that the cumulative
-loss from ~100k easy negatives no longer drowns ~100 hard positives<a href="#fn8" class="footnote-ref" id="fnref14" role="doc-noteref"><sup>8</sup></a>, and the classification head's bias
-is initialized to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.222em"></mspace><mi>π</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex"> -\log((1-\pi)/\pi),\ \pi=0.01 </annotation></semantics></math>
-to make the initial logits match the empirical class prior. <u>Focal
-loss beat OHEM because it uses every negative with smooth down-weighting
-rather than a hard cutoff</u>. The second contribution is that RetinaNet
-sat on top of FPN <span
-class="citation" data-cites="lin_feature_2017">(Lin, Dollár, et al.
-2017)</span>, whose top-down + lateral pathway propagates semantic
-strength to high-resolution feature levels at single-pass cost;
-AP<sub>S</sub> rose from 14.1 to 19.9 (+5.8) on COCO purely from FPN,
-and FPN became the universal neck across Faster R-CNN, Mask R-CNN,
-RetinaNet, FCOS, and EfficientDet<a href="#fn5" class="footnote-ref" id="fnref15" role="doc-noteref"><sup>5</sup></a>.</p>
-<figure id="fig:cnn-detection-timeline">
-<img src="figures/cnn-detection-timeline.svg" />
-<figcaption><span class="blog-label">Figure 1.</span> CNN detection family evolution from 2015 R-CNN-era detectors
-to 2023 transformer-based DETR variants, tracking COCO AP vs publication
-year. Marker shape and colour encode family (two-stage / one-stage /
-anchor-free / transformer). Three structural observations match the
-table reading: (i) the two-stage and one-stage clusters stayed within 5
-AP of each other from 2017 onward; (ii) anchor-free detectors landed on
-the same Pareto-front in 2019 without delivering a step change,
-suggesting that anchor design was a hyperparameter inconvenience rather
-than a fundamental capacity limit; (iii) transformer-based
-set-prediction (DETR
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-Deformable
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-DINO
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-Co-DETR) opens a clear gap from 2022 onward, lifting COCO AP from 47
-(best CNN) to 66 (Co-DETR), a 19-AP improvement driven by larger
-backbones (Swin-L, ViT-L MAE) and richer training (denoising,
-contrastive auxiliaries).</figcaption>
-</figure>
-<p>The <strong>anchor-free</strong> turn (CornerNet, FCOS, CenterNet)
-made a structural rather than empirical case. FCOS predicts
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>l</mi><mo>,</mo><mi>t</mi><mo>,</mo><mi>r</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(l,t,r,b)</annotation></semantics></math>
-distances at every foreground pixel of the FPN levels and resolves
-multi-GT overlap by assigning to the <strong>smallest-area</strong> box,
-the only heuristic the paper retains<a href="#fn7" class="footnote-ref" id="fnref16" role="doc-noteref"><sup>7</sup></a>. The
-<strong>centerness</strong> branch
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>l</mi><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow></msqrt><annotation encoding="application/x-tex"> \sqrt{\min(l,r)/\max(l,r) \cdot \min(t,b)/\max(t,b)} </annotation></semantics></math>
-suppresses low-quality peripheral predictions for +3.6 AP and is a cheap
-analogue of objectness. CornerNet detects top-left and bottom-right
-corner heatmaps with associative-embedding grouping, and CenterNet
-reduces this further to a single Gaussian-heatmap center per object plus
-a
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(w,h)</annotation></semantics></math>
-regression. Anchor-free heads sidestepped hand-tuned anchor
-scales/ratios entirely<a href="#fn6" class="footnote-ref" id="fnref17" role="doc-noteref"><sup>6</sup></a> and proved that proper loss
-weighting plus per-level FPN assignment closes the gap; ATSS later
-showed that <strong>adaptive label assignment</strong> (mean+std of
-per-object IoU as the dynamic threshold) brings anchor-based and
-anchor-free detectors to within 0.1 AP, <u>confirming that the anchor
-itself was never the load-bearing piece</u><a href="#fn7" class="footnote-ref" id="fnref18" role="doc-noteref"><sup>7</sup></a>.</p>
-<p>The <strong>transformer set-prediction</strong> line, covered fully
-in the next
-chapter, starts with DETR replacing dense prediction + NMS with 100
-learned object queries and Hungarian bipartite matching against the
-ground-truth set. <u>NMS disappears because each query commits to one
-GT</u>, eliminating the threshold-sensitive greedy suppression heuristic
-that limits CNN detectors in dense crowds<a href="#fn9" class="footnote-ref" id="fnref19" role="doc-noteref"><sup>9</sup></a><sup class="footnote-sep">,</sup><a href="#fn10" class="footnote-ref" id="fnref20" role="doc-noteref"><sup>10</sup></a>. The cost was a 500-epoch
-convergence schedule (versus 12-24 for Faster R-CNN); Deformable DETR's
-sparse multi-scale attention reduced this to 50 epochs, DAB-DETR/DN-DETR
-added content-aware queries and denoising auxiliaries, and DINO-DETR
-with Swin-L plus contrastive denoising reaches 58.5 COCO AP<a href="#fn11" class="footnote-ref" id="fnref21" role="doc-noteref"><sup>11</sup></a>. Co-DETR closed the loop by
-<strong>re-introducing</strong> one-to-many auxiliary heads (ATSS,
-Faster R-CNN) alongside the one-to-one Hungarian head during training,
-lifting Swin-L COCO val from 58.5 to 59.5 and ViT-L COCO test-dev to
-66.0 AP, the current chapter ceiling.</p>
-<p><u>The closing reading is that detection has not so much "solved" any
-of the listed problems as redistributed them.</u> Scale variance moved
-from image pyramids into FPN; foreground/background imbalance moved from
-RPN sampling into focal loss into per-query bipartite assignment; anchor
-design was first adaptive (ATSS), then dropped (FCOS), then absent
-(DETR); NMS was softened (Soft-NMS, DIoU-NMS) and then removed (DETR).
-What remains stubborn is small-object AP (still 15-25 points below
-large-object AP across the entire table, even at Swin-L scale),
-<strong>cross-paper FPS comparability</strong> (every paper reports its
-own GPU)<a href="#fn3" class="footnote-ref" id="fnref22" role="doc-noteref"><sup>3</sup></a>, and <strong>ImageNet/Object365
-pretraining dependence</strong><a href="#fn4" class="footnote-ref" id="fnref23" role="doc-noteref"><sup>4</sup></a>; the latter starts to
-dissolve only with self-supervised backbones (MAE, DINO) trained at
-10<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mn>8</mn></msup><annotation encoding="application/x-tex">^8</annotation></semantics></math>+
-image scale<a href="#fn24" class="footnote-ref" id="fnref24"
-role="doc-noteref"><sup>24</sup></a>.</p>
-<h2 class="blog-refs-title">References</h2>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
 <div id="ref-bochkovskiy_yolov4_2020" class="csl-entry" role="listitem">
@@ -686,12 +420,35 @@ He, Kaiming, Georgia Gkioxari, Piotr Dollár, and Ross Girshick. 2017.
 International Conference on Computer Vision (ICCV)</em>, January. <a
 href="https://doi.org/10.48550/arXiv.1703.06870">https://doi.org/10.48550/arXiv.1703.06870</a>.
 </div>
+<div id="ref-he_deep_2015" class="csl-entry" role="listitem">
+He, Kaiming, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. 2016.
+<span>"Deep <span>Residual</span> <span>Learning</span> for
+<span>Image</span> <span>Recognition</span>."</span> <em>IEEE/CVF
+Conference on Computer Vision and Pattern Recognition (CVPR)</em>,
+December. <a
+href="https://doi.org/10.48550/arXiv.1512.03385">https://doi.org/10.48550/arXiv.1512.03385</a>.
+</div>
+<div id="ref-krizhevsky_imagenet_2017" class="csl-entry"
+role="listitem">
+Krizhevsky, Alex, Ilya Sutskever, and Geoffrey E. Hinton. 2017.
+<span>"<span>ImageNet</span> Classification with Deep Convolutional
+Neural Networks."</span> <em>Communications of the ACM</em> 60 (6):
+84-90. <a
+href="https://doi.org/10.1145/3065386">https://doi.org/10.1145/3065386</a>.
+</div>
 <div id="ref-law_cornernet_2019" class="csl-entry" role="listitem">
 Law, Hei, and Jia Deng. 2018. <span>"<span>CornerNet</span>:
 <span>Detecting</span> <span>Objects</span> as <span>Paired</span>
 <span>Keypoints</span>."</span> <em>European Conference on Computer
 Vision (ECCV)</em>, March. <a
 href="https://doi.org/10.48550/arXiv.1808.01244">https://doi.org/10.48550/arXiv.1808.01244</a>.
+</div>
+<div id="ref-lecun_gradient-based_1998" class="csl-entry"
+role="listitem">
+LeCun, Yann, Léon Bottou, Yoshua Bengio, and Patrick Haffner. 1998.
+<span>"Gradient-Based Learning Applied to Document Recognition."</span>
+<em>Proceedings of the IEEE</em> 86 (11): 2278-324. <a
+href="https://doi.org/10.1109/5.726791">https://doi.org/10.1109/5.726791</a>.
 </div>
 <div id="ref-lin_feature_2017" class="csl-entry" role="listitem">
 Lin, Tsung-Yi, Piotr Dollár, Ross Girshick, Kaiming He, Bharath
@@ -713,14 +470,6 @@ Lin, Tsung-Yi, Michael Maire, Serge Belongie, et al. 2014.
 <span>"Microsoft <span>COCO</span>: Common Objects in Context."</span>
 <em>European Conference on Computer Vision (ECCV)</em>. <a
 href="https://arxiv.org/abs/1405.0312">https://arxiv.org/abs/1405.0312</a>.
-</div>
-<div id="ref-liu_path_2018" class="csl-entry" role="listitem">
-Liu, Shu, Lu Qi, Haifang Qin, Jianping Shi, and Jiaya Jia. 2018.
-<span>"Path <span>Aggregation</span> <span>Network</span> for
-<span>Instance</span> <span>Segmentation</span>."</span> <em>IEEE/CVF
-Conference on Computer Vision and Pattern Recognition (CVPR)</em>,
-September. <a
-href="https://doi.org/10.48550/arXiv.1803.01534">https://doi.org/10.48550/arXiv.1803.01534</a>.
 </div>
 <div id="ref-liu_ssd_2016" class="csl-entry" role="listitem">
 Liu, Wei, Dragomir Anguelov, Dumitru Erhan, et al. 2016.
@@ -752,6 +501,21 @@ Ren, Shaoqing, Kaiming He, Ross Girshick, and Jian Sun. 2015.
 Processing Systems (NeurIPS)</em>, January. <a
 href="https://doi.org/10.48550/arXiv.1506.01497">https://doi.org/10.48550/arXiv.1506.01497</a>.
 </div>
+<div id="ref-simonyan_very_2015" class="csl-entry" role="listitem">
+Simonyan, Karen, and Andrew Zisserman. 2015. <span>"Very
+<span>Deep</span> <span>Convolutional</span> <span>Networks</span> for
+<span>Large</span>-<span>Scale</span> <span>Image</span>
+<span>Recognition</span>."</span> <em>International Conference on
+Learning Representations (ICLR)</em>, April. <a
+href="https://doi.org/10.48550/arXiv.1409.1556">https://doi.org/10.48550/arXiv.1409.1556</a>.
+</div>
+<div id="ref-szegedy_going_2014" class="csl-entry" role="listitem">
+Szegedy, Christian, Wei Liu, Yangqing Jia, et al. 2015. <span>"Going
+<span>Deeper</span> with <span>Convolutions</span>."</span> <em>IEEE/CVF
+Conference on Computer Vision and Pattern Recognition (CVPR)</em>,
+September. <a
+href="https://doi.org/10.48550/arXiv.1409.4842">https://doi.org/10.48550/arXiv.1409.4842</a>.
+</div>
 <div id="ref-tan_efficientdet_2020" class="csl-entry" role="listitem">
 Tan, Mingxing, Ruoming Pang, and Quoc V. Le. 2020.
 <span>"<span>EfficientDet</span>: <span>Scalable</span> and
@@ -768,153 +532,21 @@ Tian, Zhi, Chunhua Shen, Hao Chen, and Tong He. 2019.
 Computer Vision (ICCV)</em>, August. <a
 href="https://doi.org/10.48550/arXiv.1904.01355">https://doi.org/10.48550/arXiv.1904.01355</a>.
 </div>
-<div id="ref-zhang_dino_2022" class="csl-entry" role="listitem">
-Zhang, Hao, Feng Li, Shilong Liu, et al. 2023. <span>"<span>DINO</span>:
-<span>DETR</span> with <span>Improved</span> <span>DeNoising</span>
-<span>Anchor</span> <span>Boxes</span> for
-<span>End</span>-to-<span>End</span> <span>Object</span>
-<span>Detection</span>."</span> <em>International Conference on Learning
-Representations (ICLR)</em>, July. <a
-href="https://doi.org/10.48550/arXiv.2203.03605">https://doi.org/10.48550/arXiv.2203.03605</a>.
-</div>
 <div id="ref-zhou_objects_2019" class="csl-entry" role="listitem">
 Zhou, Xingyi, Dequan Wang, and Philipp Krähenbühl. 2019. <em>Objects as
 <span>Points</span></em>. arXiv. <a
 href="https://doi.org/10.48550/arXiv.1904.07850">https://doi.org/10.48550/arXiv.1904.07850</a>.
 </div>
-<div id="ref-zhu_deformable_2021" class="csl-entry" role="listitem">
-Zhu, Xizhou, Weijie Su, Lewei Lu, Bin Li, Xiaogang Wang, and Jifeng Dai.
-2021. <span>"Deformable <span>DETR</span>: <span>Deformable</span>
-<span>Transformers</span> for <span>End</span>-to-<span>End</span>
-<span>Object</span> <span>Detection</span>."</span> <em>International
-Conference on Learning Representations (ICLR)</em>, March. <a
-href="https://doi.org/10.48550/arXiv.2010.04159">https://doi.org/10.48550/arXiv.2010.04159</a>.
 </div>
-<div id="ref-zong_detrs_2023" class="csl-entry" role="listitem">
-Zong, Zhuofan, Guanglu Song, and Yu Liu. 2023. <span>"<span>DETRs</span>
-with <span>Collaborative</span> <span>Hybrid</span>
-<span>Assignments</span> <span>Training</span>."</span> <em>IEEE/CVF
-International Conference on Computer Vision (ICCV)</em>, August. <a
-href="https://doi.org/10.48550/arXiv.2211.12860">https://doi.org/10.48550/arXiv.2211.12860</a>.
-</div>
-</div>
-<section id="footnotes" class="footnotes footnotes-end-of-document"
-role="doc-endnotes">
-<hr />
-<ol>
-<li id="fn1"><p><em>HOG descriptor parameters (Dalal and Triggs
-2005)</em>: gradient magnitudes and unsigned orientations (0-180°) are
-accumulated into 9-bin histograms over dense
-8<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>8-pixel
-cells; cells are grouped into overlapping
-2<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>2-cell
-blocks
-(16<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>16
-pixels), each block normalized by L2-Hys (clip magnitudes at 0.2,
-renormalize). The concatenated block descriptors form a feature vector
-of length 9 bins
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
-4 cells/block
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
-(block count per detection window); on the canonical
-64<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>128-pixel
-pedestrian detection window this gives a 3780-dimensional descriptor.
-Classification uses a linear SVM trained on the INRIA pedestrian
-dataset. The paper reports roughly 11% miss rate at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">10^{-1}</annotation></semantics></math>
-false positives per image on INRIA test, at the time significantly
-better than prior Haar-wavelet-based methods. The 8-pixel cell, 16-pixel
-block, and 9-bin choices were each determined by systematic grid search
-on the INRIA training set; the paper notes that doubling cell size (to
-16<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>16)
-drops performance substantially because fine gradient structure at
-pedestrian limb boundaries is lost. HOG was the dominant pedestrian and
-general object descriptor until R-CNN (2014) replaced it.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p><em>Two-stage vs one-stage trade-off</em>: two-stage
-detectors filter proposals before classification, gaining accuracy on
-hard examples at the cost of inference latency; one-stage detectors
-predict densely in a single forward pass, paying for speed with the
-foreground/background imbalance problem. The "RetinaNet matches Faster
-R-CNN" result was the first empirical point at which one-stage stopped
-trading accuracy for speed; the EfficientDet line later pushed the
-Pareto frontier further.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn3"><p><em>Cross-paper FPS incomparability</em>: each detector
-paper reports throughput on its own hardware (K40, Titan X, V100, A100),
-test resolution, and batch size, with TensorRT/half-precision sometimes
-folded in. Within-family FPS comparisons are reliable; cross-family
-comparisons require re-benchmarking on a single platform, which the
-literature rarely provides.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn4"><p><em>ImageNet-pretrained backbone dependence</em>:
-detection pipelines are not trained from scratch; the entire family
-inherits ImageNet-pretrained ResNet/Swin features. The DeCAF result
-<span class="citation" data-cites="donahue_decaf_2014">(Donahue et al.
-2014)</span> was the first systematic demonstration that mid-layer
-activations of a supervised ImageNet CNN transfer as off-the-shelf
-features to downstream tasks, and that observation seeded the entire
-pretrain-then-finetune paradigm that detection inherits. Scratch
-training (Detectron2 GroupNorm training configuration,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>×</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">\times 6</annotation></semantics></math>
-schedule) closes the gap on COCO but at
-6<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
-compute, and self-supervised backbones (MoCo v3, MAE) now match
-supervised pretraining for downstream detection.<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn5"><p><em>Scale variance</em>: detection must localize objects
-spanning two orders of magnitude in pixel area within the same image (a
-30-pixel pedestrian and a 300-pixel bus). Single-scale prediction misses
-one extreme; image pyramids cost N-fold compute. Addressed by feature
-pyramids (FPN, PANet, BiFPN), multi-scale anchors (Faster R-CNN, SSD),
-per-level FCOS regression ranges, and dynamic multi-scale training
-(YOLOv3, EfficientDet).<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn6"><p><em>Anchor design</em>: hand-tuned scale and
-aspect-ratio priors (Faster R-CNN's
-3<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>3
-= 9 anchors, SSD's per-level 4 or 6, RetinaNet's
-3<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>3
-across 5 levels). The choice transfers poorly across datasets and adds
-three hyperparameters per level. Anchor-free methods (FCOS, CornerNet,
-CenterNet) regress from a single per-pixel reference; YOLOv3 derives
-priors via k-means clustering on the dataset.<a href="#fnref9" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn7"><p><em>Label assignment ambiguity</em>: which anchor (or
-per-pixel location) is responsible for which ground-truth box. Faster
-R-CNN uses IoU 0.7/0.3 thresholds; FCOS uses smallest-area box for
-overlapping GTs; ATSS adaptively picks the threshold per object via
-mean+std of candidate IoUs; OTA and DETR cast assignment as bipartite
-matching. The choice matters by 1-3 AP and remains an active research
-area.<a href="#fnref11" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn8"><p><em>Foreground/background imbalance</em>: a
-600<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>800
-image with FPN produces ~100k anchor locations against ~10 ground-truth
-objects; the resulting ~1:1000 ratio means easy negatives dominate
-gradients under plain cross-entropy. Two-stage detectors filter via the
-RPN to ~1:3; SSD uses 3:1 hard negative mining; RetinaNet introduced
-focal loss to down-weight easy examples by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>t</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>γ</mi></msup></mrow><annotation encoding="application/x-tex"> (1-p_t)^\gamma </annotation></semantics></math>.
-The classification-conv bias is initialized to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.222em"></mspace><mi>π</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex"> -\log((1-\pi)/\pi),\ \pi=0.01 </annotation></semantics></math>
-so initial predictions match the empirical prior.<a href="#fnref13" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn9"><p><em>NMS heuristic</em>: hand-crafted greedy
-post-processing that suppresses overlapping detections by IoU.
-Threshold-sensitive, fails in dense crowds, and not differentiable.
-Soft-NMS, DIoU-NMS, and learned NMS soften it; DETR-style Hungarian
-matching removes it entirely by predicting a fixed-size set with
-one-to-one assignment.<a href="#fnref19" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn10"><p><em>Occlusion and crowding</em>: NMS suppresses
-overlapping detections of the same class even when they correspond to
-distinct instances. Soft-NMS preserves recall in crowded scenes;
-CrowdDet and Repulsion Loss explicitly model crowd density.
-Set-prediction transformers handle occlusion by construction since each
-query is one-to-one matched to one GT.<a href="#fnref20" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn11"><p><em>Slow convergence (DETR)</em>: the original DETR
-required 500 COCO epochs (versus 12-24 for Faster R-CNN) due to unstable
-Hungarian-matching gradients and the absence of explicit object priors.
-Deformable-DETR, DAB-DETR, and DN-DETR cut this to ~50 epochs by
-introducing reference points, content-aware queries, and denoising
-auxiliaries.<a href="#fnref21" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-</ol>
-</section>
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

@@ -1,0 +1,9 @@
+@misc{yavuz2024bucketedrankingbasedlossesefficient,
+      title={Bucketed Ranking-based Losses for Efficient Training of Object Detectors}, 
+      author={Feyza Yavuz and Baris Can Cam and Adnan Harun Dogan and Kemal Oksuz and Emre Akbas and Sinan Kalkan},
+      year={2024},
+      eprint={2407.14204},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2407.14204}, 
+}

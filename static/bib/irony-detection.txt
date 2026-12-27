@@ -1,0 +1,9 @@
+@inproceedings{buyukbas2021explainabilityironydetection,
+      title={Explainability in Irony Detection}, 
+      author={E. B. Buyukbas and Adnan Harun Dogan and A. U. Ozturk and Pinar Karagoz},
+      booktitle={Big Data Analytics and Knowledge Discovery},
+      year={2021},
+      pages={152--157},
+      doi={https://doi.org/10.1007/978-3-030-86534-4_14},
+      url={https://doi.org/10.1007/978-3-030-86534-4_14}, 
+}

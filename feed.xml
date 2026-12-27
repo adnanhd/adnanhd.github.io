@@ -3,9 +3,9 @@
   <channel>
     <title>Adnan Harun Doğan - Blog</title>
     <link>https://adnanhd.github.io/?tab=blogs</link>
-    <description>Adnan Harun Doğan, Graduate Research &amp; Teaching Assistant at Middle East Technical University. Research on gradient-based learning through discrete decisions, decision-focused learning and learned state estimation.</description>
+    <description>Adnan Harun Doğan, Graduate Research &amp; Teaching Assistant at Middle East Technical University. Research on deep learning and computer vision: optimization problems as layers of deep networks, decision-focused learning and neural state estimation.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 01 Dec 2026 21:52:36 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 15:36:06 +0000</lastBuildDate>
     <atom:link href="https://adnanhd.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Visual Tokenizers: From Vector Quantization to Binary Spherical Codes</title>

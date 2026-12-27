@@ -42,303 +42,242 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-chain-rule">The chain rule</a><a href="#pixelrnn-and-pixelcnn">PixelRNN and PixelCNN</a><a href="#vq-vae">VQ-VAE</a><a href="#transformers-on-image-tokens">Transformers on image tokens</a><a href="#other-orders-of-generation">Other orders of generation</a><a href="#results">Results</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Autoregressive Image Generation: PixelRNN, PixelCNN, and VQ-VAE</h1>
             <div class="blog-meta">Pixel-level autoregression and discrete latent codes</div>
             <article class="blog-body">
-<p>Autoregressive visual generation evolved through four overlapping
-waves: (i) <em>pixel-level</em> models that factorise the image
-distribution as a product of conditionals over raw RGB values (PixelRNN
-<span class="citation" data-cites="oord_pixel_2016">(Oord, Kalchbrenner,
-and Kavukcuoglu 2016)</span>, PixelCNN <span class="citation"
+<p>An autoregressive model generates an image the way a language model
+writes a sentence, one element after another, each predicted from all
+the elements before it. The first such models worked on single colour
+values. An image of 256 by 256 pixels has 196,608 of them, and each one
+needs its own pass through the network. Current models predict
+compressed tokens, or whole images at growing resolution, and on
+ImageNet they are as good as the best diffusion models.</p>
+<h2 id="the-chain-rule">The chain rule<a class="heading-link" href="#the-chain-rule" aria-label="Link to this section"></a></h2>
+<p>Put the elements of an image in a fixed order, for instance row by
+row from the top left, which is called raster order. The probability of
+the image is then a product of conditional probabilities:</p>
+<p><span class="blog-math" id="eq:chain"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>...</mi><mo>,</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:chain}
+p(x) = \prod_{i=1}^{n} p(x_i \mid x_1, \ldots, x_{i-1})
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+is the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>-th
+element and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+is their number. Eq. <a href="#eq:chain">1</a> holds for every
+distribution, so nothing is lost by writing it this way. Training
+becomes a classification problem at each position, with the true next
+value as the label. There is no second network to play against, as in a
+generative adversarial network, and no bound in place of the likelihood,
+as in a variational autoencoder. The likelihood comes out exactly. It is
+usually reported in bits per dimension, the average number of bits
+needed to store one colour value with the help of the model, and lower
+is better.</p>
+<h2 id="pixelrnn-and-pixelcnn">PixelRNN and PixelCNN<a class="heading-link" href="#pixelrnn-and-pixelcnn" aria-label="Link to this section"></a></h2>
+<p>PixelRNN <span class="citation" data-cites="oord_pixel_2016">(Oord,
+Kalchbrenner, and Kavukcuoglu 2016)</span> computes the conditionals
+with a recurrent network that carries its state across the image. It
+reached 3.00 bits per dimension on CIFAR-10. The state has to be updated
+pixel after pixel, which makes training slow as well as sampling.</p>
+<p>PixelCNN <span class="citation"
 data-cites="oord_conditional_2016">(Oord, Kalchbrenner, Vinyals, et al.
-2016)</span>, PixelCNN++ <span class="citation"
-data-cites="salimans_pixelcnn_2017">(Salimans et al. 2017)</span>); (ii)
-<em>discrete tokenisation</em> that compresses pixels into learned
-codebooks before autoregression (VQ-VAE <span class="citation"
-data-cites="oord_neural_2018">(Oord et al. 2017)</span>, VQ-VAE-2 <span
-class="citation" data-cites="razavi_generating_2019">(Razavi et al.
-2019)</span>, RQ-VAE <span class="citation"
-data-cites="lee_autoregressive_2022">(Lee et al. 2022)</span>); (iii)
-<em>transformer-based generation</em> that ports GPT-style decoders to
-image and text-to-image (iGPT <span class="citation"
-data-cites="chen_generative_2020">(Chen et al. 2020)</span>, DALL-E
-<span class="citation" data-cites="ramesh_zero-shot_2021">(Ramesh et al.
-2021)</span>, Parti <span class="citation"
-data-cites="yu_scaling_2022">(Yu et al. 2022)</span>, LlamaGen <span
-class="citation" data-cites="sun_autoregressive_2024">(Sun et al.
-2024)</span>), inheriting the encoder-decoder sequence-modelling
-architecture from neural machine translation (Sutskever's
-sequence-to-sequence formulation <span class="citation"
-data-cites="sutskever_sequence_2014">(Sutskever et al. 2014)</span> and
-Bahdanau's content-based attention <span class="citation"
-data-cites="bahdanau_neural_2015">(Bahdanau et al. 2015)</span>) where
-the conditional-token-by-token factorisation was first stress-tested at
-scale; and (iv) <em>alternative orderings and parallel decoding</em>
-that break the strict raster-scan dependency (MaskGIT <span
-class="citation" data-cites="chang_maskgit_2022">(Chang et al.
-2022)</span>, MAGE <span class="citation" data-cites="li_mage_2023">(Li
-et al. 2023)</span>, Muse <span class="citation"
-data-cites="chang_muse_2023">(Chang et al. 2023)</span>, ARDM <span
-class="citation" data-cites="hoogeboom_autoregressive_2022">(Hoogeboom
-et al. 2022)</span>, VAR <span class="citation"
-data-cites="tian_visual_2024">(Tian et al. 2024)</span>, Infinity <span
-class="citation" data-cites="han_infinity_2025">(Han et al.
-2025)</span>, InfinityStar <span class="citation"
-data-cites="liu_infinitystar_2025">(Liu et al. 2025)</span>, VARGPT
-<span class="citation" data-cites="zhuang_vargpt_2025">(Zhuang et al.
-2025)</span>). Video extends these designs along the temporal axis
-(VideoGPT <span class="citation" data-cites="yan_videogpt_2021">(Yan et
-al. 2021)</span>, TATS <span class="citation"
-data-cites="ge_long_2022">(Ge et al. 2022)</span>, Phenaki <span
-class="citation" data-cites="villegas_phenaki_2022">(Villegas et al.
-2023)</span>, MCVD <span class="citation"
-data-cites="voleti_mcvd_2022">(Voleti et al. 2022)</span>) and
-scene-conditioned generation injects layout priors (Make-A-Scene <span
-class="citation" data-cites="gafni_make--scene_2022">(Gafni et al.
-2022)</span>, Semantic-Diffusion <span class="citation"
-data-cites="zhou_semantic_2025">(Wang et al. 2023)</span>). Theoretical
-scaffolding around scale and substrate is provided by autoregressive
-scaling laws <span class="citation"
-data-cites="henighan_scaling_2020">(Henighan et al. 2020)</span>, ViT
-scaling <span class="citation" data-cites="zhai_scaling_2022">(Zhai et
-al. 2022)</span>, and hardware-lottery analysis <span class="citation"
-data-cites="hooker_hardware_2020">(Hooker 2020)</span>.</p>
-<p>Current results on standard image-generation benchmarks show AR
-models reaching parity with and in places exceeding diffusion (Table <a href="#tbl:ar-leaderboard">1</a>).</p>
-<div class="blog-table"><table id="tbl:ar-leaderboard">
-<caption><span class="blog-label">Table 1.</span> Autoregressive image-generation results. ImageNet-FID is
-class-conditional at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>256</mn><mo>×</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">256 \times 256</annotation></semantics></math>,
-COCO-FID zero-shot (GE: GenEval; VB: VBench), latency per image at the
-listed resolution; empty cells are not reported.
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>a</mi></msup><annotation encoding="application/x-tex">^{a}</annotation></semantics></math>Inferred
-downstream, not in the paper.
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>b</mi></msup><annotation encoding="application/x-tex">^{b}</annotation></semantics></math>Unsourced;
-the 3.1B model is class-conditional only. Values compiled across papers,
-not one protocol.</caption>
+2016)</span> uses convolutions in which part of each kernel is set to
+zero, so that the prediction for a pixel never sees the pixel itself or
+any later one. During training all pixels are known, and such a masked
+network predicts all of them in a single pass. Its 3.03 bits per
+dimension are almost as good as the recurrent network. It can also be
+given a class label or another description as a further input, and then
+draws images of that kind. Both models choose among 256 values with a
+softmax, which treats 127 and 128 as unrelated. PixelCNN++ <span
+class="citation" data-cites="salimans_pixelcnn_2017">(Salimans et al.
+2017)</span> predicts a mixture of logistic distributions over the
+intensity scale, where neighbouring values get similar probabilities,
+and improves the result to 2.92.</p>
+<p>Two problems remained. Sampling still takes one step per value,
+because a pixel cannot be drawn before the pixels it depends on exist.
+And the likelihood counts every value equally, so the model spends most
+of its capacity on fine texture that a viewer hardly notices.</p>
+<h2 id="vq-vae">VQ-VAE<a class="heading-link" href="#vq-vae" aria-label="Link to this section"></a></h2>
+<p>VQ-VAE <span class="citation" data-cites="oord_neural_2018">(Oord et
+al. 2017)</span> compresses the image first. An encoder turns it into a
+small grid of vectors, and each vector is replaced by the nearest entry
+of a learned table, the codebook. A decoder rebuilds the image from the
+chosen entries. What is left between encoder and decoder is a grid of
+integers, much like the word indices of a text. A PixelCNN is then
+trained on these integers in a second step. The sequence is far shorter,
+and the fine texture has become the decoder's business.</p>
+<p>Choosing the nearest entry has no useful gradient. VQ-VAE copies the
+gradient from the input of the decoder to the output of the encoder, as
+if nothing had happened in between. Two more loss terms move the
+codebook entries towards the encoder outputs and keep the encoder
+outputs close to the codebook.</p>
+<p>VQ-VAE-2 <span class="citation"
+data-cites="razavi_generating_2019">(Razavi et al. 2019)</span> uses two
+grids, a coarse one for the layout and a finer one for detail. That was
+enough to generate ImageNet images at 256 by 256 pixels. RQ-VAE <span
+class="citation" data-cites="lee_autoregressive_2022">(Lee et al.
+2022)</span> describes each position by several codes in a row, each
+correcting the error that the previous ones have left, so the grid can
+be smaller still.</p>
+<h2 id="transformers-on-image-tokens">Transformers on image tokens<a class="heading-link" href="#transformers-on-image-tokens" aria-label="Link to this section"></a></h2>
+<p>Once an image is a sequence of integers, a GPT-style Transformer can
+be trained on it without further changes. iGPT <span class="citation"
+data-cites="chen_generative_2020">(Chen et al. 2020)</span> tried this
+on the pixels themselves, with the colours reduced to a palette of 512.
+DALL-E <span class="citation" data-cites="ramesh_zero-shot_2021">(Ramesh
+et al. 2021)</span> put the caption in front of the image tokens, so
+that a 12-billion-parameter Transformer learned to continue a text with
+a picture. Make-A-Scene <span class="citation"
+data-cites="gafni_make--scene_2022">(Gafni et al. 2022)</span> adds the
+layout of the scene as a further input, and Parti <span class="citation"
+data-cites="yu_scaling_2022">(Yu et al. 2022)</span> grew the idea to 20
+billion parameters. LlamaGen <span class="citation"
+data-cites="sun_autoregressive_2024">(Sun et al. 2024)</span> took the
+architecture of the Llama language models as it is and showed that
+raster order, with a good tokenizer and enough parameters, remains
+competitive on ImageNet.</p>
+<p>All of these still need one pass per token. For a typical grid of 16
+by 16 tokens that means 256 passes.</p>
+<h2 id="other-orders-of-generation">Other orders of generation<a class="heading-link" href="#other-orders-of-generation" aria-label="Link to this section"></a></h2>
+<figure id="fig:ar-causal-masking">
+<img src="figures/ar-causal-masking.svg" />
+<figcaption><span class="blog-label">Figure 1.</span> Raster order, next-scale order and the schedule of masked
+generation</figcaption>
+</figure>
+<p>The order in Eq. <a href="#eq:chain">1</a> is a free choice,
+and raster order is an odd one for a picture. Figure <a href="#fig:ar-causal-masking">1</a> shows it next to
+two alternatives. On the left, token 9 sees the blue tokens before it
+and none of the grey ones.</p>
+<p>MaskGIT <span class="citation" data-cites="chang_maskgit_2022">(Chang
+et al. 2022)</span> gives up the fixed order. It is trained to fill in
+tokens that have been hidden at random. Generation starts with all 256
+tokens hidden. At each step the network predicts every hidden token, the
+predictions it is most sure of are kept, and the rest are hidden again.
+The right panel shows how many are kept. Only a few are fixed in the
+first steps, while the network knows little about the image, and most
+are fixed in the last ones. Eight steps are enough. Muse <span
+class="citation" data-cites="chang_muse_2023">(Chang et al. 2023)</span>
+applies the method to text prompts and needs 1.3 seconds per image.</p>
+<p>VAR <span class="citation" data-cites="tian_visual_2024">(Tian et al.
+2024)</span> goes from coarse to fine. It predicts a tiny version of the
+image first, then a larger one given the tiny one, and so on up to full
+resolution. The middle panel shows which tokens may see each other for
+scales of 1, 4 and 16 tokens. All tokens of one scale are predicted
+together, and each scale sees every coarser one, so an image takes one
+pass per scale. Infinity <span class="citation"
+data-cites="han_infinity_2025">(Han et al. 2025)</span> brings this
+order to text prompts and describes each token by 32 binary digits
+instead of an index into a codebook. It generates an image of 1024 by
+1024 pixels in 0.8 seconds.</p>
+<h2 id="results">Results<a class="heading-link" href="#results" aria-label="Link to this section"></a></h2>
+<p>Table <a href="#tbl:ar-results">1</a> gives the Frechet
+Inception Distance (FID), which compares the statistics of generated and
+real images and is better when lower. The ImageNet models receive a
+class label. The COCO models receive a caption and were never trained on
+COCO, so the two groups cannot be compared with each other. VAR has
+fewer parameters than LlamaGen and the lower FID, but part of that lead
+comes from rejection sampling, where a classifier discards the weaker
+images before they are scored. VQ-VAE-2 has no entry for its size
+because the paper does not give one.</p>
+<div class="blog-table"><table id="tbl:ar-results">
+<caption><span class="blog-label">Table 1.</span> Reported FID of autoregressive and masked image
+generators</caption>
 <thead>
 <tr>
-<th>Method</th>
-<th>Year</th>
+<th>Model</th>
 <th>Params</th>
-<th>Tokenizer</th>
-<th>Decoding</th>
-<th>ImageNet-FID</th>
-<th>COCO-FID</th>
-<th>Latency</th>
+<th>Codebook size</th>
+<th>Order</th>
+<th>Test set</th>
+<th>FID</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>PixelRNN <span class="citation" data-cites="oord_pixel_2016">(Oord,
-Kalchbrenner, and Kavukcuoglu 2016)</span></td>
-<td>2016</td>
-<td>~50M</td>
-<td>Raw 8-bit pixel</td>
-<td>raster-AR</td>
-<td>3.00 bpd</td>
-<td></td>
-<td>very slow</td>
-</tr>
-<tr>
-<td>PixelCNN <span class="citation"
-data-cites="oord_conditional_2016">(Oord, Kalchbrenner, Vinyals, et al.
-2016)</span></td>
-<td>2016</td>
-<td>~80M</td>
-<td>Raw 8-bit pixel</td>
-<td>raster-AR</td>
-<td>3.03 bpd</td>
-<td></td>
-<td>slow</td>
-</tr>
-<tr>
-<td>PixelCNN++ <span class="citation"
-data-cites="salimans_pixelcnn_2017">(Salimans et al. 2017)</span></td>
-<td>2017</td>
-<td>~95M</td>
-<td>Raw + logistic mix</td>
-<td>raster-AR</td>
-<td>2.92 bpd</td>
-<td></td>
-<td>slow</td>
-</tr>
-<tr>
 <td>VQ-VAE-2 <span class="citation"
 data-cites="razavi_generating_2019">(Razavi et al. 2019)</span></td>
-<td>2019</td>
-<td>~13B<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>a</mi></msup><annotation encoding="application/x-tex">^{a}</annotation></semantics></math></td>
-<td>Hierarchical VQ</td>
-<td>raster-AR</td>
+<td>-</td>
+<td>two grids</td>
+<td>raster</td>
+<td>ImageNet</td>
 <td>31.11</td>
-<td></td>
-<td>minutes</td>
-</tr>
-<tr>
-<td>iGPT-L <span class="citation"
-data-cites="chen_generative_2020">(Chen et al. 2020)</span></td>
-<td>2020</td>
-<td>1.4B</td>
-<td>k-means,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">K = 512</annotation></semantics></math></td>
-<td>raster-AR</td>
-<td>36.4</td>
-<td></td>
-<td>minutes</td>
-</tr>
-<tr>
-<td>DALL-E <span class="citation"
-data-cites="ramesh_zero-shot_2021">(Ramesh et al. 2021)</span></td>
-<td>2021</td>
-<td>12B</td>
-<td>dVAE,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>8192</mn></mrow><annotation encoding="application/x-tex">K = 8192</annotation></semantics></math></td>
-<td>raster-AR</td>
-<td></td>
-<td>~17</td>
-<td>~30s/64 cands</td>
 </tr>
 <tr>
 <td>MaskGIT <span class="citation"
 data-cites="chang_maskgit_2022">(Chang et al. 2022)</span></td>
-<td>2022</td>
 <td>227M</td>
-<td>VQ-GAN,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>1024</mn></mrow><annotation encoding="application/x-tex">K = 1024</annotation></semantics></math></td>
+<td>1024</td>
 <td>masked</td>
+<td>ImageNet</td>
 <td>6.18</td>
-<td></td>
-<td>~0.5s</td>
-</tr>
-<tr>
-<td>Make-A-Scene <span class="citation"
-data-cites="gafni_make--scene_2022">(Gafni et al. 2022)</span></td>
-<td>2022</td>
-<td>4B</td>
-<td>Triple-VQ</td>
-<td>raster-AR</td>
-<td></td>
-<td>11.84</td>
-<td>~10s</td>
-</tr>
-<tr>
-<td>Parti-20B <span class="citation" data-cites="yu_scaling_2022">(Yu et
-al. 2022)</span></td>
-<td>2022</td>
-<td>20B</td>
-<td>ViT-VQGAN,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>8192</mn></mrow><annotation encoding="application/x-tex">K = 8192</annotation></semantics></math></td>
-<td>raster-AR</td>
-<td></td>
-<td>7.23</td>
-<td>~15s</td>
-</tr>
-<tr>
-<td>MAGE-L <span class="citation" data-cites="li_mage_2023">(Li et al.
-2023)</span></td>
-<td>2023</td>
-<td>300M</td>
-<td>VQ-GAN,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>1024</mn></mrow><annotation encoding="application/x-tex">K = 1024</annotation></semantics></math></td>
-<td>masked</td>
-<td>6.93</td>
-<td></td>
-<td>~0.5s</td>
-</tr>
-<tr>
-<td>Muse <span class="citation" data-cites="chang_muse_2023">(Chang et
-al. 2023)</span></td>
-<td>2023</td>
-<td>3B+3B</td>
-<td>ViT-VQGAN,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>8192</mn></mrow><annotation encoding="application/x-tex">K = 8192</annotation></semantics></math></td>
-<td>masked+SR</td>
-<td></td>
-<td>7.88</td>
-<td>1.3s</td>
 </tr>
 <tr>
 <td>LlamaGen-3B <span class="citation"
 data-cites="sun_autoregressive_2024">(Sun et al. 2024)</span></td>
-<td>2024</td>
 <td>3.1B</td>
-<td>VQ-GAN,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>16384</mn></mrow><annotation encoding="application/x-tex">K = 16384</annotation></semantics></math></td>
-<td>raster-AR</td>
+<td>16384</td>
+<td>raster</td>
+<td>ImageNet</td>
 <td>2.18</td>
-<td>7.2<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>b</mi></msup><annotation encoding="application/x-tex">^{b}</annotation></semantics></math></td>
-<td>~2s w/ vLLM</td>
 </tr>
 <tr>
 <td>VAR-d30 <span class="citation" data-cites="tian_visual_2024">(Tian
 et al. 2024)</span></td>
-<td>2024</td>
 <td>2.0B</td>
-<td>Multi-scale RQ-VAE</td>
-<td>next-scale</td>
-<td>1.73 with rejection sampling</td>
-<td></td>
-<td>~0.3s</td>
+<td>multi-scale</td>
+<td>next scale</td>
+<td>ImageNet</td>
+<td>1.73</td>
 </tr>
 <tr>
-<td>Infinity-2B <span class="citation"
-data-cites="han_infinity_2025">(Han et al. 2025)</span></td>
-<td>2025</td>
-<td>2B</td>
-<td>LFQ,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>±</mi><mn>1</mn><msup><mo stretchy="false" form="postfix">}</mo><mn>32</mn></msup></mrow><annotation encoding="application/x-tex">\{\pm 1\}^{32}</annotation></semantics></math></td>
-<td>next-scale</td>
-<td></td>
-<td>0.69 GE</td>
-<td>0.8s @ 1024</td>
+<td>Make-A-Scene <span class="citation"
+data-cites="gafni_make--scene_2022">(Gafni et al. 2022)</span></td>
+<td>4B</td>
+<td>three codebooks</td>
+<td>raster</td>
+<td>COCO</td>
+<td>11.84</td>
 </tr>
 <tr>
-<td>InfinityStar <span class="citation"
-data-cites="liu_infinitystar_2025">(Liu et al. 2025)</span></td>
-<td>2025</td>
-<td>8B</td>
-<td>3D LFQ</td>
-<td>next-scale</td>
-<td></td>
-<td>83.74 VB</td>
-<td>40s/5s 720p</td>
+<td>Muse <span class="citation" data-cites="chang_muse_2023">(Chang et
+al. 2023)</span></td>
+<td>3B</td>
+<td>8192</td>
+<td>masked</td>
+<td>COCO</td>
+<td>7.88</td>
 </tr>
 <tr>
-<td>VARGPT <span class="citation"
-data-cites="zhuang_vargpt_2025">(Zhuang et al. 2025)</span></td>
-<td>2025</td>
-<td>7B</td>
-<td>VAR-style + CLIP</td>
-<td>next-scale</td>
-<td></td>
-<td>14.8</td>
-<td>~0.3s+text</td>
+<td>Parti <span class="citation" data-cites="yu_scaling_2022">(Yu et al.
+2022)</span></td>
+<td>20B</td>
+<td>8192</td>
+<td>raster</td>
+<td>COCO</td>
+<td>7.23</td>
 </tr>
 </tbody>
 </table></div>
-<figure id="fig:ar-causal-masking">
-<img src="figures/ar-causal-masking.svg" />
-<figcaption><span class="blog-label">Figure 1.</span> Three attention regimes. (a) Raster order on a
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">4 \times 4</annotation></semantics></math>
-grid: token 9 (yellow) reads the tokens before it (blue), none after
-(grey). (b) VAR's block-causal mask for scales of 1, 4 and 16 tokens
-<span class="citation" data-cites="tian_visual_2024">(Tian et al.
-2024)</span>; blue cells are read. (c) MaskGIT's cosine schedule,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">T = 8</annotation></semantics></math>
-<span class="citation" data-cites="chang_maskgit_2022">(Chang et al.
-2022)</span>.</figcaption>
-</figure>
-<h2 class="blog-refs-title">References</h2>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
-<div id="ref-bahdanau_neural_2015" class="csl-entry" role="listitem">
-Bahdanau, Dzmitry, Kyunghyun Cho, and Yoshua Bengio. 2015. <span>"Neural
-Machine Translation by Jointly Learning to Align and Translate."</span>
-<em>International Conference on Learning Representations (ICLR)</em>. <a
-href="https://arxiv.org/abs/1409.0473">https://arxiv.org/abs/1409.0473</a>.
-</div>
 <div id="ref-chang_muse_2023" class="csl-entry" role="listitem">
 Chang, Huiwen, Han Zhang, Jarred Barber, et al. 2023. <span>"Muse:
 <span>Text</span>-<span>To</span>-<span>Image</span>
@@ -372,40 +311,12 @@ Yaniv Taigman. 2022. <span>"Make-<span>A</span>-<span>Scene</span>:
 on Computer Vision (ECCV)</em>, March. <a
 href="https://doi.org/10.48550/arXiv.2203.13131">https://doi.org/10.48550/arXiv.2203.13131</a>.
 </div>
-<div id="ref-ge_long_2022" class="csl-entry" role="listitem">
-Ge, Songwei, Thomas Hayes, Harry Yang, et al. 2022. <span>"Long
-<span>Video</span> <span>Generation</span> with
-<span>Time</span>-<span>Agnostic</span> <span>VQGAN</span> and
-<span>Time</span>-<span>Sensitive</span>
-<span>Transformer</span>."</span> <em>European Conference on Computer
-Vision (ECCV)</em>, September. <a
-href="https://doi.org/10.48550/arXiv.2204.03638">https://doi.org/10.48550/arXiv.2204.03638</a>.
-</div>
 <div id="ref-han_infinity_2025" class="csl-entry" role="listitem">
 Han, Jian, Jinlai Liu, Yi Jiang, et al. 2025. <em>Infinity:
 <span>Scaling</span> <span>Bitwise</span> <span>AutoRegressive</span>
 <span>Modeling</span> for <span>High</span>-<span>Resolution</span>
 <span>Image</span> <span>Synthesis</span></em>. arXiv. <a
 href="https://doi.org/10.48550/arXiv.2412.04431">https://doi.org/10.48550/arXiv.2412.04431</a>.
-</div>
-<div id="ref-henighan_scaling_2020" class="csl-entry" role="listitem">
-Henighan, Tom, Jared Kaplan, Mor Katz, et al. 2020. <em>Scaling
-<span>Laws</span> for <span>Autoregressive</span>
-<span>Generative</span> <span>Modeling</span></em>. arXiv. <a
-href="https://doi.org/10.48550/arXiv.2010.14701">https://doi.org/10.48550/arXiv.2010.14701</a>.
-</div>
-<div id="ref-hoogeboom_autoregressive_2022" class="csl-entry"
-role="listitem">
-Hoogeboom, Emiel, Alexey A. Gritsenko, Jasmijn Bastings, Ben Poole,
-Rianne van den Berg, and Tim Salimans. 2022. <span>"Autoregressive
-<span>Diffusion</span> <span>Models</span>."</span> <em>International
-Conference on Learning Representations</em>, February. <a
-href="https://doi.org/10.48550/arXiv.2110.02037">https://doi.org/10.48550/arXiv.2110.02037</a>.
-</div>
-<div id="ref-hooker_hardware_2020" class="csl-entry" role="listitem">
-Hooker, Sara. 2020. <em>The <span>Hardware</span>
-<span>Lottery</span></em>. arXiv. <a
-href="https://doi.org/10.48550/arXiv.2009.06489">https://doi.org/10.48550/arXiv.2009.06489</a>.
 </div>
 <div id="ref-lee_autoregressive_2022" class="csl-entry" role="listitem">
 Lee, Doyup, Chiheon Kim, Saehoon Kim, Minsu Cho, and Wook-Shin Han.
@@ -414,23 +325,6 @@ Using <span>Residual</span> <span>Quantization</span>."</span>
 <em>IEEE/CVF Conference on Computer Vision and Pattern Recognition
 (CVPR)</em>, March. <a
 href="https://doi.org/10.48550/arXiv.2203.01941">https://doi.org/10.48550/arXiv.2203.01941</a>.
-</div>
-<div id="ref-li_mage_2023" class="csl-entry" role="listitem">
-Li, Tianhong, Huiwen Chang, Shlok Kumar Mishra, Han Zhang, Dina Katabi,
-and Dilip Krishnan. 2023. <span>"<span>MAGE</span>: <span>MAsked</span>
-<span>Generative</span> <span>Encoder</span> to <span>Unify</span>
-<span>Representation</span> <span>Learning</span> and <span>Image</span>
-<span>Synthesis</span>."</span> <em>IEEE/CVF Conference on Computer
-Vision and Pattern Recognition (CVPR)</em>, June. <a
-href="https://doi.org/10.48550/arXiv.2211.09117">https://doi.org/10.48550/arXiv.2211.09117</a>.
-</div>
-<div id="ref-liu_infinitystar_2025" class="csl-entry" role="listitem">
-Liu, Jinlai, Jian Han, Bin Yan, et al. 2025.
-<span>"<span>InfinityStar</span>: <span>Unified</span>
-<span>Spacetime</span> <span>AutoRegressive</span> <span>Modeling</span>
-for <span>Visual</span> <span>Generation</span>."</span> <em>Advances in
-Neural Information Processing Systems</em>, November. <a
-href="https://doi.org/10.48550/arXiv.2511.04675">https://doi.org/10.48550/arXiv.2511.04675</a>.
 </div>
 <div id="ref-oord_pixel_2016" class="csl-entry" role="listitem">
 Oord, Aaron van den, Nal Kalchbrenner, and Koray Kavukcuoglu. 2016.
@@ -485,12 +379,6 @@ Sun, Peize, Yi Jiang, Shoufa Chen, et al. 2024. <em>Autoregressive
 <span>Generation</span></em>. arXiv. <a
 href="https://doi.org/10.48550/arXiv.2406.06525">https://doi.org/10.48550/arXiv.2406.06525</a>.
 </div>
-<div id="ref-sutskever_sequence_2014" class="csl-entry" role="listitem">
-Sutskever, Ilya, Oriol Vinyals, and Quoc V. Le. 2014. <span>"Sequence to
-Sequence Learning with Neural Networks."</span> <em>Advances in Neural
-Information Processing Systems (NeurIPS)</em>. <a
-href="https://arxiv.org/abs/1409.3215">https://arxiv.org/abs/1409.3215</a>.
-</div>
 <div id="ref-tian_visual_2024" class="csl-entry" role="listitem">
 Tian, Keyu, Yi Jiang, Zehuan Yuan, Bingyue Peng, and Liwei Wang. 2024.
 <span>"Visual <span>Autoregressive</span> <span>Modeling</span>:
@@ -498,36 +386,6 @@ Tian, Keyu, Yi Jiang, Zehuan Yuan, Bingyue Peng, and Liwei Wang. 2024.
 <span>Next</span>-<span>Scale</span> <span>Prediction</span>."</span>
 <em>Advances in Neural Information Processing Systems</em>, June. <a
 href="https://doi.org/10.48550/arXiv.2404.02905">https://doi.org/10.48550/arXiv.2404.02905</a>.
-</div>
-<div id="ref-villegas_phenaki_2022" class="csl-entry" role="listitem">
-Villegas, Ruben, Mohammad Babaeizadeh, Pieter-Jan Kindermans, et al.
-2023. <span>"Phenaki: <span>Variable</span> <span>Length</span>
-<span>Video</span> <span>Generation</span> <span>From</span>
-<span>Open</span> <span>Domain</span> <span>Textual</span>
-<span>Description</span>."</span> <em>International Conference on
-Learning Representations</em>, October. <a
-href="https://doi.org/10.48550/arXiv.2210.02399">https://doi.org/10.48550/arXiv.2210.02399</a>.
-</div>
-<div id="ref-voleti_mcvd_2022" class="csl-entry" role="listitem">
-Voleti, Vikram, Alexia Jolicoeur-Martineau, and Christopher Pal. 2022.
-<span>"<span>MCVD</span>: <span>Masked</span> <span>Conditional</span>
-<span>Video</span> <span>Diffusion</span> for <span>Prediction</span>,
-<span>Generation</span>, and <span>Interpolation</span>."</span>
-<em>Advances in Neural Information Processing Systems</em>, October. <a
-href="https://doi.org/10.48550/arXiv.2205.09853">https://doi.org/10.48550/arXiv.2205.09853</a>.
-</div>
-<div id="ref-zhou_semantic_2025" class="csl-entry" role="listitem">
-Wang, Weilun, Jianmin Bao, Wengang Zhou, et al. 2023. <em>Semantic
-<span>Image</span> <span>Synthesis</span> via <span>Diffusion</span>
-<span>Models</span></em>. arXiv. <a
-href="https://doi.org/10.48550/arXiv.2207.00050">https://doi.org/10.48550/arXiv.2207.00050</a>.
-</div>
-<div id="ref-yan_videogpt_2021" class="csl-entry" role="listitem">
-Yan, Wilson, Yunzhi Zhang, Pieter Abbeel, and Aravind Srinivas. 2021.
-<em><span>VideoGPT</span>: <span>Video</span> <span>Generation</span>
-Using <span>VQ</span>-<span>VAE</span> and
-<span>Transformers</span></em>. arXiv. <a
-href="https://doi.org/10.48550/arXiv.2104.10157">https://doi.org/10.48550/arXiv.2104.10157</a>.
 </div>
 <div id="ref-yu_scaling_2022" class="csl-entry" role="listitem">
 Yu, Jiahui, Yuanzhong Xu, Jing Yu Koh, et al. 2022. <em>Scaling
@@ -537,25 +395,16 @@ Yu, Jiahui, Yuanzhong Xu, Jing Yu Koh, et al. 2022. <em>Scaling
 arXiv. <a
 href="https://doi.org/10.48550/arXiv.2206.10789">https://doi.org/10.48550/arXiv.2206.10789</a>.
 </div>
-<div id="ref-zhai_scaling_2022" class="csl-entry" role="listitem">
-Zhai, Xiaohua, Alexander Kolesnikov, Neil Houlsby, and Lucas Beyer.
-2022. <span>"Scaling <span>Vision</span>
-<span>Transformers</span>."</span> <em>IEEE/CVF Conference on Computer
-Vision and Pattern Recognition (CVPR)</em>, June. <a
-href="https://doi.org/10.48550/arXiv.2106.04560">https://doi.org/10.48550/arXiv.2106.04560</a>.
-</div>
-<div id="ref-zhuang_vargpt_2025" class="csl-entry" role="listitem">
-Zhuang, Xianwei, Yuxin Xie, Yufan Deng, et al. 2025.
-<em><span>VARGPT</span>: <span>Unified</span> <span>Understanding</span>
-and <span>Generation</span> in a <span>Visual</span>
-<span>Autoregressive</span> <span>Multimodal</span> <span>Large</span>
-<span>Language</span> <span>Model</span></em>. arXiv. <a
-href="https://doi.org/10.48550/arXiv.2501.12327">https://doi.org/10.48550/arXiv.2501.12327</a>.
-</div>
 </div>
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

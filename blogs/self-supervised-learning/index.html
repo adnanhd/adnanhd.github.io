@@ -42,1057 +42,299 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#puzzles-made-from-images">Puzzles made from images</a><a href="#instance-discrimination">Instance discrimination</a><a href="#the-infonce-loss">The InfoNCE loss</a><a href="#learning-with-and-without-negatives">Learning with and without
+negatives</a><a href="#vision-transformers">Vision Transformers</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Self-Supervised Representation Learning: Instance Discrimination and InfoNCE</h1>
             <div class="blog-meta">Contrastive pretraining of visual representations</div>
             <article class="blog-body">
-<p>Self-supervised learning emerged as a paradigm to bridge the gap
-between unsupervised feature learning and supervised representation
-learning. Early approaches focused on <strong>pretext</strong> tasks
-such as image rotation prediction, jigsaw puzzle solving, and
-colorization; the field then evolved toward contrastive learning,
-<strong>non-contrastive</strong> and <strong>clustering</strong> siamese
-variants, <strong>masked modeling</strong>,
-<strong>self-distillation</strong>, and <strong>language
-supervision</strong>. Each paradigm has characteristic strengths and
-well-known open problems, walked through paragraph-by-paragraph after
-the SoTA leaderboard below.</p>
-<p>Three observations motivate learning without labels. Unlabelled
-images are far more plentiful than labelled ones, and the training
-setups in this chapter can use them: SwAV pretrains a ResNet-50 on one
-billion uncurated, randomly drawn Instagram images and reaches 66.5%
-ImageNet top-1 with a linear classifier on the frozen features and 77.8%
-after fine-tuning, against 60.4% and 77.2% for SimCLR on the same data
-and 76.5% for training from scratch (Figure 4 of <span class="citation"
-data-cites="caron_unsupervised_2021">(Caron et al. 2020)</span>). A
-class label also carries only a small part of what an image contains;
-the CPC paper puts it as thousands of bits in an image against 10 bits
-for a label among 1,024 categories (Section 2.1 of <span
-class="citation" data-cites="oord_representation_2018">(Oord et al.
-2018)</span>), so a representation trained only to separate labels need
-not keep the pose, the background or the number of objects that another
-task may ask for. Finally, the headline linear-probe comparisons in the
-leaderboard below pretrain on the same 1.28M ImageNet-1k images with the
-labels removed (the Data column), so the gains among those rows come
-from the objective, the backbone and the training configuration rather
-than from more images, with one exception in BEiT, whose frozen DALL-E
-tokenizer was pretrained on 250M further images (Section 4.1 of <span
-class="citation" data-cites="he_masked_2021">(He et al. 2022)</span>);
-DINOv2, CLIP and ALIGN are the rows that change the data as well.</p>
-<p>__The historical context is important for understanding the field's
-trajectory._ Early SSL methods (2014-2018) produced features useful for
-downstream tasks but fell substantially behind supervised pretraining;
-the bar to beat was set by DeCAF <span class="citation"
-data-cites="donahue_decaf_2014">(Donahue et al. 2014)</span>, which
-first showed that mid-layer activations of a supervised ImageNet CNN
-transfer as off-the-shelf features to almost any downstream
-classification task, founding the pretrain-then-finetune paradigm that
-SSL would later challenge. <u>The 2019-2020 period saw SSL close the gap
-with supervised learning on ImageNet linear probing</u>; by 2021-2022,
-with DINO
-and MAE on Vision Transformers,
-<strong>SSL began to <em>exceed</em> supervised pretraining on transfer
-tasks like COCO detection and ADE20K segmentation</strong>. The
-2023-2024 era split along two lines. On the vision-only line DINOv2
-<span class="citation" data-cites="oquab_dinov2_2024">(Oquab et al.
-2024)</span> reached supervised parity with <em>frozen</em> features, so
-the backbone stopped being a starting point and became a fixed
-component. On the image-text line OpenCLIP <span class="citation"
-data-cites="cherti_reproducible_2023">(Cherti et al. 2023)</span>
-reproduced CLIP on public LAION data and measured its scaling exponent,
-and SigLIP <span class="citation" data-cites="zhai_sigmoid_2023">(Zhai
-et al. 2023)</span> replaced softmax normalisation with a pairwise
-sigmoid so the loss no longer needs a global view of the batch. The CLIP
-line has no single successor, it has several parallel ones, and that is
-the shape of the era: SSL became the default pretraining <em>stage</em>
-rather than one more competing method.</p>
-<p>The specific pretext tasks explored in early SSL reveal the field's
-progression. Rotation prediction <span class="citation"
+<p>Self-supervised learning trains a network on images that nobody has
+labelled. The network gets a task whose answer can be computed from the
+image itself, and what it has learned is then used for other tasks. In
+2020 a ResNet-50 trained in this way on ImageNet reached 75.3% top-1
+with a linear classifier on its frozen features <span class="citation"
+data-cites="caron_unsupervised_2021">(Caron et al. 2020)</span>. The
+same network trained with all the labels reaches 76.5%.</p>
+<p>Labels cost time and money, and they also say little. The authors of
+CPC <span class="citation" data-cites="oord_representation_2018">(Oord
+et al. 2018)</span> estimate that an image holds thousands of bits,
+while a label among 1,024 categories holds 10. A network trained only to
+tell the categories apart has no reason to keep the pose, the background
+or the number of objects, which another task may need.</p>
+<h2 id="puzzles-made-from-images">Puzzles made from images<a class="heading-link" href="#puzzles-made-from-images" aria-label="Link to this section"></a></h2>
+<p>The first tasks were puzzles. Figure <a href="#fig:pretext-rotation-jigsaw">1</a> shows
+two of them. RotNet <span class="citation"
 data-cites="gidaris_unsupervised_2018">(Gidaris et al. 2018)</span>
-trained the network to classify 4-way rotations (0, 90, 180, 270
-degrees) on AlexNet, with a training trick that included all four
-rotated copies of each image in the same minibatch to avoid BatchNorm
-drift from rotation-mean shifts; rotations were implemented via
-flip+transpose rather than interpolation to avoid aliasing artifacts
-that would otherwise let the network cheat on low-level cues. RotNet
-reached 50.0% ImageNet top-1 when the layers above a frozen conv4 are
-retrained (Table 4) and 54.4% PASCAL VOC 2007 detection (only 2.4 points
-below supervised ImageNet pretraining); a linear classifier on single
-frozen layers, the protocol of DeepCluster's Table 1, peaks at 38.7% on
-conv3 (Table 5), so the two should not be read against each other
-without checking which protocol each paper used<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>.
-<u>Its failure mode is rotation-invariant classes like jellyfish or
-aerial views, for which the canonical-orientation prior provides no
-learning signal</u><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a><sup class="footnote-sep">,</sup><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>. Jigsaw puzzle solving
-<span class="citation" data-cites="noroozi_unsupervised_2016">(Noroozi
-and Favaro 2016)</span> predicted which permutation of a 3x3 tile grid
-had been applied, reducing the intractable 9!=362,880 permutation space
-to 100 or 1000 Hamming-well-separated permutations. Noroozi and Favaro's
-Context-Free Network (CFN) used a Siamese-ennead architecture (9
-shared-weight CNN branches each seeing one tile, with cross-tile
-information only at the final FC fusion) and inserted gaps between tiles
-to block edge-alignment shortcuts. A further subtlety is the defense
-against chromatic aberration: natural lenses induce color fringing
-toward the image edges, which would trivially localize tiles; countered
-with per-tile channel-mean subtraction or grayscale training<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a>. <u>Jigsaw reached 45.3% ImageNet
-top-1 under the conv4 protocol (Table 2) and 53.2% VOC detection (Table
-1).</u> Colorization <span class="citation"
-data-cites="zhang_colorful_2016">(Zhang et al. 2016)</span> reached
-40.7% under the same protocol (appendix Table 3) via a 313-way
-classification formulation (predicting a discretized bin of the ab color
-space rather than regressing continuous color), with class rebalancing
-to compensate for the heavy-tail distribution of natural colors<a href="#fn2" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>2</sup></a>. <strong>These methods showed that
-self-generated supervision could learn useful features, but their
-reliance on specific geometric or chromatic priors limited
-generalization</strong>; <u>modern methods (instance discrimination,
-masked modeling) avoid these priors with more generic learning
-objectives.</u></p>
-<p>The Jigsaw pipeline of Noroozi and Favaro can be traced with shapes
-(Sections 3.1 to 3.4 and Figure 3 of <span class="citation"
-data-cites="noroozi_unsupervised_2016">(Noroozi and Favaro
-2016)</span>). An image resized and cropped to 256 x 256 gives a random
-225 x 225 crop, split into a 3 x 3 grid of 75 x 75 cells, and a 64 x 64
-tile is taken from each cell at a random shift, which leaves an average
-gap of 11 px between tiles, ranging from 0 to 22. The 9 tiles pass
-through AlexNet trunks with shared weights up to and including fc6, with
-stride 2 in conv1 during puzzle training and stride 4 when the weights
-are transferred; fc6 is 4 x 4 x 256 x 512, so each tile gives a 512-d
-vector, and the nine fc6 outputs are concatenated,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>×</mo><mn>512</mn><mo>=</mo><mn>4608</mn></mrow><annotation encoding="application/x-tex">9 \times 512 = 4608</annotation></semantics></math>
-values (derived), into fc7, which leads to a softmax over the
-permutation set. The CFN has 27.5M parameters against AlexNet's 61M and,
-trained with labels on 75 x 75 tiles, reaches 57.1% ImageNet top-1
-against AlexNet's 57.4%. Training uses SGD without batch normalization
-on one Titan X, batches of 256 images and a learning rate of 0.01, and
-converges after 350K iterations in 59.5 hours;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>350</mn><mtext mathvariant="normal">K</mtext><mo>×</mo><mn>256</mn><mi>/</mi><mn>1.3</mn><mtext mathvariant="normal">M</mtext><mo>≈</mo><mn>69</mn></mrow><annotation encoding="application/x-tex">350\text{K} \times 256 / 1.3\text{M} \approx 69</annotation></semantics></math>
-puzzles per image. Normalizing the mean and standard deviation of each
-tile independently removes the low-level statistics that adjacent tiles
-share, and against chromatic aberration the training set mixes 30%
-grayscale with 70% colour images and the colour channels of each tile
-are jittered spatially by 0, 1 or 2 px (Section 4.2). Section 4.2
-describes the tiles as 64 x 64 crops from 85 x 85 cells of a 255 x 255
-central crop, a 21 px gap, which disagrees with the 75 x 75 cells of
-Section 3.3; both are given here with their sections. Tables <a href="#tbl:jigsaw-permutations">1</a> and <a href="#tbl:jigsaw-shortcuts">2</a> give the two
-ablations, both scored by Pascal VOC 2007 detection. With 1000
-permutations a larger average Hamming distance helps both the puzzle and
-the transfer, while the sets of 6 to 10 permutations are solved at
-97-99% and transfer worst, which the paper sums up as "a good
-self-supervised task is neither simple nor ambiguous". Each shortcut
-defence lowers puzzle accuracy and raises transfer.</p>
-<div class="blog-table"><table id="tbl:jigsaw-permutations">
-<caption><span class="blog-label">Table 1.</span> Permutation-set ablation of Jigsaw, Table 4 of <span
-class="citation" data-cites="noroozi_unsupervised_2016">(Noroozi and
-Favaro 2016)</span>; jigsaw task accuracy and Pascal VOC 2007 detection
-performance (%).</caption>
-<thead>
-<tr>
-<th>Permutations</th>
-<th>Average Hamming distance</th>
-<th>Minimum Hamming distance</th>
-<th>Jigsaw accuracy</th>
-<th>Detection</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1000</td>
-<td>8.00</td>
-<td>2</td>
-<td>71</td>
-<td>53.2</td>
-</tr>
-<tr>
-<td>1000</td>
-<td>6.35</td>
-<td>2</td>
-<td>62</td>
-<td>51.3</td>
-</tr>
-<tr>
-<td>1000</td>
-<td>3.99</td>
-<td>2</td>
-<td>54</td>
-<td>50.2</td>
-</tr>
-<tr>
-<td>100</td>
-<td>8.08</td>
-<td>2</td>
-<td>88</td>
-<td>52.6</td>
-</tr>
-<tr>
-<td>95</td>
-<td>8.08</td>
-<td>3</td>
-<td>90</td>
-<td>52.4</td>
-</tr>
-<tr>
-<td>85</td>
-<td>8.07</td>
-<td>4</td>
-<td>91</td>
-<td>52.7</td>
-</tr>
-<tr>
-<td>71</td>
-<td>8.07</td>
-<td>5</td>
-<td>92</td>
-<td>52.8</td>
-</tr>
-<tr>
-<td>35</td>
-<td>8.13</td>
-<td>6</td>
-<td>94</td>
-<td>52.6</td>
-</tr>
-<tr>
-<td>10</td>
-<td>8.57</td>
-<td>7</td>
-<td>97</td>
-<td>49.2</td>
-</tr>
-<tr>
-<td>7</td>
-<td>8.95</td>
-<td>8</td>
-<td>98</td>
-<td>49.6</td>
-</tr>
-<tr>
-<td>6</td>
-<td>9</td>
-<td>9</td>
-<td>99</td>
-<td>49.7</td>
-</tr>
-</tbody>
-</table></div>
-<div class="blog-table"><table id="tbl:jigsaw-shortcuts">
-<caption><span class="blog-label">Table 2.</span> Shortcut ablation of Jigsaw, Table 5 of <span class="citation"
-data-cites="noroozi_unsupervised_2016">(Noroozi and Favaro 2016)</span>;
-removing one defence at a time raises puzzle accuracy and lowers Pascal
-VOC 2007 detection (%).</caption>
-<thead>
-<tr>
-<th>Gap</th>
-<th>Per-tile normalization</th>
-<th>Colour jittering</th>
-<th>Jigsaw accuracy</th>
-<th>Detection</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>no</td>
-<td>yes</td>
-<td>yes</td>
-<td>98</td>
-<td>47.7</td>
-</tr>
-<tr>
-<td>yes</td>
-<td>no</td>
-<td>yes</td>
-<td>90</td>
-<td>43.5</td>
-</tr>
-<tr>
-<td>yes</td>
-<td>yes</td>
-<td>no</td>
-<td>89</td>
-<td>51.1</td>
-</tr>
-<tr>
-<td>yes</td>
-<td>yes</td>
-<td>yes</td>
-<td>88</td>
-<td>52.6</td>
-</tr>
-</tbody>
-</table></div>
+turns the image by 0, 90, 180 or 270 degrees and asks for the angle.
+Jigsaw <span class="citation"
+data-cites="noroozi_unsupervised_2016">(Noroozi and Favaro 2016)</span>
+cuts the image into nine tiles, shuffles them and asks which permutation
+was used. A third task is to predict the colours of a grey image <span
+class="citation" data-cites="zhang_colorful_2016">(Zhang et al.
+2016)</span>. All of them are easier for a network that recognises
+objects, since the right way up of a dog is obvious only to someone who
+knows dogs.</p>
 <figure id="fig:pretext-rotation-jigsaw">
 <img src="figures/pretext-rotation-jigsaw.svg" />
-<figcaption><span class="blog-label">Figure 1.</span> Two pretext tasks of <a href="tbl:ssl-mechanism-grid">the
-mechanism grid</a>. Top: RotNet <span class="citation"
-data-cites="gidaris_unsupervised_2018">(Gidaris et al. 2018)</span>
-classifies which of four rotations was applied. Bottom: Jigsaw <span
-class="citation" data-cites="noroozi_unsupervised_2016">(Noroozi and
-Favaro 2016)</span> shuffles nine tiles, each a smaller crop inside its
-dotted cell, and classifies which of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
-fixed permutations was applied.</figcaption>
+<figcaption><span class="blog-label">Figure 1.</span> Rotation prediction (top) and the jigsaw puzzle
+(bottom)</figcaption>
 </figure>
-<div class="blog-table"><table id="tbl:ssl-sota">
-<caption><span class="blog-label">Table 3.</span> ImageNet-1k top-1 (%) by linear probe (LP), fine-tuning (FT),
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-NN;
-COCO box/mask AP; ADE20K mIoU; VOC07 AP50; iNaturalist-2018 LP; n/r not
-reported; * zero-shot;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>‡</mi><annotation encoding="application/x-tex">\ddagger</annotation></semantics></math>
-AlexNet conv4;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>†</mi><annotation encoding="application/x-tex">\dagger</annotation></semantics></math>
-boosted linear head <span class="citation"
-data-cites="oquab_dinov2_2024">(Oquab et al. 2024)</span>. Values from
-other papers: a <span class="citation"
-data-cites="caron_emerging_2021">(Caron et al. 2021)</span>, b <span
-class="citation" data-cites="chen_simsiam_2020">(Chen and He
-2021)</span>, c <span class="citation" data-cites="he_masked_2021">(He
-et al. 2022)</span>, d <span class="citation"
-data-cites="zhou_ibot_2022">(Zhou et al. 2022)</span>. Values compiled
-across papers, not one protocol.</caption>
+<p>Networks also find easier ways. If the tiles touch, the edges that
+continue from one to the next give the order away, and so do the colour
+fringes that a lens leaves near the border of a photograph. Jigsaw
+therefore leaves random gaps between the tiles and disturbs their
+colours. Without the gaps the network solves 98% of the puzzles instead
+of 88%, and its features become worse: detection on PASCAL VOC falls
+from 52.6 to 47.7.</p>
+<p>A second limit is in the tasks themselves. A jellyfish has no right
+way up, so rotation teaches nothing about it. Features learned from one
+puzzle are narrow for this reason, and the next methods looked for a
+task that does not depend on one particular property of photographs.</p>
+<h2 id="instance-discrimination">Instance discrimination<a class="heading-link" href="#instance-discrimination" aria-label="Link to this section"></a></h2>
+<p><span class="citation" data-cites="wu_unsupervised_2018">Wu et al.
+(2018)</span> proposed a more general task: treat every image as a class
+of its own. The network sees two views of an image and has to give them
+similar vectors, while the vectors of other images should be different.
+No label says which images belong together. Photographs of similar
+things still end up near each other, since it is easiest for the network
+to describe similar images in similar ways.</p>
+<p>A view is a random change of the image. In SimCLR <span
+class="citation" data-cites="chen_simple_2020">(T. Chen et al.
+2020)</span> it is cropped, resized, flipped, recoloured and blurred.
+These changes decide what the features will contain. Two crops often
+show different parts of one object, and to match them the network has to
+know that the parts belong together. Crops of one photograph also share
+their colours, which would be enough to match them, so the colours are
+changed as well. Whatever the changes alter, the network learns to
+ignore. A network trained to ignore colour is a bad start for telling
+flowers apart by their colour.</p>
+<h2 id="the-infonce-loss">The InfoNCE loss<a class="heading-link" href="#the-infonce-loss" aria-label="Link to this section"></a></h2>
+<p>Most of these methods use the loss of CPC, called InfoNCE. For the
+vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+of one view it is</p>
+<p><span class="blog-math" id="eq:infonce"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mi>−</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mfrac><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>z</mi><mi>⊤</mi></msup><msup><mi>z</mi><mo>+</mo></msup><mi>/</mi><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>z</mi><mi>⊤</mi></msup><msup><mi>z</mi><mo>+</mo></msup><mi>/</mi><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>z</mi><mi>⊤</mi></msup><msubsup><mi>z</mi><mi>j</mi><mo>−</mo></msubsup><mi>/</mi><mi>τ</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:infonce}
+\mathcal{L} = -\log \frac{\exp(z^\top z^{+} / \tau)}{\exp(z^\top z^{+} / \tau) + \sum_{j=1}^{K} \exp(z^\top z_j^{-} / \tau)}
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mo>+</mo></msup><annotation encoding="application/x-tex">z^{+}</annotation></semantics></math>
+is the vector of the other view,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>z</mi><mn>1</mn><mo>−</mo></msubsup><mo>,</mo><mi>...</mi><mo>,</mo><msubsup><mi>z</mi><mi>K</mi><mo>−</mo></msubsup></mrow><annotation encoding="application/x-tex">z_1^{-}, \dots, z_K^{-}</annotation></semantics></math>
+are the vectors of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+other images, called negatives, and all vectors have length one. This is
+the cross-entropy of a classification with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K + 1</annotation></semantics></math>
+choices, in which the network has to pick the other view of the same
+image. The temperature
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+sets how much the hard cases count. When it is small, the loss is
+governed by the few negatives that are most similar to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.</p>
+<p><span class="citation" data-cites="wang_understanding_2022">Wang and
+Isola (2020)</span> showed what Eq. <a href="#eq:infonce">1</a>
+asks for when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+is large. The numerator wants the two views of an image to have the same
+vector, which they call alignment. The sum in the denominator wants the
+vectors of all images to spread evenly over the unit sphere, which they
+call uniformity. Each is easy alone. A network that gives every image
+the same vector is perfectly aligned and useless, a failure known as
+collapse. Random vectors are uniform and equally useless. Useful
+features come from satisfying both at once.</p>
+<h2 id="learning-with-and-without-negatives">Learning with and without
+negatives<a class="heading-link" href="#learning-with-and-without-negatives" aria-label="Link to this section"></a></h2>
+<p>The loss works better with more negatives, and the first methods
+differ mainly in where they get them. SimCLR takes them from the batch.
+It needs batches of 4096 images or more, beyond the means of most
+laboratories. MoCo <span class="citation"
+data-cites="he_momentum_2020">(He et al. 2020)</span> keeps a queue of
+65,536 vectors from earlier batches. Vectors in a queue become outdated
+when the network changes, so MoCo computes them with a second encoder
+whose weights are a slow moving average of the first. MoCo v2 <span
+class="citation" data-cites="chen_improved_2020">(X. Chen et al.
+2020)</span> added the stronger augmentation and the extra output layers
+of SimCLR to this and surpassed it with small batches, 71.1% against
+69.3%.</p>
+<p>Then BYOL <span class="citation" data-cites="grill_byol_2020">(Grill
+et al. 2020)</span> left the negatives out. One network predicts the
+output of a second one, which is again its own moving average. A
+constant output would solve this task perfectly, and yet training does
+not collapse. BYOL reached 74.3%, more than SimCLR and MoCo v2. SimSiam
+<span class="citation" data-cites="chen_simsiam_2020">(Chen and He
+2021)</span> removed the moving average too and found that one detail
+has to stay: no gradient may flow through the branch that serves as the
+target. Why this is enough is still disputed.</p>
+<p>Other methods rule out collapse in the loss. Barlow Twins <span
+class="citation" data-cites="zbontar_barlow_2021">(Zbontar et al.
+2021)</span> and VICReg <span class="citation"
+data-cites="bardes_vicreg_2022">(Bardes et al. 2022)</span> require that
+the dimensions of the output vary over the batch and do not repeat each
+other. SwAV <span class="citation"
+data-cites="caron_unsupervised_2021">(Caron et al. 2020)</span> assigns
+images to clusters, makes one view predict the cluster of the other, and
+forces every batch to spread evenly over the clusters.</p>
+<h2 id="vision-transformers">Vision Transformers<a class="heading-link" href="#vision-transformers" aria-label="Link to this section"></a></h2>
+<p>Two further methods were developed on the Vision Transformer (ViT),
+which reads an image as a sequence of patches. DINO <span
+class="citation" data-cites="caron_emerging_2021">(Caron et al.
+2021)</span> trains a student to predict the output of a teacher, which
+is the moving average of the student. MAE <span class="citation"
+data-cites="he_masked_2021">(He et al. 2022)</span> hides 75% of the
+patches and reconstructs them. It also shows how much depends on the
+test. Its frozen features give only 68.0%, but after fine-tuning of the
+whole network it reaches 83.6%, ahead of DINO with 82.8%. The
+information is in the features, in a form that a linear classifier
+cannot read.</p>
+<p>DINOv2 <span class="citation" data-cites="oquab_dinov2_2024">(Oquab
+et al. 2024)</span> combines both ideas on 142 million selected images.
+Its frozen features reach 86.5%, good enough to be used without any
+fine-tuning, at a cost of 22,016 GPU hours for one training run of the
+largest model. InfoNCE is also the loss of CLIP <span class="citation"
+data-cites="radford_learning_2021">(Radford et al. 2021)</span>, where
+the two views are a picture and its caption. CLIP classifies ImageNet
+from the class names alone and gets 76.2% right.</p>
+<p>Table <a href="#tbl:ssl-results">1</a> lists the
+accuracy of a linear classifier on frozen features. All models except
+DINOv2 were pretrained on ImageNet-1K without its labels, so within one
+backbone the differences come from the method and its training
+settings.</p>
+<div class="blog-table"><table id="tbl:ssl-results">
+<caption><span class="blog-label">Table 1.</span> ImageNet top-1 accuracy of a linear classifier on frozen
+features</caption>
 <thead>
 <tr>
 <th>Method</th>
 <th>Year</th>
 <th>Backbone</th>
-<th>Loss</th>
-<th>Data</th>
-<th>ImageNet1k LP</th>
-<th>FT</th>
-<th>kNN</th>
-<th>COCO box</th>
-<th>mask</th>
-<th>ADE mIoU</th>
-<th>VOC AP50</th>
-<th>iNat LP</th>
+<th>Negatives</th>
+<th>Top-1 (%)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>RotNet <span class="citation"
-data-cites="gidaris_unsupervised_2018">(Gidaris et al. 2018)</span></td>
-<td>2018</td>
-<td>AlexNet</td>
-<td>CE(4-way)</td>
-<td>IN1k 1.28M</td>
-<td>50.0<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mo>‡</mo></msup><annotation encoding="application/x-tex">^{\ddagger}</annotation></semantics></math></td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>54.4</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>Jigsaw <span class="citation"
-data-cites="noroozi_unsupervised_2016">(Noroozi and Favaro
-2016)</span></td>
-<td>2016</td>
-<td>AlexNet</td>
-<td>CE(K=1000)</td>
-<td>IN1k 1.28M</td>
-<td>45.3<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mo>‡</mo></msup><annotation encoding="application/x-tex">^{\ddagger}</annotation></semantics></math></td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>53.2</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>Colorization <span class="citation"
-data-cites="zhang_colorful_2016">(Zhang et al. 2016)</span></td>
-<td>2016</td>
-<td>AlexNet</td>
-<td>CE(313-bin)</td>
-<td>IN1k 1.28M</td>
-<td>40.7<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mo>‡</mo></msup><annotation encoding="application/x-tex">^{\ddagger}</annotation></semantics></math></td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>46.9</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>MoCo v1 <span
-class="citation" data-cites="he_momentum_2020">(He et al.
+<td>MoCo <span class="citation" data-cites="he_momentum_2020">(He et al.
 2020)</span></td>
 <td>2020</td>
 <td>ResNet-50</td>
-<td>InfoNCE(τ=0.07)</td>
-<td>IN1k 1.28M</td>
+<td>queue</td>
 <td>60.6</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>40.7</td>
-<td>35.4</td>
-<td>n/r</td>
-<td>81.5</td>
-<td>n/r</td>
 </tr>
 <tr>
-<td>SimCLR
-<span class="citation" data-cites="chen_simple_2020">(T. Chen et al.
-2020)</span></td>
+<td>SimCLR <span class="citation" data-cites="chen_simple_2020">(T. Chen
+et al. 2020)</span></td>
 <td>2020</td>
 <td>ResNet-50</td>
-<td>NT-Xent(τ=0.1)</td>
-<td>IN1k 1.28M</td>
+<td>batch</td>
 <td>69.3</td>
-<td>n/r</td>
-<td>60.7<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>a</mi></msup><annotation encoding="application/x-tex">^{a}</annotation></semantics></math></td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>81.8<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>b</mi></msup><annotation encoding="application/x-tex">^{b}</annotation></semantics></math></td>
-<td>n/r</td>
 </tr>
 <tr>
-<td>MoCo v2 <span class="citation"
-data-cites="chen_improved_2020">(X. Chen et al. 2020)</span></td>
+<td>MoCo v2 <span class="citation" data-cites="chen_improved_2020">(X.
+Chen et al. 2020)</span></td>
 <td>2020</td>
 <td>ResNet-50</td>
-<td>InfoNCE(τ=0.2)</td>
-<td>IN1k 1.28M</td>
+<td>queue</td>
 <td>71.1</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>82.5</td>
-<td>n/r</td>
 </tr>
 <tr>
-<td>BYOL <span
-class="citation" data-cites="grill_byol_2020">(Grill et al.
-2020)</span></td>
+<td>BYOL <span class="citation" data-cites="grill_byol_2020">(Grill et
+al. 2020)</span></td>
 <td>2020</td>
 <td>ResNet-50</td>
-<td>MSE on predictor</td>
-<td>IN1k 1.28M</td>
+<td>none</td>
 <td>74.3</td>
-<td>n/r</td>
-<td>64.8<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>a</mi></msup><annotation encoding="application/x-tex">^{a}</annotation></semantics></math></td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>81.4<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>b</mi></msup><annotation encoding="application/x-tex">^{b}</annotation></semantics></math></td>
-<td>n/r</td>
 </tr>
 <tr>
 <td>SwAV <span class="citation"
 data-cites="caron_unsupervised_2021">(Caron et al. 2020)</span></td>
 <td>2020</td>
 <td>ResNet-50</td>
-<td>swapped CE on Sinkhorn(K=3000)</td>
-<td>IN1k 1.28M</td>
+<td>none</td>
 <td>75.3</td>
-<td>n/r</td>
-<td>65.7<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>a</mi></msup><annotation encoding="application/x-tex">^{a}</annotation></semantics></math></td>
-<td>41.6</td>
-<td>37.8</td>
-<td>n/r</td>
-<td>82.6</td>
-<td>n/r</td>
+</tr>
+<tr>
+<td>SimSiam <span class="citation" data-cites="chen_simsiam_2020">(Chen
+and He 2021)</span></td>
+<td>2021</td>
+<td>ResNet-50</td>
+<td>none</td>
+<td>71.3</td>
 </tr>
 <tr>
 <td>Barlow Twins <span class="citation"
 data-cites="zbontar_barlow_2021">(Zbontar et al. 2021)</span></td>
 <td>2021</td>
 <td>ResNet-50</td>
-<td>cross-corr(λ=5e-3)</td>
-<td>IN1k 1.28M</td>
+<td>none</td>
 <td>73.2</td>
-<td>n/r</td>
-<td>66.0<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>a</mi></msup><annotation encoding="application/x-tex">^{a}</annotation></semantics></math></td>
-<td>39.2</td>
-<td>34.3</td>
-<td>n/r</td>
-<td>82.6</td>
-<td>n/r</td>
 </tr>
 <tr>
-<td>SimSiam <span
-class="citation" data-cites="chen_simsiam_2020">(Chen and He
-2021)</span></td>
-<td>2021</td>
-<td>ResNet-50</td>
-<td>neg-cos sim + stop-grad</td>
-<td>IN1k 1.28M</td>
-<td>71.3</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>VICReg <span
-class="citation" data-cites="bardes_vicreg_2022">(Bardes et al.
-2022)</span></td>
+<td>VICReg <span class="citation"
+data-cites="bardes_vicreg_2022">(Bardes et al. 2022)</span></td>
 <td>2022</td>
 <td>ResNet-50</td>
-<td>var+inv+cov(25,25,1)</td>
-<td>IN1k 1.28M</td>
+<td>none</td>
 <td>73.2</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>82.4</td>
-<td>n/r</td>
 </tr>
 <tr>
 <td>MoCo v3 <span class="citation"
 data-cites="chen_empirical_2021">(Chen et al. 2021)</span></td>
 <td>2021</td>
 <td>ViT-B/16</td>
-<td>InfoNCE(τ=0.2)</td>
-<td>IN1k 1.28M</td>
+<td>batch</td>
 <td>76.7</td>
-<td>83.2</td>
-<td>n/r</td>
-<td>47.9<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>c</mi></msup><annotation encoding="application/x-tex">^{c}</annotation></semantics></math></td>
-<td>42.7<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>c</mi></msup><annotation encoding="application/x-tex">^{c}</annotation></semantics></math></td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>DINO
-<span class="citation" data-cites="caron_emerging_2021">(Caron et al.
-2021)</span></td>
-<td>2021</td>
-<td>ViT-B/16</td>
-<td>softmax CE + center+sharpen</td>
-<td>IN1k 1.28M</td>
-<td>78.2</td>
-<td>82.8</td>
-<td>76.1</td>
-<td>50.1<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>d</mi></msup><annotation encoding="application/x-tex">^{d}</annotation></semantics></math></td>
-<td>43.4<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>d</mi></msup><annotation encoding="application/x-tex">^{d}</annotation></semantics></math></td>
-<td>46.8<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>d</mi></msup><annotation encoding="application/x-tex">^{d}</annotation></semantics></math></td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>MAE <span class="citation"
-data-cites="he_masked_2021">(He et al. 2022)</span></td>
-<td>2022</td>
-<td>ViT-B/16</td>
-<td>MSE on masked patches (75%)</td>
-<td>IN1k 1.28M</td>
-<td>68.0</td>
-<td>83.6</td>
-<td>n/r</td>
-<td>50.3</td>
-<td>44.9</td>
-<td>48.1</td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>BEiT <span
-class="citation" data-cites="bao_beit_2022">(Bao et al.
-2022)</span></td>
-<td>2022</td>
-<td>ViT-B/16</td>
-<td>CE on dVAE tokens</td>
-<td>IN1k 1.28M</td>
-<td>n/r</td>
-<td>83.2</td>
-<td>n/r</td>
-<td>49.8<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>c</mi></msup><annotation encoding="application/x-tex">^{c}</annotation></semantics></math></td>
-<td>44.4<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>c</mi></msup><annotation encoding="application/x-tex">^{c}</annotation></semantics></math></td>
-<td>47.1<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mi>c</mi></msup><annotation encoding="application/x-tex">^{c}</annotation></semantics></math></td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>SimMIM
-<span class="citation" data-cites="xie_simmim_2022">(Xie et al.
-2022)</span></td>
-<td>2022</td>
-<td>Swin-B</td>
-<td>L1 on masked pixels</td>
-<td>IN1k 1.28M</td>
-<td>n/r</td>
-<td>84.0</td>
-<td>n/r</td>
-<td>52.3</td>
-<td>n/r</td>
-<td>52.8</td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>iBOT <span class="citation"
-data-cites="zhou_ibot_2022">(Zhou et al. 2022)</span></td>
-<td>2022</td>
-<td>ViT-B/16</td>
-<td>DINO-CE + patch CE</td>
-<td>IN1k 1.28M</td>
-<td>79.5</td>
-<td>84.0</td>
-<td>77.1</td>
-<td>51.2</td>
-<td>44.2</td>
-<td>50.0</td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>MaskFeat <span class="citation" data-cites="wei_masked_2022">(Wei et
-al. 2022)</span></td>
-<td>2022</td>
-<td>ViT-B</td>
-<td>smooth-L1 on HOG</td>
-<td>IN1k 1.28M</td>
-<td>n/r</td>
-<td>84.0</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>data2vec <span
-class="citation" data-cites="baevski2022data2vec">(Baevski et al.
-2022)</span></td>
-<td>2022</td>
-<td>ViT-B/16</td>
-<td>smooth-L1 on EMA latent</td>
-<td>IN1k 1.28M</td>
-<td>n/r</td>
-<td>84.2</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>I-JEPA <span
-class="citation" data-cites="assran_i-jepa_2023">(Assran et al.
-2023)</span><a href="#fn5" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>5</sup></a></td>
-<td>2023</td>
-<td>ViT-H/14</td>
-<td>squared L2 on EMA target-encoder features, 4 target blocks</td>
-<td>IN1k 1.28M</td>
-<td>79.3</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>47.6</td>
-</tr>
-<tr>
-<td>DINOv2
-<span class="citation" data-cites="oquab_dinov2_2024">(Oquab et al.
-2024)</span></td>
-<td>2024</td>
-<td>ViT-g/14</td>
-<td>DINO CE + iBOT patch CE, Sinkhorn(3 iters), KoLeo(0.1)</td>
-<td>LVD 142M</td>
-<td>86.5</td>
-<td>n/r</td>
-<td>83.5</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>53.0<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mo>†</mo></msup><annotation encoding="application/x-tex">^{\dagger}</annotation></semantics></math></td>
-<td>n/r</td>
-<td>81.6</td>
-</tr>
-<tr>
-<td>CLIP <span class="citation"
-data-cites="radford_learning_2021">(Radford et al. 2021)</span></td>
-<td>2021</td>
-<td>ViT-L/14, 336 px</td>
-<td>InfoNCE(τ learned)</td>
-<td>WIT 400M</td>
-<td>76.2*</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>ALIGN <span class="citation" data-cites="jia_scaling_2021">(Jia et
-al. 2021)</span></td>
-<td>2021</td>
-<td>EffNet-L2</td>
-<td>InfoNCE(τ learned)</td>
-<td>AltText 1.8B</td>
-<td>76.4*</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-</tbody>
-</table></div>
-<p><u>The table groups the literature into seven families, walked
-through in chronological order.</u> Early <strong>pretext</strong>
-methods (RotNet, Jigsaw, Colorization) reach modest LP via hand-crafted
-self-supervisory tasks but suffer the same structural limitations: a
-hand-crafted signal is too narrow for high-level features<a href="#fn2" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>2</sup></a> and
-is vulnerable to low-level shortcuts the network exploits in place of
-real understanding<a href="#fn4" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>4</sup></a>.</p>
-<p><strong>Contrastive</strong> methods learn representations by
-<u>maximizing agreement between augmented views of the same image while
-pushing apart views of different images</u> <span class="citation"
-data-cites="chen_simple_2020">(T. Chen et al. 2020)</span>. Instance discrimination
-established the foundation by treating each image as its own class;
-<strong>queue</strong>-based memory banks and momentum encoders <span class="citation"
-data-cites="he_momentum_2020">(He et al. 2020)</span> enabled efficient
-<strong>contrastive</strong> learning at scale by sidestepping the
-large-batch dependence<a href="#fn6" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>6</sup></a> that simple end-to-end variants like
-SimCLR require, at the cost of a queue whose features drift from the
-current encoder during training<a href="#fn7" class="footnote-ref" id="fnref10" role="doc-noteref"><sup>7</sup></a>. <u>A deeper
-limitation cuts across the entire contrastive family: the augmentation
-pipeline declares which transformations should be invariant rather than
-letting the network learn them</u><a href="#fn3" class="footnote-ref" id="fnref11" role="doc-noteref"><sup>3</sup></a>.</p>
-<p><strong>Non-contrastive</strong> methods including BYOL, SimSiam, and Barlow Twins <u>achieve competitive results
-without explicit negative pairs, challenging the assumption that
-negatives are necessary for avoiding collapse.</u> They rely on
-architectural asymmetries (a <strong>predictor</strong> head,
-<strong>stop-gradient</strong>, or a <strong>momentum encoder</strong>)
-or on <strong>redundancy reduction</strong> objectives to prevent degenerate
-solutions; why these methods avoid the trivial constant solution
-remains contested<a href="#fn8" class="footnote-ref" id="fnref12" role="doc-noteref"><sup>8</sup></a> and the methods are notoriously
-hyperparameter-sensitive<a href="#fn9" class="footnote-ref" id="fnref13" role="doc-noteref"><sup>9</sup></a>.</p>
-<figure id="fig:ssl-family-timeline">
-<img src="figures/ssl-family-timeline.svg" />
-<figcaption><span class="blog-label">Figure 2.</span> ImageNet-1k top-1 of the <a
-href="tbl:ssl-sota">leaderboard</a> methods, by linear probe except the
-pretext rows (frozen to conv4) and CLIP (zero-shot), one row per method
-in order of publication year (right). Marker shape and colour give the
-family; dotted: supervised ResNet-50, 76.5% (Section 4.1 of <span
-class="citation" data-cites="grill_byol_2020">(Grill et al.
-2020)</span>).</figcaption>
-</figure>
-<p><strong>Masked modeling</strong>, inspired by BERT in NLP <span
-class="citation" data-cites="bao_beit_2022">(Bao et al. 2022)</span>,
-trains models to reconstruct masked portions of images. MAE <span
-class="citation" data-cites="he_masked_2021">(He et al. 2022)</span>
-showed that <u>simple pixel reconstruction with high masking ratios
-produces excellent representations</u>; BEiT <span class="citation"
-data-cites="bao_beit_2022">(Bao et al. 2022)</span> introduced a
-discrete <strong>tokenizer</strong> trained offline as a separate dVAE
-pre-stage, which adds compute and constrains downstream by fixing the
-visual vocabulary<a href="#fn10" class="footnote-ref" id="fnref14" role="doc-noteref"><sup>10</sup></a>. A persistent diagnostic for the
-<strong>masked modeling</strong> family is the linear-probe / fine-tune
-disagreement: MAE reports weak LP yet strong FT, while BEiT and its
-derivatives sit elsewhere on the same axis<a href="#fn11" class="footnote-ref" id="fnref15" role="doc-noteref"><sup>11</sup></a>.
-Most 2021+ training setups (MAE, BEiT, MoCo v3, DINO) are also
-<strong>ViT</strong>-only and have not transferred well to ResNets<a href="#fn12" class="footnote-ref" id="fnref16" role="doc-noteref"><sup>12</sup></a>.</p>
-<p><strong>Self-distillation</strong> methods (DINO, iBOT, DINOv2) and
-<strong>clustering</strong> methods (SwAV via <strong>Sinkhorn</strong>
-assignment + <strong>multi-crop</strong>) form a third strand: a
-teacher-student loop without negatives where the teacher is an EMA of
-the student. DINOv2 <span class="citation"
-data-cites="oquab_dinov2_2024">(Oquab et al. 2024)</span> <u>combined
-self-distillation with masked modeling and large-scale scaling
-(ViT-g/14, 142M curated images) to produce the first SSL backbone
-matching supervised on every transfer benchmark</u>; the price is
-production-scale compute beyond academic budgets and a closed-source
-data-curation pipeline<a href="#fn13" class="footnote-ref" id="fnref17" role="doc-noteref"><sup>13</sup></a>.</p>
-<p>Vision-language <strong>language supervision</strong> methods like CLIP <span class="citation"
-data-cites="radford_learning_2021">(Radford et al. 2021)</span> and
-ALIGN <span class="citation" data-cites="jia_scaling_2021">(Jia et al.
-2021)</span> use <u>natural language supervision to learn transferable
-visual representations, enabling zero-shot transfer</u> and catalyzing
-research in multimodal learning. They also inherit web-text bias<a href="#fn14" class="footnote-ref" id="fnref18" role="doc-noteref"><sup>14</sup></a> and the same compute scaling
-limits<a href="#fn19" class="footnote-ref" id="fnref19"
-role="doc-noteref"><sup>19</sup></a>.</p>
-<p>The table separates four eras: pretext-based (2016-2018), contrastive
-(2018-2021), non-contrastive + clustering + masked (2020-2022), and the
-modern "best of both" line (DINOv2, iBOT, MAE-derivatives). Three
-readings. <u>First, the contrastive-to-non-contrastive transition was
-empirical: BYOL and SimSiam dropped negatives entirely with no
-degradation, refuting the prior assumption that negatives are
-essential.</u> Second, masked image modeling is <em>not</em>
-Pareto-dominated by contrastive: MAE has lower linear-probe but higher
-fine-tuning and downstream segmentation, indicating its representations
-encode useful structure that is harder to read off linearly. <u>Third,
-the gap to supervised pretraining (supervised ResNet-50: 76.5%) closed
-around BYOL/SwAV (2020) for ResNets and around DINO (2021) for ViTs
-(Figure <a href="#fig:ssl-family-timeline">2</a>);
-by 2024 DINOv2 exceeds supervised on every transfer benchmark
-tested.</u></p>
-<p><u>The leaderboard records outcomes, not decisions.</u> Three choices
-fix a method: which pair of things must agree, which space that
-agreement is measured in, and what stops the agreement from being bought
-by a constant output. The first is the augmentation or masking policy,
-the second is the projection target, the third is the collapse mechanism
-dissected in Understanding
-Representation Collapse. Backbone and training corpus are separate
-axes, and the delta ledger under ImageNet Linear Probing shows they
-move the numbers as hard as the objective does, which is why they have
-to be held fixed when a method is read against its predecessor. The next
-table is the leaderboard's other half. It says <em>what</em> changed
-between two rows where the leaderboard says only <em>by how much</em>,
-and the rest of this chapter is a walk down its three columns.</p>
-<div class="blog-table"><table id="tbl:ssl-mechanism-grid">
-<caption><span class="blog-label">Table 4.</span> The three choices that fix an SSL method, in the order of this
-chapter. <em>Positive pair</em>: what is forced to agree; <em>target
-space</em>: where agreement is measured; <em>anti-collapse</em>: what
-forbids a constant output.
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">𝕊</mi><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\mathbb{S}^{d-1}</annotation></semantics></math>
-is the unit sphere of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup><annotation encoding="application/x-tex">\mathbb{R}^{d}</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">Δ</mi><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\Delta^{K-1}</annotation></semantics></math>
-the simplex over
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
-outputs,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
-the patch side.</caption>
-<thead>
-<tr>
-<th>Method</th>
-<th>Positive pair</th>
-<th>Target space</th>
-<th>Anti-collapse mechanism</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RotNet <span class="citation"
-data-cites="gidaris_unsupervised_2018">(Gidaris et al. 2018)</span> /
-Jigsaw <span class="citation"
-data-cites="noroozi_unsupervised_2016">(Noroozi and Favaro 2016)</span>
-/ Colorization <span class="citation"
-data-cites="zhang_colorful_2016">(Zhang et al. 2016)</span></td>
-<td>none, one view</td>
-<td>transform index in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>...</mi><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,\dots,4\}</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>...</mi><mo>,</mo><mi>K</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,\dots,K\}</annotation></semantics></math>,
-or
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>...</mi><mo>,</mo><mn>313</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,\dots,313\}</annotation></semantics></math>
-per pixel</td>
-<td>none needed, the label is the transform</td>
-</tr>
-<tr>
-<td>InstDisc <span class="citation"
-data-cites="wu_unsupervised_2018">(Wu et al. 2018)</span></td>
-<td>two views of one image</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">𝕊</mi><mn>127</mn></msup><annotation encoding="application/x-tex">\mathbb{S}^{127}</annotation></semantics></math></td>
-<td>negatives from a per-image memory bank</td>
-</tr>
-<tr>
-<td>SimCLR <span class="citation" data-cites="chen_simple_2020">(T. Chen
-et al. 2020)</span></td>
-<td>two augmented views</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">𝕊</mi><mn>127</mn></msup><annotation encoding="application/x-tex">\mathbb{S}^{127}</annotation></semantics></math></td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">2(N-1)</annotation></semantics></math>
-in-batch negatives, needs
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>≥</mo><mn>4096</mn></mrow><annotation encoding="application/x-tex">N \ge 4096</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>MoCo v1/v2 <span class="citation" data-cites="he_momentum_2020">(He
-et al. 2020)</span></td>
-<td>two augmented views</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">𝕊</mi><mn>127</mn></msup><annotation encoding="application/x-tex">\mathbb{S}^{127}</annotation></semantics></math></td>
-<td>FIFO queue of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>65536</mn></mrow><annotation encoding="application/x-tex">K = 65536</annotation></semantics></math>
-momentum-encoder keys</td>
-</tr>
-<tr>
-<td>NNCLR <span class="citation"
-data-cites="dwibedi_nearest_2021">(Dwibedi et al. 2021)</span></td>
-<td>a view and its nearest neighbour in a support set of 98k</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">𝕊</mi><mn>127</mn></msup><annotation encoding="application/x-tex">\mathbb{S}^{127}</annotation></semantics></math></td>
-<td>in-batch and support-set negatives</td>
-</tr>
-<tr>
-<td>BYOL <span class="citation" data-cites="grill_byol_2020">(Grill et
-al. 2020)</span></td>
-<td>two augmented views</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">𝕊</mi><mn>255</mn></msup><annotation encoding="application/x-tex">\mathbb{S}^{255}</annotation></semantics></math></td>
-<td>predictor, EMA target, BN in the heads</td>
-</tr>
-<tr>
-<td>SimSiam <span class="citation" data-cites="chen_simsiam_2020">(Chen
-and He 2021)</span></td>
-<td>two augmented views</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">𝕊</mi><mn>2047</mn></msup><annotation encoding="application/x-tex">\mathbb{S}^{2047}</annotation></semantics></math></td>
-<td>predictor with a 512-d bottleneck, stop-gradient</td>
-</tr>
-<tr>
-<td>Barlow Twins <span class="citation"
-data-cites="zbontar_barlow_2021">(Zbontar et al. 2021)</span></td>
-<td>two augmented views</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">ℝ</mi><mn>8192</mn></msup><annotation encoding="application/x-tex">\mathbb{R}^{8192}</annotation></semantics></math></td>
-<td>cross-correlation matrix driven to identity</td>
-</tr>
-<tr>
-<td>VICReg <span class="citation"
-data-cites="bardes_vicreg_2022">(Bardes et al. 2022)</span></td>
-<td>two augmented views</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">ℝ</mi><mn>8192</mn></msup><annotation encoding="application/x-tex">\mathbb{R}^{8192}</annotation></semantics></math></td>
-<td>hinge on per-dimension variance, covariance penalty</td>
-</tr>
-<tr>
-<td>DeepCluster <span class="citation" data-cites="caron2018deep">(Caron
-et al. 2018)</span></td>
-<td>image and its k-means pseudo-label</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">Δ</mi><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\Delta^{K-1}</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>10000</mn></mrow><annotation encoding="application/x-tex">K = 10000</annotation></semantics></math></td>
-<td>empty-cluster reassignment, balanced sampling</td>
-</tr>
-<tr>
-<td>SwAV <span class="citation"
-data-cites="caron_unsupervised_2021">(Caron et al. 2020)</span></td>
-<td>code of one view predicts the other view</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">Δ</mi><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\Delta^{K-1}</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3000</mn></mrow><annotation encoding="application/x-tex">K = 3000</annotation></semantics></math></td>
-<td>Sinkhorn-Knopp equipartition across the batch</td>
-</tr>
-<tr>
-<td>PCL <span class="citation" data-cites="li_prototypical_2021">(Li et
-al. 2021)</span></td>
-<td>any image in the same k-means cluster</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">Δ</mi><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\Delta^{K-1}</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>25000</mn><mo>,</mo><mn>50000</mn><mo>,</mo><mn>100000</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">K \in \{25000, 50000, 100000\}</annotation></semantics></math></td>
-<td>clustering at several granularities, per-prototype
-concentration</td>
 </tr>
 <tr>
 <td>DINO <span class="citation" data-cites="caron_emerging_2021">(Caron
 et al. 2021)</span></td>
-<td>teacher global view, student any view</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">Δ</mi><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\Delta^{K-1}</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>65536</mn></mrow><annotation encoding="application/x-tex">K = 65536</annotation></semantics></math></td>
-<td>centering by running mean, sharpening
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>t</mi></msub><mo>&lt;</mo><msub><mi>τ</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">\tau_t &lt; \tau_s</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>MSN <span class="citation" data-cites="assran_masked_2022">(Assran
-et al. 2022)</span></td>
-<td>teacher full view, student masked view</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">Δ</mi><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\Delta^{K-1}</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>1024</mn></mrow><annotation encoding="application/x-tex">K = 1024</annotation></semantics></math></td>
-<td>maximum entropy of the batch-average assignment</td>
+<td>2021</td>
+<td>ViT-B/16</td>
+<td>none</td>
+<td>78.2</td>
 </tr>
 <tr>
 <td>MAE <span class="citation" data-cites="he_masked_2021">(He et al.
-2022)</span> / SimMIM <span class="citation"
-data-cites="xie_simmim_2022">(Xie et al. 2022)</span></td>
-<td>one view, visible to masked patches</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mn>3</mn><msup><mi>P</mi><mn>2</mn></msup></mrow></msup><annotation encoding="application/x-tex">\mathbb{R}^{3P^{2}}</annotation></semantics></math>
-per masked patch</td>
-<td>none needed, the target is the input</td>
-</tr>
-<tr>
-<td>BEiT <span class="citation" data-cites="bao_beit_2022">(Bao et al.
-2022)</span> / MaskFeat <span class="citation"
-data-cites="wei_masked_2022">(Wei et al. 2022)</span></td>
-<td>one view, visible to masked patches</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>...</mi><mo>,</mo><mn>8192</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,\dots,8192\}</annotation></semantics></math>
-per patch; HOG histograms</td>
-<td>none needed, the target is fixed offline</td>
-</tr>
-<tr>
-<td>data2vec <span class="citation"
-data-cites="baevski2022data2vec">(Baevski et al. 2022)</span> / I-JEPA
-<span class="citation" data-cites="assran_i-jepa_2023">(Assran et al.
-2023)</span></td>
-<td>masked view to unmasked view</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">ℝ</mi><mi>d</mi></msup><annotation encoding="application/x-tex">\mathbb{R}^{d}</annotation></semantics></math>
-per patch, EMA-teacher features</td>
-<td>EMA lag, the teacher never sees the student's loss</td>
+2022)</span></td>
+<td>2022</td>
+<td>ViT-B/16</td>
+<td>none</td>
+<td>68.0</td>
 </tr>
 <tr>
 <td>iBOT <span class="citation" data-cites="zhou_ibot_2022">(Zhou et al.
-2022)</span> / DINOv2 <span class="citation"
-data-cites="oquab_dinov2_2024">(Oquab et al. 2024)</span></td>
-<td>DINO views, plus masked patches</td>
-<td>iBOT:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">Δ</mi><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\Delta^{K-1}</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>8192</mn></mrow><annotation encoding="application/x-tex">K = 8192</annotation></semantics></math>,
-one head; DINOv2: two heads of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>128</mn><mtext mathvariant="normal">k</mtext></mrow><annotation encoding="application/x-tex">K = 128\text{k}</annotation></semantics></math></td>
-<td>centering and sharpening; DINOv2 centers by Sinkhorn-Knopp and adds
-KoLeo</td>
+2022)</span></td>
+<td>2022</td>
+<td>ViT-B/16</td>
+<td>none</td>
+<td>79.5</td>
 </tr>
 <tr>
-<td>CLIP <span class="citation"
-data-cites="radford_learning_2021">(Radford et al. 2021)</span> / ALIGN
-<span class="citation" data-cites="jia_scaling_2021">(Jia et al.
-2021)</span></td>
-<td>image and its alt-text caption</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">𝕊</mi><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">\mathbb{S}^{d-1}</annotation></semantics></math>
-shared by image and text</td>
-<td>in-batch cross-modal negatives, learned
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></td>
+<td>DINOv2 <span class="citation" data-cites="oquab_dinov2_2024">(Oquab
+et al. 2024)</span></td>
+<td>2024</td>
+<td>ViT-g/14</td>
+<td>none</td>
+<td>86.5</td>
 </tr>
 </tbody>
 </table></div>
-<p>Two readings follow from the columns. The <em>target space</em>
-column is where the field actually moved: from the sphere
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="double-struck">𝕊</mi><mn>127</mn></msup><annotation encoding="application/x-tex">\mathbb{S}^{127}</annotation></semantics></math>
-in 2018-2020, to a large prototype simplex in 2020-2021, to raw pixels
-in 2021-2022, and to another network's features in 2022 onward. The
-<em>anti-collapse</em> column shrinks as the target space grows, because
-a target the model does not produce cannot be gamed by a constant, which
-is why the masked and pretext rows need no mechanism at all and the
-joint-embedding rows need one apiece.</p>
-<p>Encyclopedia references: <a
-href="https://en.wikipedia.org/wiki/Self-supervised_learning">self-supervised learning</a>, <a
-href="https://en.wikipedia.org/wiki/Vision_transformer">Vision Transformer</a>, <a
-href="https://arxiv.org/abs/2002.05709">SimCLR</a>, <a href="https://arxiv.org/abs/2111.06377">MAE</a>,
-<a href="https://arxiv.org/abs/2104.14294">DINO</a>, <a
-href="https://arxiv.org/abs/2304.07193">DINOv2</a>.</p>
-<h2 class="blog-refs-title">References</h2>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
-<div id="ref-assran_masked_2022" class="csl-entry" role="listitem">
-Assran, Mahmoud, Mathilde Caron, Ishan Misra, et al. 2022. <em>Masked
-<span>Siamese</span> <span>Networks</span> for
-<span>Label</span>-<span>Efficient</span> <span>Learning</span></em>.
-arXiv. <a
-href="https://doi.org/10.48550/arXiv.2204.07141">https://doi.org/10.48550/arXiv.2204.07141</a>.
-</div>
-<div id="ref-assran_i-jepa_2023" class="csl-entry" role="listitem">
-Assran, Mahmoud, Quentin Duval, Ishan Misra, et al. 2023.
-<span>"Self-Supervised Learning from Images with a Joint-Embedding
-Predictive Architecture."</span> <em>IEEE/CVF Conference on Computer
-Vision and Pattern Recognition (CVPR)</em>. <a
-href="https://arxiv.org/abs/2301.08243">https://arxiv.org/abs/2301.08243</a>.
-</div>
-<div id="ref-baevski2022data2vec" class="csl-entry" role="listitem">
-Baevski, Alexei, Wei-Ning Hsu, Qiantong Xu, Arun Babu, Jiatao Gu, and
-Michael Auli. 2022. <span>"<span class="nocase">data2vec</span>: A
-General Framework for Self-Supervised Learning in Speech, Vision and
-Language."</span> <em>ICML</em>. <a
-href="https://arxiv.org/abs/2202.03555">https://arxiv.org/abs/2202.03555</a>.
-</div>
-<div id="ref-bao_beit_2022" class="csl-entry" role="listitem">
-Bao, Hangbo, Li Dong, Songhao Piao, and Furu Wei. 2022.
-<span>"<span>BEiT</span>: <span>BERT</span>
-<span>Pre</span>-<span>Training</span> of <span>Image</span>
-<span>Transformers</span>."</span> <em>International Conference on
-Learning Representations (ICLR)</em>, September. <a
-href="https://doi.org/10.48550/arXiv.2106.08254">https://doi.org/10.48550/arXiv.2106.08254</a>.
-</div>
 <div id="ref-bardes_vicreg_2022" class="csl-entry" role="listitem">
 Bardes, Adrien, Jean Ponce, and Yann LeCun. 2022.
 <em><span>VICReg</span>:
@@ -1101,12 +343,6 @@ Bardes, Adrien, Jean Ponce, and Yann LeCun. 2022.
 <span>Self</span>-<span>Supervised</span> <span>Learning</span></em>.
 arXiv. <a
 href="https://doi.org/10.48550/arXiv.2105.04906">https://doi.org/10.48550/arXiv.2105.04906</a>.
-</div>
-<div id="ref-caron2018deep" class="csl-entry" role="listitem">
-Caron, Mathilde, Piotr Bojanowski, Armand Joulin, and Matthijs Douze.
-2018. <span>"Deep Clustering for Unsupervised Learning of Visual
-Features (<span>DeepCluster</span>)."</span> <em>ECCV</em>. <a
-href="https://arxiv.org/abs/1807.05520">https://arxiv.org/abs/1807.05520</a>.
 </div>
 <div id="ref-caron_unsupervised_2021" class="csl-entry" role="listitem">
 Caron, Mathilde, Ishan Misra, Julien Mairal, Priya Goyal, Piotr
@@ -1153,28 +389,6 @@ Chen, Xinlei, Saining Xie, and Kaiming He. 2021. <span>"An
 on Computer Vision (ICCV)</em>, August. <a
 href="https://doi.org/10.48550/arXiv.2104.02057">https://doi.org/10.48550/arXiv.2104.02057</a>.
 </div>
-<div id="ref-cherti_reproducible_2023" class="csl-entry"
-role="listitem">
-Cherti, Mehdi, Romain Beaumont, Ross Wightman, et al. 2023.
-<span>"Reproducible Scaling Laws for Contrastive Language-Image
-Learning."</span> <em>IEEE/CVF Conference on Computer Vision and Pattern
-Recognition (CVPR)</em>. <a
-href="https://arxiv.org/abs/2212.07143">https://arxiv.org/abs/2212.07143</a>.
-</div>
-<div id="ref-donahue_decaf_2014" class="csl-entry" role="listitem">
-Donahue, Jeff, Yangqing Jia, Oriol Vinyals, et al. 2014. <span>"DeCAF: A
-Deep Convolutional Activation Feature for Generic Visual
-Recognition."</span> <em>International Conference on Machine Learning
-(ICML)</em>. <a
-href="https://arxiv.org/abs/1310.1531">https://arxiv.org/abs/1310.1531</a>.
-</div>
-<div id="ref-dwibedi_nearest_2021" class="csl-entry" role="listitem">
-Dwibedi, Debidatta, Yusuf Aytar, Jonathan Tompson, Pierre Sermanet, and
-Andrew Zisserman. 2021. <span>"With a Little Help from My Friends:
-Nearest-Neighbor Contrastive Learning of Visual Representations."</span>
-<em>ICCV</em>. <a
-href="https://arxiv.org/abs/2104.14548">https://arxiv.org/abs/2104.14548</a>.
-</div>
 <div id="ref-gidaris_unsupervised_2018" class="csl-entry"
 role="listitem">
 Gidaris, Spyros, Praveer Singh, and Nikos Komodakis. 2018.
@@ -1206,21 +420,6 @@ He, Kaiming, Haoqi Fan, Yuxin Wu, Saining Xie, and Ross Girshick. 2020.
 Vision and Pattern Recognition (CVPR)</em>, March. <a
 href="https://doi.org/10.48550/arXiv.1911.05722">https://doi.org/10.48550/arXiv.1911.05722</a>.
 </div>
-<div id="ref-jia_scaling_2021" class="csl-entry" role="listitem">
-Jia, Chao, Yinfei Yang, Ye Xia, et al. 2021. <span>"Scaling
-<span>Up</span> <span>Visual</span> and
-<span>Vision</span>-<span>Language</span> <span>Representation</span>
-<span>Learning</span> <span>With</span> <span>Noisy</span>
-<span>Text</span> <span>Supervision</span>."</span> <em>International
-Conference on Machine Learning (ICML)</em>, June. <a
-href="https://doi.org/10.48550/arXiv.2102.05918">https://doi.org/10.48550/arXiv.2102.05918</a>.
-</div>
-<div id="ref-li_prototypical_2021" class="csl-entry" role="listitem">
-Li, Junnan, Pan Zhou, Caiming Xiong, and Steven C. H. Hoi. 2021.
-<span>"Prototypical Contrastive Learning of Unsupervised Representations
-(<span>PCL</span>)."</span> <em>ICLR</em>. <a
-href="https://arxiv.org/abs/2005.04966">https://arxiv.org/abs/2005.04966</a>.
-</div>
 <div id="ref-noroozi_unsupervised_2016" class="csl-entry"
 role="listitem">
 Noroozi, Mehdi, and Paolo Favaro. 2016. <span>"Unsupervised Learning of
@@ -1237,7 +436,7 @@ href="https://arxiv.org/abs/1807.03748">https://arxiv.org/abs/1807.03748</a>.
 <div id="ref-oquab_dinov2_2024" class="csl-entry" role="listitem">
 Oquab, Maxime, Timothée Darcet, Théo Moutakanni, et al. 2024.
 <span>"<span>DINOv2</span>: <span>Learning</span> <span>Robust</span>
-<span>Visual</span> <span>Features</span> Without
+<span>Visual</span> <span>Features</span> without
 <span>Supervision</span>."</span> <em>Transactions on Machine Learning
 Research (TMLR)</em>, ahead of print, February. <a
 href="https://doi.org/10.48550/arXiv.2304.07193">https://doi.org/10.48550/arXiv.2304.07193</a>.
@@ -1251,12 +450,13 @@ Radford, Alec, Jong Wook Kim, Chris Hallacy, et al. 2021.
 <a
 href="https://doi.org/10.48550/arXiv.2103.00020">https://doi.org/10.48550/arXiv.2103.00020</a>.
 </div>
-<div id="ref-wei_masked_2022" class="csl-entry" role="listitem">
-Wei, Chen, Haoqi Fan, Saining Xie, Chao-Yuan Wu, Alan Yuille, and
-Christoph Feichtenhofer. 2022. <span>"Masked Feature Prediction for
-Self-Supervised Visual Pre-Training (<span>MaskFeat</span>)."</span>
-<em>CVPR</em>. <a
-href="https://arxiv.org/abs/2112.09133">https://arxiv.org/abs/2112.09133</a>.
+<div id="ref-wang_understanding_2022" class="csl-entry" role="listitem">
+Wang, Tongzhou, and Phillip Isola. 2020. <span>"Understanding
+<span>Contrastive</span> <span>Representation</span>
+<span>Learning</span> through <span>Alignment</span> and
+<span>Uniformity</span> on the <span>Hypersphere</span>."</span>
+<em>International Conference on Machine Learning (ICML)</em>, August. <a
+href="https://doi.org/10.48550/arXiv.2005.10242">https://doi.org/10.48550/arXiv.2005.10242</a>.
 </div>
 <div id="ref-wu_unsupervised_2018" class="csl-entry" role="listitem">
 Wu, Zhirong, Yuanjun Xiong, Stella Yu, and Dahua Lin. 2018.
@@ -1266,14 +466,6 @@ Wu, Zhirong, Yuanjun Xiong, Stella Yu, and Dahua Lin. 2018.
 Vision and Pattern Recognition (CVPR)</em>, May. <a
 href="https://doi.org/10.48550/arXiv.1805.01978">https://doi.org/10.48550/arXiv.1805.01978</a>.
 </div>
-<div id="ref-xie_simmim_2022" class="csl-entry" role="listitem">
-Xie, Zhenda, Zheng Zhang, Yue Cao, et al. 2022.
-<span>"<span>SimMIM</span>: <span>A</span> <span>Simple</span>
-<span>Framework</span> for <span>Masked</span> <span>Image</span>
-<span>Modeling</span>."</span> <em>IEEE/CVF Conference on Computer
-Vision and Pattern Recognition (CVPR)</em>, April. <a
-href="https://doi.org/10.48550/arXiv.2111.09886">https://doi.org/10.48550/arXiv.2111.09886</a>.
-</div>
 <div id="ref-zbontar_barlow_2021" class="csl-entry" role="listitem">
 Zbontar, Jure, Li Jing, Ishan Misra, Yann LeCun, and Stéphane Deny.
 2021. <span>"Barlow <span>Twins</span>:
@@ -1281,13 +473,6 @@ Zbontar, Jure, Li Jing, Ishan Misra, Yann LeCun, and Stéphane Deny.
 <span>Redundancy</span> <span>Reduction</span>."</span>
 <em>International Conference on Machine Learning (ICML)</em>, June. <a
 href="https://doi.org/10.48550/arXiv.2103.03230">https://doi.org/10.48550/arXiv.2103.03230</a>.
-</div>
-<div id="ref-zhai_sigmoid_2023" class="csl-entry" role="listitem">
-Zhai, Xiaohua, Basil Mustafa, Alexander Kolesnikov, and Lucas Beyer.
-2023. <span>"Sigmoid Loss for Language Image Pre-Training."</span>
-<em>IEEE/CVF International Conference on Computer Vision (ICCV)</em>,
-11941-52. <a
-href="https://arxiv.org/abs/2303.15343">https://arxiv.org/abs/2303.15343</a>.
 </div>
 <div id="ref-zhang_colorful_2016" class="csl-entry" role="listitem">
 Zhang, Richard, Phillip Isola, and Alexei A. Efros. 2016.
@@ -1303,77 +488,15 @@ Representations (ICLR)</em>, January. <a
 href="https://doi.org/10.48550/arXiv.2111.07832">https://doi.org/10.48550/arXiv.2111.07832</a>.
 </div>
 </div>
-<section id="footnotes" class="footnotes footnotes-end-of-document"
-role="doc-endnotes">
-<hr />
-<ol>
-<li id="fn1"><p><em>Probe-protocol drift</em>: the AlexNet-era SSL
-papers do not share one ImageNet evaluation. DeepCluster <span
-class="citation" data-cites="caron2018deep">(Caron et al. 2018)</span>
-reports a separate linear classifier on each frozen convolutional layer
-and quotes conv3, conv4 and conv5 separately, while the
-rotation-prediction paper <span class="citation"
-data-cites="gidaris_unsupervised_2018">(Gidaris et al. 2018)</span>
-reports both a linear probe and a non-linear classifier head on top of
-frozen features. A number from one protocol is not comparable to a
-number from the other, and much of the apparent disagreement between
-2016-2018 results is this and nothing else.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p><em>Semantic narrowness</em>: a hand-crafted pretext
-signal (rotation, color, puzzle) is too narrow for high-level features
-and breaks for any class whose canonical orientation or palette is
-undefined.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn3"><p><em>Invariance hand-fixing</em>: the augmentation
-pipeline <em>declares</em> which transformations should be invariant
-rather than learning them; covariant features (orientation, depth) are
-sacrificed.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn4"><p><em>Shortcut vulnerability</em>: low-level cues
-(chromatic aberration, edge alignment) defeat the task without explicit
-defenses (gaps, channel-mean subtraction, grayscale training).<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn5"><p>I-JEPA reports a single full fine-tuning result, 87.1%
-ImageNet-1k top-1 for a ViT-H/16 pretrained at 448 px for 300 epochs,
-against 87.8% for MAE's ViT-H/14 at 448 px after 1600 epochs (Table 15
-of <span class="citation" data-cites="assran_i-jepa_2023">(Assran et al.
-2023)</span>). It belongs to a different backbone and resolution from
-the ViT-H/14 row, so the leaderboard's FT cell for I-JEPA stays empty.<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn6"><p><em>Large-batch dependence</em>: SimCLR-class methods
-need batch
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mn>4</mn><mo>,</mo><mn>096</mn></mrow><annotation encoding="application/x-tex">\ge 4{,}096</annotation></semantics></math>
-to populate informative negatives, requiring TPU-scale compute and
-LARS-style optimizers.<a href="#fnref9" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn7"><p><em>Queue staleness</em>: memory-bank features drift
-from the current encoder; the queue's effective freshness depends on the
-EMA momentum and feature dimension.<a href="#fnref10" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn8"><p><em>Collapse mystery</em>: why no-negative methods
-avoid the trivial constant solution remains contested
-(BatchNorm-statistics theories disputed; stop-gradient role only
-partially understood).<a href="#fnref12" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn9"><p><em>Hyperparameter fragility</em>: temperature, EMA
-momentum, predictor depth, centering and sharpening must be hand-tuned
-per dataset; transfer of hyperparameters across architectures is
-unreliable.<a href="#fnref13" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn10"><p><em>Offline tokenizer dependence</em>: a pretrained
-dVAE adds a separate compute stage and dramatically constrains
-downstream by fixing the discrete vocabulary.<a href="#fnref14" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn11"><p><em>LP-FT gap</em>: linear-probe and fine-tune metrics
-disagree by large margins (MAE has weak LP yet strong FT), making
-single-metric comparison misleading.<a href="#fnref15" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn12"><p><em>ViT-only training setups</em>: most 2021+ training
-setups (DINO, MoCo v3, MAE, BEiT) do not transfer to ResNets; the
-convolutional case has been comparatively under-served since 2021.<a href="#fnref16" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn13"><p><em>Production-scale compute</em>: pretraining on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><msup><mn>10</mn><mn>8</mn></msup></mrow><annotation encoding="application/x-tex">\ge 10^8</annotation></semantics></math>
-images costs tens of thousands of GPU-hours, 22,016 A100 GPU-hours for
-one DINOv2-g run (Table 14 of <span class="citation"
-data-cites="oquab_dinov2_2024">(Oquab et al. 2024)</span>), beyond
-academic budgets, and most data-curation pipelines are closed source.<a href="#fnref17" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn14"><p><em>Web-text bias</em>: alt-text supervision inherits
-stereotype, popularity-skew, and quality artifacts; produces biased
-zero-shot classifiers without an obvious mitigation.<a href="#fnref18" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-</ol>
-</section>
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

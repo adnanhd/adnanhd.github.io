@@ -26,7 +26,7 @@ L 488.0925 269.012398
 L 488.0925 0 
 L 0 0 
 z
-" style="fill: #ffffff"/>
+" style="fill: none"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
@@ -35,7 +35,7 @@ L 484.4925 234.088336
 L 484.4925 5.730336 
 L 48.9125 5.730336 
 z
-" style="fill: #ffffff"/>
+" style="fill: none"/>
    </g>
    <g id="FillBetweenPolyCollection_1">
     <defs>
@@ -1601,13 +1601,13 @@ z
       <defs>
        <path id="m7c12b13801" d="M 0 0 
 L 0 3.5 
-" style="stroke: #000000; stroke-width: 0.8"/>
+" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m7c12b13801" x="68.711591" y="234.088336" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m7c12b13801" x="68.711591" y="234.088336" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_1">
+     <g id="text_1" style="fill: #8a9aa6">
       <!-- −4 -->
       <g transform="translate(60.603388 249.446617) scale(0.11 -0.11)">
        <defs>
@@ -1650,10 +1650,10 @@ z
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#m7c12b13801" x="147.907955" y="234.088336" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m7c12b13801" x="147.907955" y="234.088336" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_2">
+     <g id="text_2" style="fill: #8a9aa6">
       <!-- −2 -->
       <g transform="translate(139.799751 249.446617) scale(0.11 -0.11)">
        <defs>
@@ -1691,10 +1691,10 @@ z
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#m7c12b13801" x="227.104318" y="234.088336" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m7c12b13801" x="227.104318" y="234.088336" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_3">
+     <g id="text_3" style="fill: #8a9aa6">
       <!-- 0 -->
       <g transform="translate(223.604943 249.446617) scale(0.11 -0.11)">
        <defs>
@@ -1727,10 +1727,10 @@ z
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#m7c12b13801" x="306.300682" y="234.088336" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m7c12b13801" x="306.300682" y="234.088336" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_4">
+     <g id="text_4" style="fill: #8a9aa6">
       <!-- 2 -->
       <g transform="translate(302.801307 249.446617) scale(0.11 -0.11)">
        <use xlink:href="#DejaVuSerif-32"/>
@@ -1740,10 +1740,10 @@ z
     <g id="xtick_5">
      <g id="line2d_5">
       <g>
-       <use xlink:href="#m7c12b13801" x="385.497045" y="234.088336" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m7c12b13801" x="385.497045" y="234.088336" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_5">
+     <g id="text_5" style="fill: #8a9aa6">
       <!-- 4 -->
       <g transform="translate(381.99767 249.446617) scale(0.11 -0.11)">
        <use xlink:href="#DejaVuSerif-34"/>
@@ -1753,10 +1753,10 @@ z
     <g id="xtick_6">
      <g id="line2d_6">
       <g>
-       <use xlink:href="#m7c12b13801" x="464.693409" y="234.088336" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m7c12b13801" x="464.693409" y="234.088336" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_6">
+     <g id="text_6" style="fill: #8a9aa6">
       <!-- 6 -->
       <g transform="translate(461.194034 249.446617) scale(0.11 -0.11)">
        <defs>
@@ -1796,7 +1796,7 @@ z
       </g>
      </g>
     </g>
-    <g id="text_7">
+    <g id="text_7" style="fill: #8a9aa6">
      <!-- $\theta$ (1-D slice) -->
      <g transform="translate(236.1525 263.332711) scale(0.1 -0.1)">
       <defs>
@@ -2035,13 +2035,13 @@ z
       <defs>
        <path id="m34e3c252f2" d="M 0 0 
 L -3.5 0 
-" style="stroke: #000000; stroke-width: 0.8"/>
+" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m34e3c252f2" x="48.9125" y="223.708427" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m34e3c252f2" x="48.9125" y="223.708427" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_8">
+     <g id="text_8" style="fill: #8a9aa6">
       <!-- 0.00 -->
       <g transform="translate(17.420313 227.887567) scale(0.11 -0.11)">
        <defs>
@@ -2067,10 +2067,10 @@ z
     <g id="ytick_2">
      <g id="line2d_8">
       <g>
-       <use xlink:href="#m34e3c252f2" x="48.9125" y="191.40028" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m34e3c252f2" x="48.9125" y="191.40028" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_9">
+     <g id="text_9" style="fill: #8a9aa6">
       <!-- 0.05 -->
       <g transform="translate(17.420313 195.57942) scale(0.11 -0.11)">
        <defs>
@@ -2112,10 +2112,10 @@ z
     <g id="ytick_3">
      <g id="line2d_9">
       <g>
-       <use xlink:href="#m34e3c252f2" x="48.9125" y="159.092133" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m34e3c252f2" x="48.9125" y="159.092133" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_10">
+     <g id="text_10" style="fill: #8a9aa6">
       <!-- 0.10 -->
       <g transform="translate(17.420313 163.271273) scale(0.11 -0.11)">
        <use xlink:href="#DejaVuSerif-30"/>
@@ -2128,10 +2128,10 @@ z
     <g id="ytick_4">
      <g id="line2d_10">
       <g>
-       <use xlink:href="#m34e3c252f2" x="48.9125" y="126.783986" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m34e3c252f2" x="48.9125" y="126.783986" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_11">
+     <g id="text_11" style="fill: #8a9aa6">
       <!-- 0.15 -->
       <g transform="translate(17.420313 130.963126) scale(0.11 -0.11)">
        <use xlink:href="#DejaVuSerif-30"/>
@@ -2144,10 +2144,10 @@ z
     <g id="ytick_5">
      <g id="line2d_11">
       <g>
-       <use xlink:href="#m34e3c252f2" x="48.9125" y="94.475839" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m34e3c252f2" x="48.9125" y="94.475839" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_12">
+     <g id="text_12" style="fill: #8a9aa6">
       <!-- 0.20 -->
       <g transform="translate(17.420313 98.654979) scale(0.11 -0.11)">
        <use xlink:href="#DejaVuSerif-30"/>
@@ -2160,10 +2160,10 @@ z
     <g id="ytick_6">
      <g id="line2d_12">
       <g>
-       <use xlink:href="#m34e3c252f2" x="48.9125" y="62.167692" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m34e3c252f2" x="48.9125" y="62.167692" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_13">
+     <g id="text_13" style="fill: #8a9aa6">
       <!-- 0.25 -->
       <g transform="translate(17.420313 66.346832) scale(0.11 -0.11)">
        <use xlink:href="#DejaVuSerif-30"/>
@@ -2176,10 +2176,10 @@ z
     <g id="ytick_7">
      <g id="line2d_13">
       <g>
-       <use xlink:href="#m34e3c252f2" x="48.9125" y="29.859545" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m34e3c252f2" x="48.9125" y="29.859545" style="stroke: #8a9aa6; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_14">
+     <g id="text_14" style="fill: #8a9aa6">
       <!-- 0.30 -->
       <g transform="translate(17.420313 34.038685) scale(0.11 -0.11)">
        <defs>
@@ -2225,7 +2225,7 @@ z
       </g>
      </g>
     </g>
-    <g id="text_15">
+    <g id="text_15" style="fill: #8a9aa6">
      <!-- density -->
      <g transform="translate(11.198437 138.289023) rotate(-90) scale(0.1 -0.1)">
       <defs>
@@ -2483,7 +2483,7 @@ L 451.996597 223.312309
 L 457.551452 223.556539 
 L 464.693409 223.668216 
 L 464.693409 223.668216 
-" clip-path="url(#pe880cfe660)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #444444; stroke-width: 1.8"/>
+" clip-path="url(#pe880cfe660)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #8a9aa6; stroke-width: 1.8"/>
    </g>
    <g id="line2d_15">
     <path d="M 68.711591 223.708426 
@@ -2578,19 +2578,19 @@ L 464.693409 223.708427
    <g id="line2d_16">
     <path d="M 252.021811 234.088336 
 L 252.021811 5.730336 
-" clip-path="url(#pe880cfe660)" style="fill: none; stroke-dasharray: 0.7,1.155; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.7"/>
+" clip-path="url(#pe880cfe660)" style="fill: none; stroke-dasharray: 0.7,1.155; stroke-dashoffset: 0; stroke: #8a9aa6; stroke-width: 0.7"/>
    </g>
    <g id="patch_3">
     <path d="M 48.9125 234.088336 
 L 48.9125 5.730336 
-" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #8a9aa6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_4">
     <path d="M 48.9125 234.088336 
 L 484.4925 234.088336 
-" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #8a9aa6; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="text_16">
+   <g id="text_16" style="fill: #8a9aa6">
     <!-- $\theta_{\mathrm{MAP}}$ -->
     <g transform="translate(255.189666 11.958281) scale(0.11 -0.11)">
      <defs>
@@ -2659,9 +2659,9 @@ z
      <path d="M 280.421719 17.700336 
 L 289.421719 17.700336 
 L 298.421719 17.700336 
-" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #444444; stroke-width: 1.8"/>
+" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #8a9aa6; stroke-width: 1.8"/>
     </g>
-    <g id="text_17">
+    <g id="text_17" style="fill: #8a9aa6">
      <!-- true posterior $p(\theta\mid\mathcal{D})$ -->
      <g transform="translate(305.621719 20.850336) scale(0.09 -0.09)">
       <defs>
@@ -2902,7 +2902,7 @@ L 289.421719 32.280336
 L 298.421719 32.280336 
 " style="fill: none; stroke: #1f77b4; stroke-width: 2; stroke-linecap: square"/>
     </g>
-    <g id="text_18">
+    <g id="text_18" style="fill: #8a9aa6">
      <!-- Laplace $\mathcal{N}(\theta_{\mathrm{MAP}}, H^{-1})$ -->
      <g transform="translate(305.621719 35.430336) scale(0.09 -0.09)">
       <defs>
@@ -3090,7 +3090,7 @@ L 280.421719 42.35893
 z
 " style="fill: #9dc3e6; fill-opacity: 0.35; stroke: #9dc3e6; stroke-opacity: 0.35; stroke-linejoin: miter"/>
     </g>
-    <g id="text_19">
+    <g id="text_19" style="fill: #8a9aa6">
      <!-- overlap -->
      <g transform="translate(305.621719 48.65893) scale(0.09 -0.09)">
       <defs>
@@ -3130,7 +3130,7 @@ L 280.421719 55.569242
 z
 " style="fill: #e8a5a5; fill-opacity: 0.4; stroke: #e8a5a5; stroke-opacity: 0.4; stroke-linejoin: miter"/>
     </g>
-    <g id="text_20">
+    <g id="text_20" style="fill: #8a9aa6">
      <!-- Laplace misses (skew / second mode) -->
      <g transform="translate(305.621719 61.869242) scale(0.09 -0.09)">
       <defs>

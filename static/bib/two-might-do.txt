@@ -1,0 +1,9 @@
+@inproceedings{demirel2021dobeatbybeatclassificationcardiac,
+      title={Two Might Do: A Beat-by-Beat Classification of Cardiac Abnormalities using Deep Learning and Domain-Specific Features}, 
+      author={Berken Utku Demirel and Adnan Harun Dogan and Mohammad Abdullah Al-Faruque},
+      booktitle={2021 Computing in Cardiology (CinC)},
+      year={2021},
+      pages={1--4},
+      doi={https://doi.org/10.23919/cinc53138.2021.9662935},
+      url={https://doi.org/10.23919/cinc53138.2021.9662935}, 
+}

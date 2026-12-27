@@ -11,11 +11,11 @@
         <meta property="og:title" content="Optimal Transport: From Exact Linear Programs to Sinkhorn and Neural Potentials" />
         <meta property="og:description" content="Exact LP formulations, entropic regularization and Sinkhorn, sliced OT, and unbalanced / Gromov-Wasserstein extensions." />
         <meta property="og:url" content="https://adnanhd.github.io/blogs/optimal-transport/" />
-        <meta property="og:image" content="https://adnanhd.github.io/blogs/optimal-transport/og-image.png" />
+        <meta property="og:image" content="https://adnanhd.github.io/assets/img/profile.jpeg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Optimal Transport: From Exact Linear Programs to Sinkhorn and Neural Potentials" />
         <meta name="twitter:description" content="Exact LP formulations, entropic regularization and Sinkhorn, sliced OT, and unbalanced / Gromov-Wasserstein extensions." />
-        <meta name="twitter:image" content="https://adnanhd.github.io/blogs/optimal-transport/og-image.png" />
+        <meta name="twitter:image" content="https://adnanhd.github.io/assets/img/profile.jpeg" />
         <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -23,7 +23,7 @@
   "headline": "Optimal Transport: From Exact Linear Programs to Sinkhorn and Neural Potentials",
   "description": "Exact LP formulations, entropic regularization and Sinkhorn, sliced OT, and unbalanced / Gromov-Wasserstein extensions.",
   "url": "https://adnanhd.github.io/blogs/optimal-transport/",
-  "image": "https://adnanhd.github.io/blogs/optimal-transport/og-image.png",
+  "image": "https://adnanhd.github.io/assets/img/profile.jpeg",
   "author": {
     "@type": "Person",
     "name": "Adnan Harun Dogan",
@@ -42,707 +42,289 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-exact-problem">The exact problem</a><a href="#entropy-and-sinkhorn">Entropy and Sinkhorn</a><a href="#one-dimensional-projections">One-dimensional projections</a><a href="#unequal-mass-separate-spaces">Unequal mass, separate spaces</a><a href="#potentials-as-networks">Potentials as networks</a><a href="#speed-and-accuracy">Speed and accuracy</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Optimal Transport: From Exact Linear Programs to Sinkhorn and Neural Potentials</h1>
             <div class="blog-meta">Four generations of OT solvers</div>
             <article class="blog-body">
-<h3 id="the-feasibility-vs-fidelity-tension">The Feasibility-vs-Fidelity
-Tension</h3>
-<p><u>One tension drives the entire computational history of optimal
-transport: exact solutions are provably correct but computationally
-prohibitive, while tractable approximations each pay a distinct fidelity
-price.</u> Every algorithmic generation from 1955 to 2024 is best
-understood as a specific answer to the question "how much fidelity can
-we afford to trade for the compute budget we actually have?" The five
-major lineages (classical LP, entropic/Sinkhorn, sliced projection,
-unbalanced/Gromov-Wasserstein extensions, and neural/flow-matching)
-converge, in recent work, on one unifying principle: recover a coupling
-or transport map that minimizes a cost, subject to the marginal and
-feasibility constraints your budget can enforce.</p>
-<p>The table below places every major method on this trade-off surface.
-Methods appear as responses to the limitations of their predecessors;
-each section below follows that logic rather than a strict chronology.
-Textbook coverage is in the Mathematical Foundations section;
-algorithmic details are in Computational Methods and Extensions.</p>
-<p>Villani's two volumes <span class="citation"
-data-cites="villani_topics_2003 villani_optimal_2009">(Villani 2003,
-2009)</span> remain the definitive references; Santambrogio <span
-class="citation"
-data-cites="santambrogio_introduction_2010 santambrogio_optimal_2015">(Santambrogio
-2014, 2015)</span> is the most compact entry point with a
-calculus-of-variations emphasis; Ambrosio-Gigli-Savaré <span
-class="citation" data-cites="ambrosio_gradient_2008">(Ambrosio et al.
-2008)</span> develops the gradient-flow theory; and Peyré-Cuturi <span
-class="citation" data-cites="peyre_computational_2020">(Peyré and Cuturi
-2020)</span> is the standard computational reference. Rachev's 1985
-monograph <span class="citation"
-data-cites="rachev_mongekantorovich_2006">(Rachev 1985)</span>
-introduced the unified "Monge-Kantorovich" nomenclature to the Western
-probability community. Each reference carries characteristic strengths
-and well-known limitations<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a><sup class="footnote-sep">,</sup><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a><sup class="footnote-sep">,</sup><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a><sup class="footnote-sep">,</sup><a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a><sup class="footnote-sep">,</sup><a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a><sup class="footnote-sep">,</sup><a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a><sup class="footnote-sep">,</sup><a href="#fn7" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a><sup class="footnote-sep">,</sup><a href="#fn8" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>8</sup></a><sup class="footnote-sep">,</sup><a href="#fn9" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>9</sup></a>, walked through method-by-method
-after the table.</p>
-<div class="blog-table"><table id="tbl:ot-sota">
-<caption><span class="blog-label">Table 1.</span> Structural placement of the OT literature on the
-feasibility-vs-fidelity surface. Method links to the chapter section and
-cites the canonical paper; Solver names the computational kernel (LP,
-Sinkhorn, projection-1D, ICNN, ODE); Loss names the training signal
-(transport cost, regularized dual, KL-marginal, displacement-velocity
-MSE); Problem names the OT family (continuous / discrete / unbalanced /
-GW / Schrödinger); 1D-&gt;100D records whether the same algorithm
-transfers from low to high dimension without algorithmic surgery. Those
-five columns are read off the cited papers. <strong>The three remaining
-columns are illustrative and are not measured results.</strong> No
-benchmark producing a common relative
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>W</mi><mn>2</mn><mn>2</mn></msubsup><annotation encoding="application/x-tex">W_2^2</annotation></semantics></math>
-error or a common wall-clock figure across these methods was run for
-this chapter, and none of the cited papers reports one; the entries are
-order-of-magnitude placements meant to be read as a ranking of families,
-not as numbers to quote. Each row's citation names the source of the
-<em>method</em>, not the source of the row's numbers. Two rows (OT
-flow-matching, Schrödinger-bridge) carry no citation because the
-bibliography holds no entry for them. For complexity statements that
-<em>are</em> sourced, see the algorithm-complexity table and <span
-class="citation"
+<p>Optimal transport looks for the cheapest way to turn one distribution
+into another. Take two clouds of points, for example images drawn from a
+generative model and images from the training set, and move the mass of
+the first cloud onto the second so that the total distance travelled is
+as small as possible. The smallest total is a distance between the two
+distributions, called the Wasserstein distance, and the plan behind it
+says which mass went where. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+points on each side this is a linear program, and exact solvers need
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3 \log n)</annotation></semantics></math>
+operations. Past about ten thousand points that is too slow, and most of
+the later algorithms exist to avoid that cube.</p>
+<h2 id="the-exact-problem">The exact problem<a class="heading-link" href="#the-exact-problem" aria-label="Link to this section"></a></h2>
+<p>The unknown is a matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+whose entry
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
+is the mass sent from source point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+to target point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.
+Its rows have to add up to the source weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and its columns to the target weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.
+If moving one unit from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+costs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">C_{ij}</annotation></semantics></math>,
+the total to minimise is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum_{ij} C_{ij} P_{ij}</annotation></semantics></math>.
+The <a href="https://en.wikipedia.org/wiki/Hungarian_algorithm">Hungarian algorithm</a> and the
+<a href="https://en.wikipedia.org/wiki/Network_simplex_algorithm">network simplex</a> method
+solve this exactly. The optimal plan is sparse. It has at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2n-1</annotation></semantics></math>
+nonzero entries, so on average a point is split over fewer than two
+targets.</p>
+<p>For continuous distributions the theory says more. <span
+class="citation" data-cites="brenier_polar_1991">Brenier (1991)</span>
+proved that if the cost is the squared distance and the source has a
+density, the best plan sends every point to exactly one target, and the
+map that does so is the gradient of a convex function. <span
+class="citation" data-cites="gangbo_geometry_1996">Gangbo and McCann
+(1996)</span> extended this to other strictly convex costs. <span
+class="citation" data-cites="benamou_computational_2000">Benamou and
+Brenier (2000)</span> added time, and described the mass as a fluid that
+flows from one distribution to the other with the least effort. These
+results describe the answer, but they give a formula only in easy cases,
+such as two Gaussians, or two distributions on a line, where one sorts
+both sides and matches them.</p>
+<h2 id="entropy-and-sinkhorn">Entropy and Sinkhorn<a class="heading-link" href="#entropy-and-sinkhorn" aria-label="Link to this section"></a></h2>
+<p><span class="citation" data-cites="cuturi_sinkhorn_2013">Cuturi
+(2013)</span> changed the problem a little and made it much easier, with
+a term that favours plans with spread-out mass:</p>
+<p><span class="blog-math" id="eq:entropic"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">min</mi><mrow><mi>P</mi><mo>≥</mo><mn>0</mn></mrow></munder><mspace width="0.278em"></mspace><munder><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><mi>ε</mi><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi>a</mi><msup><mi>b</mi><mi>⊤</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:entropic}
+\min_{P \ge 0} \; \sum_{ij} C_{ij} P_{ij} + \varepsilon \, \mathrm{KL}(P \,\|\, a b^\top)
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>The row sums are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and the column sums
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+as before. The Kullback-Leibler divergence (KL) in Eq. <a href="#eq:entropic">1</a> measures how far
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+is from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><msup><mi>b</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">a b^\top</annotation></semantics></math>,
+the plan that ignores the cost and spreads every point over all targets,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
+sets how much that counts. The solution now has the form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>K</mi><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P = \mathrm{diag}(u)\, K \,\mathrm{diag}(v)</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>/</mi><mi>ε</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">K_{ij} = \exp(-C_{ij}/\varepsilon)</annotation></semantics></math>,
+so only the two vectors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+are left to find. Sinkhorn's algorithm finds them by rescaling the rows
+until they add up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>,
+then the columns until they add up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+and repeating. Each step is a product of a matrix and a vector, which a
+GPU does quickly. To come within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
+of the true cost takes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>O</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mi>/</mi><msup><mi>δ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tilde{O}(n^2/\delta^2)</annotation></semantics></math>
+operations, where the tilde hides logarithms <span class="citation"
 data-cites="dvurechensky_computational_2018">(Dvurechensky et al.
-2018)</span>; for measured solver comparisons, see the cited papers' own
-experimental sections, quoted with their settings in the body text
-below.</caption>
+2018)</span>.</p>
+<p>Every step is also differentiable, so the transport cost can be used
+as a training loss <span class="citation"
+data-cites="genevay_learning_2017">(Genevay et al. 2018)</span>. The
+same fast plans serve to carry labelled data over to a new domain <span
+class="citation" data-cites="courty_optimal_2016">(Courty et al.
+2017)</span> and to compute the average of several distributions <span
+class="citation" data-cites="cuturi_fast_2014">(Cuturi and Doucet
+2014)</span>. Sinkformers <span class="citation"
+data-cites="sander_sinkformers_2022">(Sander et al. 2022)</span> run the
+iterations inside a Transformer, so that both the rows and the columns
+of the attention matrix sum to one.</p>
+<p>The added term blurs the plan, and moving a distribution onto itself
+no longer costs zero. The Sinkhorn divergence <span class="citation"
+data-cites="genevay_learning_2017">(Genevay et al. 2018)</span> corrects
+this by subtracting half of each distribution's cost to itself, and
+needs three runs of the solver for it.</p>
+<h2 id="one-dimensional-projections">One-dimensional projections<a class="heading-link" href="#one-dimensional-projections" aria-label="Link to this section"></a></h2>
+<p>Sinkhorn still visits all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>n</mi><mn>2</mn></msup><annotation encoding="application/x-tex">n^2</annotation></semantics></math>
+pairs of points. On a line this is unnecessary, because sorting already
+gives the best plan. The sliced Wasserstein distance <span
+class="citation" data-cites="kolouri_sliced-wasserstein_2018">(Kolouri
+et al. 2018)</span> uses this in any dimension. It projects both clouds
+onto a random direction, sorts them, computes the distance on that line,
+and averages over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+directions, usually between 50 and 1000. Tree-sliced distances <span
+class="citation" data-cites="le_tree-wasserstein_2019">(Le et al.
+2019)</span> replace the line by a tree, where transport is just as easy
+to compute and more of the original geometry survives.</p>
+<p>Slicing helps with statistics too. In
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+dimensions the Wasserstein distance between a sample and the
+distribution it came from shrinks only as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>n</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mi>d</mi></mrow></msup><annotation encoding="application/x-tex">n^{-1/d}</annotation></semantics></math>,
+so for images even a very large sample gives a poor estimate. The sliced
+distance converges as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>n</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">n^{-1/2}</annotation></semantics></math>
+in any dimension. It is a different distance, though. A projection can
+bring two points closer together and can never push them apart, so the
+sliced value is never larger than the true one, and if two distributions
+differ along a few directions only, most random projections will miss
+it.</p>
+<h2 id="unequal-mass-separate-spaces">Unequal mass, separate spaces<a class="heading-link" href="#unequal-mass-separate-spaces" aria-label="Link to this section"></a></h2>
+<p>So far both sides had the same total mass, and it was clear what it
+costs to move a point from one to the other. Neither is always true. A
+cell population, for example, grows between two measurements. Unbalanced
+transport <span class="citation"
+data-cites="chizat_unbalanced_2019">(Chizat et al. 2018)</span> lets the
+plan miss the prescribed row and column sums and adds a penalty for the
+mismatch, so mass can appear and disappear. A small change to Sinkhorn's
+updates solves it.</p>
+<p>Two graphs, or two point clouds of different dimension, have no
+common space in which to measure a distance from one to the other. The
+Gromov-Wasserstein distance <span class="citation"
+data-cites="memoli_gromovwasserstein_2011">(Mémoli 2011)</span> compares
+the distances inside each of them and looks for a plan that sends
+neighbours to neighbours. The objective becomes quadratic in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+and NP-hard in general. Practical solvers stop in a local minimum that
+depends on where they started.</p>
+<h2 id="potentials-as-networks">Potentials as networks<a class="heading-link" href="#potentials-as-networks" aria-label="Link to this section"></a></h2>
+<p>When the distributions are continuous and known only through samples,
+there is no matrix to write down. The dual of the linear program offers
+a way out. Its unknowns are two functions, the Kantorovich potentials,
+one on the source side and one on the target side, and a function can be
+trained on minibatches. <span class="citation"
+data-cites="genevay_stochastic_2016">Genevay et al. (2016)</span>
+optimised the entropic dual with stochastic gradients, and <span
+class="citation" data-cites="seguy_large-scale_2018">Seguy et al.
+(2018)</span> represented it by neural networks and fitted a further
+network to the transport map. The critic of a Wasserstein GAN <span
+class="citation" data-cites="arjovsky_wasserstein_2017">(Arjovsky et al.
+2017)</span> is a potential as well. Its slope may not exceed one, which
+the authors enforced by clipping the weights and <span class="citation"
+data-cites="gulrajani_improved_2017">Gulrajani et al. (2017)</span> by a
+penalty on the gradient.</p>
+<p><span class="citation" data-cites="makkuva_optimal_2020">Makkuva et
+al. (2020)</span> went back to Brenier's theorem. If the map is the
+gradient of a convex function, it is enough to learn a convex function.
+The input convex network of <span class="citation"
+data-cites="amos_input_2017">Amos et al. (2017)</span>, designed for
+structured prediction, keeps the weights between its layers non-negative
+and its activations convex and increasing, so its output is always
+convex in the input. <span class="citation"
+data-cites="korotin_neural_2023">Korotin et al. (2023)</span> train the
+potential and the map against each other. Like GANs, these methods solve
+a saddle-point problem, so they can oscillate and are sensitive to the
+learning rate.</p>
+<h2 id="speed-and-accuracy">Speed and accuracy<a class="heading-link" href="#speed-and-accuracy" aria-label="Link to this section"></a></h2>
+<p>The exact solvers are slow, and Sinkhorn and the sliced distances buy
+their speed with a small error. The neural solvers train for hours,
+although a trained map then moves a new point in one forward pass.</p>
+<p>Two kinds of generative models use transport as well. Flow matching
+trains a velocity field that carries noise to data, and pairing the two
+by optimal transport within each batch makes the paths straighter, so
+they take fewer steps to follow. A Schrödinger bridge is the entropic
+problem of Eq. <a href="#eq:entropic">1</a> spread over
+time.</p>
+<p>Table <a href="#tbl:ot-cost">1</a> shows how time and memory
+grow, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+points on each side,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+projections and accuracy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>.</p>
+<div class="blog-table"><table id="tbl:ot-cost">
+<caption><span class="blog-label">Table 1.</span> Time and memory of solvers that work on samples</caption>
 <thead>
 <tr>
-<th>Method</th>
-<th>Year</th>
 <th>Solver</th>
-<th>Loss</th>
-<th>Problem</th>
-<th>W2 err (illustr.)</th>
-<th>t/1k (illustr.)</th>
-<th>1D-&gt;100D</th>
-<th>Mem</th>
+<th>Year</th>
+<th>Time</th>
+<th>Memory</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Hungarian / network-simplex</td>
-<td>1955</td>
-<td>exact-LP</td>
-<td>linear assignment</td>
-<td>discrete</td>
-<td>0.0%</td>
-<td>30 s</td>
-<td>poor</td>
-<td>O(n<sup>2</sup>)</td>
+<td>Network simplex</td>
+<td>-</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3 \log n)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math></td>
 </tr>
 <tr>
-<td>Brenier polar factorization <span class="citation"
-data-cites="brenier_polar_1991">(Brenier 1991)</span></td>
-<td>1991</td>
-<td>analytic-gradient</td>
-<td>-</td>
-<td>continuous</td>
-<td>0.0%</td>
-<td>-</td>
-<td>analytic</td>
-<td>-</td>
-</tr>
-<tr>
-<td>Gangbo-McCann geometry <span class="citation"
-data-cites="gangbo_geometry_1996">(Gangbo and McCann 1996)</span></td>
-<td>1996</td>
-<td>analytic</td>
-<td>c-cyclical-monotonicity</td>
-<td>continuous</td>
-<td>0.0%</td>
-<td>-</td>
-<td>analytic</td>
-<td>-</td>
-</tr>
-<tr>
-<td>Benamou-Brenier dynamic <span class="citation"
-data-cites="benamou_computational_2000">(Benamou and Brenier
-2000)</span></td>
-<td>2000</td>
-<td>ALG2 / ADMM</td>
-<td>action functional</td>
-<td>continuous</td>
-<td>0.5%</td>
-<td>5 min</td>
-<td>poor</td>
-<td>O(N<sup>d</sup> T)</td>
-</tr>
-<tr>
-<td>Gromov-Wasserstein <span
-class="citation" data-cites="memoli_gromovwasserstein_2011">(Mémoli
-2011)</span></td>
+<td>Gromov-Wasserstein <span class="citation"
+data-cites="memoli_gromovwasserstein_2011">(Mémoli 2011)</span></td>
 <td>2011</td>
-<td>quadratic-LP</td>
-<td>bilinear coupling</td>
-<td>GW</td>
-<td>n/a</td>
-<td>60 s</td>
-<td>local-min</td>
-<td>O(n<sup>2</sup>)</td>
+<td>NP-hard</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math></td>
 </tr>
 <tr>
-<td>Sinkhorn-Cuturi <span class="citation"
+<td>Sinkhorn <span class="citation"
 data-cites="cuturi_sinkhorn_2013">(Cuturi 2013)</span></td>
 <td>2013</td>
-<td>Sinkhorn (eps=0.01)</td>
-<td>regularized-cost</td>
-<td>discrete</td>
-<td>5-15%</td>
-<td>0.3 s</td>
-<td>good</td>
-<td>O(n<sup>2</sup>)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>O</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mi>/</mi><msup><mi>δ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tilde{O}(n^2/\delta^2)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math></td>
 </tr>
 <tr>
-<td>Cuturi-Doucet barycenters <span class="citation"
-data-cites="cuturi_fast_2014">(Cuturi and Doucet 2014)</span></td>
-<td>2014</td>
-<td>Sinkhorn-fixed-pt</td>
-<td>weighted-mean</td>
-<td>discrete</td>
-<td>8%</td>
-<td>1 s</td>
-<td>good</td>
-<td>O(Kn<sup>2</sup>)</td>
-</tr>
-<tr>
-<td>Stochastic OT <span class="citation"
+<td>Stochastic dual <span class="citation"
 data-cites="genevay_stochastic_2016">(Genevay et al. 2016)</span></td>
 <td>2016</td>
-<td>SAG / SGD-dual</td>
-<td>regularized-dual</td>
-<td>continuous</td>
-<td>6%</td>
-<td>2 s</td>
-<td>good</td>
-<td>O(n)</td>
-</tr>
-<tr>
-<td>Wasserstein GAN <span class="citation"
-data-cites="arjovsky_wasserstein_2017">(Arjovsky et al.
-2017)</span></td>
-<td>2017</td>
-<td>dual-network</td>
-<td>KR-Lipschitz-1</td>
-<td>continuous</td>
-<td>n/a</td>
 <td>-</td>
-<td>good</td>
-<td>O(net)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></td>
 </tr>
 <tr>
-<td>WGAN-GP <span class="citation"
-data-cites="gulrajani_improved_2017">(Gulrajani et al. 2017)</span></td>
-<td>2017</td>
-<td>dual-network</td>
-<td>KR + grad-penalty</td>
-<td>continuous</td>
-<td>n/a</td>
-<td>-</td>
-<td>good</td>
-<td>O(net)</td>
-</tr>
-<tr>
-<td>OT domain adaptation <span
-class="citation" data-cites="courty_optimal_2016">(Courty et al.
-2017)</span></td>
-<td>2017</td>
-<td>Sinkhorn(class)</td>
-<td>barycentric-mapping</td>
-<td>discrete</td>
-<td>7%</td>
-<td>0.5 s</td>
-<td>good</td>
-<td>O(n<sup>2</sup>)</td>
-</tr>
-<tr>
-<td>Sinkhorn divergences <span
-class="citation" data-cites="genevay_learning_2017">(Genevay et al.
-2018)</span></td>
+<td>Sinkhorn divergence <span class="citation"
+data-cites="genevay_learning_2017">(Genevay et al. 2018)</span></td>
 <td>2018</td>
-<td>Sinkhorn(3 runs)</td>
-<td>debiased-W<sub>eps</sub></td>
-<td>discrete</td>
-<td>1-3%</td>
-<td>1 s</td>
-<td>good</td>
-<td>O(n<sup>2</sup>)</td>
+<td>3 Sinkhorn runs</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math></td>
 </tr>
 <tr>
-<td>Unbalanced OT <span class="citation"
-data-cites="chizat_unbalanced_2019">(Chizat et al. 2018)</span></td>
-<td>2018</td>
-<td>scaling(KL-marg)</td>
-<td>KL-relaxed-marginals</td>
-<td>unbalanced</td>
-<td>4%</td>
-<td>0.4 s</td>
-<td>good</td>
-<td>O(n<sup>2</sup>)</td>
-</tr>
-<tr>
-<td>APDAGD acceleration <span class="citation"
-data-cites="dvurechensky_computational_2018">(Dvurechensky et al.
-2018)</span></td>
-<td>2018</td>
-<td>Nesterov-dual</td>
-<td>regularized-dual</td>
-<td>discrete</td>
-<td>3%</td>
-<td>0.2 s</td>
-<td>good</td>
-<td>O(n<sup>2</sup>)</td>
-</tr>
-<tr>
-<td>Sliced-Wasserstein <span class="citation"
+<td>Sliced Wasserstein <span class="citation"
 data-cites="kolouri_sliced-wasserstein_2018">(Kolouri et al.
 2018)</span></td>
 <td>2018</td>
-<td>proj-1D (L=128)</td>
-<td>mean-1D-W<sub>2</sub></td>
-<td>continuous</td>
-<td>12%</td>
-<td>0.04 s</td>
-<td>excellent</td>
-<td>O(Ln)</td>
-</tr>
-<tr>
-<td>Tree-Sliced-Wasserstein <span class="citation"
-data-cites="le_tree-wasserstein_2019">(Le et al. 2019)</span></td>
-<td>2019</td>
-<td>tree-projection</td>
-<td>tree-1D-W</td>
-<td>continuous</td>
-<td>9%</td>
-<td>0.05 s</td>
-<td>excellent</td>
-<td>O(Ln)</td>
-</tr>
-<tr>
-<td>Large-scale neural mapping <span class="citation"
-data-cites="seguy_large-scale_2018">(Seguy et al. 2018)</span></td>
-<td>2018</td>
-<td>dual-net + map</td>
-<td>semi-dual + reg</td>
-<td>continuous</td>
-<td>5%</td>
-<td>1 epoch</td>
-<td>good</td>
-<td>O(net)</td>
-</tr>
-<tr>
-<td>ICNN-OT saddle-point <span class="citation"
-data-cites="makkuva_optimal_2020">(Makkuva et al. 2020)</span></td>
-<td>2020</td>
-<td>ICNN-pair</td>
-<td>min-max-Brenier</td>
-<td>continuous</td>
-<td>4%</td>
-<td>hours</td>
-<td>good</td>
-<td>O(net)</td>
-</tr>
-<tr>
-<td>JKOnet <span class="citation"
-data-cites="bunne_proximal_2022">(Bunne et al. 2022)</span></td>
-<td>2022</td>
-<td>ICNN-JKO</td>
-<td>proximal-step</td>
-<td>gradient-flow</td>
-<td>n/a</td>
-<td>2 GPU-d</td>
-<td>good</td>
-<td>O(net)</td>
-</tr>
-<tr>
-<td>Neural-OT (Korotin) <span
-class="citation" data-cites="korotin_neural_2023">(Korotin et al.
-2023)</span></td>
-<td>2023</td>
-<td>min-max-potential</td>
-<td>dual-saddle</td>
-<td>continuous</td>
-<td>3%</td>
-<td>hours</td>
-<td>good</td>
-<td>O(net)</td>
-</tr>
-<tr>
-<td>Sinkformer attention <span class="citation"
-data-cites="sander_sinkformers_2022">(Sander et al. 2022)</span></td>
-<td>2022</td>
-<td>Sinkhorn-attn</td>
-<td>doubly-stochastic</td>
-<td>discrete</td>
-<td>n/a</td>
-<td>layer</td>
-<td>good</td>
-<td>O(n<sup>2</sup>)</td>
-</tr>
-<tr>
-<td>OT flow-matching (rectified flow)</td>
-<td>2023</td>
-<td>mini-batch-OT + ODE</td>
-<td>velocity-MSE</td>
-<td>continuous</td>
-<td>2%</td>
-<td>1 ODE-step</td>
-<td>good</td>
-<td>O(net)</td>
-</tr>
-<tr>
-<td>Schrödinger-bridge (DSB)</td>
-<td>2023</td>
-<td>iterative-IPF</td>
-<td>KL-path-measure</td>
-<td>Schrödinger</td>
-<td>2%</td>
-<td>hours</td>
-<td>good</td>
-<td>O(net)</td>
-</tr>
-<tr>
-<td>Peyré-Cuturi textbook <span class="citation"
-data-cites="peyre_computational_2020">(Peyré and Cuturi
-2020)</span></td>
-<td>2020</td>
-<td>reference</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mi>n</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(L n \log n)</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(L n)</annotation></semantics></math></td>
 </tr>
 </tbody>
 </table></div>
-<p>The table groups the literature into five generations, each a
-response to the feasibility-vs-fidelity tension. The sub-sections below
-follow the same logic. The table below summarizes the structural
-trade-offs of each lineage, with the same caveat about its error
-column.</p>
-<div class="blog-table"><table>
-<thead>
-<tr>
-<th>Lineage</th>
-<th>Cost</th>
-<th>Bias</th>
-<th>Differentiable</th>
-<th>Continuous dist.</th>
-<th>Unequal mass</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Exact LP / analytic</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3 \log n)</annotation></semantics></math></td>
-<td>0%</td>
-<td>no (plan is sparse, vertex changes)</td>
-<td>analytic cases only</td>
-<td>no</td>
-</tr>
-<tr>
-<td>Entropic / Sinkhorn</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>O</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mi>/</mi><msup><mi>ε</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tilde{O}(n^2/\varepsilon^2)</annotation></semantics></math></td>
-<td>2-15%</td>
-<td>yes (implicit diff.)</td>
-<td>via sampling</td>
-<td>no</td>
-</tr>
-<tr>
-<td>Sliced projection</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mi>n</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Ln \log n)</annotation></semantics></math></td>
-<td>5-12%</td>
-<td>yes (sorting)</td>
-<td>yes</td>
-<td>no</td>
-</tr>
-<tr>
-<td>Unbalanced / GW</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>O</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tilde{O}(n^2)</annotation></semantics></math></td>
-<td>3-8%</td>
-<td>partial</td>
-<td>partial</td>
-<td>yes</td>
-</tr>
-<tr>
-<td>Neural / flow-matching</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">training</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(\text{training})</annotation></semantics></math></td>
-<td>2-5%</td>
-<td>yes (autodiff)</td>
-<td>yes</td>
-<td>partial</td>
-</tr>
-</tbody>
-</table></div>
-<h3
-id="generation-1-1955-2000-exact-lp-and-analytic-foundations">Generation
-1 (1955-2000): Exact LP and Analytic Foundations</h3>
-<p><strong>Classical exact-LP</strong> methods (<a
-href="https://en.wikipedia.org/wiki/Hungarian_algorithm">Hungarian</a>, <a
-href="https://en.wikipedia.org/wiki/Network_simplex_algorithm">network simplex</a>) solve the
-discrete Kantorovich problem to numerical zero error, but the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3 \log n)</annotation></semantics></math>
-cost makes them prohibitive beyond
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≈</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">n \approx 10^4</annotation></semantics></math>
-source/target points<a href="#fn1" class="footnote-ref" id="fnref10" role="doc-noteref"><sup>1</sup></a>; this cubic wall is the principal
-motivation for every subsequent computational development. The same era
-produced the analytic theory: Brenier's <span class="citation"
-data-cites="brenier_polar_1991">(Brenier 1991)</span> polar
-factorization established that, for absolutely continuous source
-measures and squared-Euclidean cost, the optimal map exists, is unique,
-and equals the gradient of a convex potential; Gangbo-McCann <span
-class="citation" data-cites="gangbo_geometry_1996">(Gangbo and McCann
-1996)</span> generalized this to any strictly convex superlinear cost
-and identified
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>-cyclical
-monotonicity as the universal characterization of optimal couplings.
-These foundational results give exact answers in closed form for
-tractable cases (Gaussians via Bures-Wasserstein, 1D via quantile
-composition) but provide no algorithm for the high-dimensional empirical
-regime that ML faces.</p>
-<p>The fidelity of exact-LP is maximal (zero relative error) but the
-feasibility cost is a cubic barrier. Generation 2 resolves this by
-accepting a tunable bias in exchange for near-linear parallel
-complexity.</p>
-<h3
-id="generation-2-2013-2018-entropic-regularization-and-the-sinkhorn-revolution">Generation
-2 (2013-2018): Entropic Regularization and the Sinkhorn Revolution</h3>
-<p><strong>Entropic-OT</strong> via the <strong>Sinkhorn</strong>
-iteration <span class="citation"
-data-cites="cuturi_sinkhorn_2013">(Cuturi 2013)</span> is the
-algorithmic pivot of modern computational OT: the addition of a small
-KL-regularizer
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>γ</mi><mo stretchy="false" form="postfix">∥</mo><mi>μ</mi><mo>⊗</mo><mi>ν</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\varepsilon \mathrm{KL}(\gamma \| \mu \otimes \nu)</annotation></semantics></math>
-makes the problem strictly convex, the optimal coupling factors as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo>*</mo></msup><mo>=</mo><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒖</mi><mo stretchy="false" form="postfix">)</mo><mi>K</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="bold-italic">𝒗</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P^* = \mathrm{diag}(\mathbf{u}) K \mathrm{diag}(\mathbf{v})</annotation></semantics></math>,
-and matrix-scaling iterations converge linearly. The complexity drops
-from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3 \log n)</annotation></semantics></math>
-to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>O</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mi>/</mi><msup><mi>ε</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tilde{O}(n^2/\varepsilon^2)</annotation></semantics></math>
-<span class="citation"
-data-cites="dvurechensky_computational_2018">(Dvurechensky et al.
-2018)</span>, with massive parallelism across rows and columns, and the
-iterations are differentiable through the converged dual potentials;
-these three properties (speed, parallelism, differentiability) are
-jointly responsible for OT's penetration into deep learning. The price
-is the entropic bias:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>ε</mi></msub><mo>≠</mo><mi>W</mi></mrow><annotation encoding="application/x-tex">W_\varepsilon \neq W</annotation></semantics></math>
-and the entropic plan is "blurred" by an amount controlled by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math><a href="#fn2" class="footnote-ref" id="fnref11" role="doc-noteref"><sup>2</sup></a>. <strong>Sinkhorn
-divergences</strong>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>ε</mi></msub><mo>=</mo><msub><mi>W</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi>ν</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>W</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>W</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>ν</mi><mo>,</mo><mi>ν</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S_\varepsilon = W_\varepsilon(\mu,\nu) - \tfrac12 W_\varepsilon(\mu,\mu) - \tfrac12 W_\varepsilon(\nu,\nu)</annotation></semantics></math>
-<span class="citation" data-cites="genevay_learning_2017">(Genevay et
-al. 2018)</span> correct this debiasing at the cost of three solver
-runs; <strong>epsilon-scaling</strong> (geometric annealing of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>)
-recovers near-exact OT in roughly an order of magnitude fewer total
-iterations.</p>
-<p>Entropic OT still scales as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math>
-in the cost matrix, which dominates memory and compute when
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-is large and the ground cost is expensive to evaluate. Generation 3
-sidesteps the cost matrix entirely by projecting to 1D.</p>
-<h3
-id="generation-3-2018-2019-sliced-ot-and-dimension-free-projections">Generation
-3 (2018-2019): Sliced OT and Dimension-Free Projections</h3>
-<p><strong>Sliced</strong> and projection-based methods <span
-class="citation"
-data-cites="kolouri_sliced-wasserstein_2018 le_tree-wasserstein_2019">(Kolouri
-et al. 2018; Le et al. 2019)</span> sidestep the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math>
-cost matrix by averaging <em>univariate</em> Wasserstein distances over
-directions of the unit sphere
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">S^{d-1}</annotation></semantics></math>:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msubsup><mi>W</mi><mi>p</mi><mi>p</mi></msubsup><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi>ν</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mo>∫</mo><msup><mi>S</mi><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></msup></msub><msubsup><mi>W</mi><mi>p</mi><mi>p</mi></msubsup><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>#</mi></msub><mi>μ</mi><mo>,</mo><msub><mi>θ</mi><mi>#</mi></msub><mi>ν</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>θ</mi></mrow><annotation encoding="application/x-tex">SW_p^p(\mu,\nu) = \int_{S^{d-1}} W_p^p(\theta_\#\mu, \theta_\#\nu)\,d\theta</annotation></semantics></math>.
-Each 1D projection sorts in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n \log n)</annotation></semantics></math>,
-so
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
-projections cost
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mi>n</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Ln \log n)</annotation></semantics></math>;
-for typical
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>50</mn><mtext mathvariant="normal">-</mtext><mn>1000</mn></mrow><annotation encoding="application/x-tex">L = 50\text{-}1000</annotation></semantics></math>
-this is two to three orders of magnitude faster than full OT. The
-dimension-free
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^{-1/2})</annotation></semantics></math>
-sample complexity of sliced-Wasserstein (vs the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mi>d</mi></mrow></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^{-1/d})</annotation></semantics></math>
-curse of full OT<a href="#fn3" class="footnote-ref" id="fnref12" role="doc-noteref"><sup>3</sup></a>) is its main <em>statistical</em>
-advantage and the reason it scales gracefully from 1D to 100D. The
-trade-off is <strong>projection bias</strong><a href="#fn8" class="footnote-ref" id="fnref13" role="doc-noteref"><sup>8</sup></a>:
-SW is a true metric but only equivalent to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mn>2</mn></msub><annotation encoding="application/x-tex">W_2</annotation></semantics></math>
-for Gaussian distributions; on data concentrated on low-dimensional
-manifolds, projection averages over informative-and-uninformative
-directions equally and underestimates the true distance.</p>
-<figure id="fig:ot-family-timeline">
-<img src="figures/ot-family-timeline.svg" />
-<figcaption><span class="blog-label">Figure 1.</span> OT family evolution from 1955 exact-LP solvers to the 2023
-<strong>flow-matching</strong> and <strong>Schrödinger-bridge</strong>
-dynamics. Marker shape and colour encode family; the dotted line marks
-the exact-LP ground truth of zero relative error. <strong>The vertical
-axis is illustrative and not measured</strong>: the plotted error values
-are the same composite placements as in the leaderboard table above,
-drawn to order the families rather than to report a benchmark, and they
-should not be quoted as results. What the figure is meant to show is the
-shape of the trade-off, which the cited papers do support qualitatively:
-(i) the <strong>exact-LP</strong> and <strong>foundations</strong> era
-is unbiased by construction but does not scale past roughly
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">n = 10^4</annotation></semantics></math>;
-(ii) the 2013-2018 <strong>entropic</strong> and <strong>sliced</strong>
-cluster accepts a regularization or projection bias in exchange for
-orders-of-magnitude faster solves, with <strong>Sinkhorn
-divergences</strong> recovering part of the lost accuracy by debiasing
-at the cost of three solver runs; (iii) the 2018-2023
-<strong>neural-OT</strong> and <strong>flow</strong> line moves the cost
-offline into training and applies to continuous problems on which direct
-Sinkhorn cannot form a cost matrix at all.</figcaption>
-</figure>
-<p>Both sliced and entropic methods still assume the source and target
-live in the same metric space and carry equal total mass. Many practical
-problems violate both assumptions. Generation 4 relaxes them.</p>
-<h3
-id="generation-4-2017-2022-unbalanced-ot-gromov-wasserstein-and-neural-potentials">Generation
-4 (2017-2022): Unbalanced OT, Gromov-Wasserstein, and Neural
-Potentials</h3>
-<p><strong>Unbalanced</strong> OT <span class="citation"
-data-cites="chizat_unbalanced_2019">(Chizat et al. 2018)</span> relaxes
-the equal-mass marginal constraint of classical OT; required whenever
-source and target have different totals (single-cell snapshots,
-partial-shape correspondences, class-imbalanced datasets)<a href="#fn4" class="footnote-ref" id="fnref14" role="doc-noteref"><sup>4</sup></a>.
-The relaxation replaces hard marginals with soft KL or TV penalties:</p>
-<p><span class="blog-math" id="eq:uot-rw"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">min</mi><mrow><mi>γ</mi><mo>≥</mo><mn>0</mn></mrow></munder><mo>∫</mo><mi>c</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>γ</mi><mo>+</mo><msub><mi>τ</mi><mn>1</mn></msub><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>γ</mi><mn>1</mn></msub><mo>∣</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>τ</mi><mn>2</mn></msub><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>γ</mi><mn>2</mn></msub><mo>∣</mo><mi>ν</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:uot-rw}
-\min_{\gamma \geq 0} \int c\,d\gamma + \tau_1 \mathrm{KL}(\gamma_1 \mid \mu) + \tau_2 \mathrm{KL}(\gamma_2 \mid \nu)
-\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
-<p>which admits a scaling iteration analogous to Sinkhorn.
-<strong>Gromov-Wasserstein</strong> <span class="citation"
-data-cites="memoli_gromovwasserstein_2011">(Mémoli 2011)</span> handles
-the dual difficulty: source and target live in <em>different</em> metric
-spaces (graphs of different sizes, point clouds in different ambient
-dimensions), so there is no shared cost
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c(x,y)</annotation></semantics></math>;
-GW instead matches <em>pair-distances</em> via a quadratic objective
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mi>γ</mi></msub><msub><mo>∑</mo><mrow><mi>i</mi><mi>j</mi><mi>k</mi><mi>l</mi></mrow></msub><mo stretchy="false" form="prefix">|</mo><msubsup><mi>d</mi><mrow><mi>i</mi><mi>k</mi></mrow><mi>X</mi></msubsup><mo>−</mo><msubsup><mi>d</mi><mrow><mi>j</mi><mi>l</mi></mrow><mi>Y</mi></msubsup><msup><mo stretchy="false" form="prefix">|</mo><mn>2</mn></msup><msub><mi>γ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>γ</mi><mrow><mi>k</mi><mi>l</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\min_\gamma \sum_{ijkl} |d^X_{ik} - d^Y_{jl}|^2 \gamma_{ij}\gamma_{kl}</annotation></semantics></math>.
-The objective is a quadratic assignment problem, NP-hard in general and
-non-convex in the coupling; entropic GW solvers depend strongly on
-initialization, with random / spectral / identity warm-starts producing
-different local optima<a href="#fn5" class="footnote-ref" id="fnref15" role="doc-noteref"><sup>5</sup></a>.</p>
-<p>The unbalanced and GW extensions are not Pareto-dominated by
-classical OT; they <em>enable</em> problems (unequal-mass biology, graph
-matching) that classical OT cannot even formulate. But all of the above
-methods require either a discrete cost matrix or a fixed-support
-approximation, blocking application to the continuous high-dimensional
-distributions that arise in generative modeling. Generation 5 abandons
-the matrix entirely.</p>
-<p><strong>Neural-OT</strong> methods <span class="citation"
-data-cites="korotin_neural_2023 seguy_large-scale_2018 makkuva_optimal_2020">(Korotin
-et al. 2023; Seguy et al. 2018; Makkuva et al. 2020)</span> parameterize
-Kantorovich potentials
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>,</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">f, g</annotation></semantics></math>
-(or the Brenier potential
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math>)
-as neural networks and solve the dual saddle-point min-max objective by
-stochastic gradient ascent-descent. The ICNN saddle-point solver is due
-to Makkuva et al. <span class="citation"
-data-cites="makkuva_optimal_2020">(Makkuva et al. 2020)</span>; the
-architecture it builds on, the <strong>input convex neural
-network</strong> (ICNN) of Amos, Xu and Kolter <span class="citation"
-data-cites="amos_input_2017">(Amos et al. 2017)</span>, was introduced
-for structured prediction and control and contains no transport
-objective of its own. ICNNs enforce the convexity required by Brenier's
-theorem via non-negative weights and convex non-decreasing activations;
-this guarantees the gradient
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>∇</mi><msub><mi>ϕ</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">T(x) = \nabla \phi_\theta(x)</annotation></semantics></math>
-is a valid Brenier map. The price is the <strong>adversarial</strong>
-training instability of all GAN-class objectives<a href="#fn6" class="footnote-ref" id="fnref16" role="doc-noteref"><sup>6</sup></a>:
-hyperparameter sensitivity, mode collapse, and oscillation. These are
-mitigated by careful learning-rate scheduling, gradient penalties, and
-warm-starting from Sinkhorn-derived initial maps.
-<strong>JKOnet</strong> <span class="citation"
-data-cites="bunne_proximal_2022">(Bunne et al. 2022)</span> uses ICNNs
-to discretize Wasserstein gradient flows via the <strong>JKO
-scheme</strong>, learning energy landscapes from population
-snapshots.</p>
-<h3
-id="generation-5-2022-2024-flow-matching-schrödinger-bridges-and-unification">Generation
-5 (2022-2024): Flow-Matching, Schrödinger Bridges, and Unification</h3>
-<p><strong>OT flow-matching</strong> and
-<strong>Schrödinger-bridge</strong> methods are the 2022-2024
-generative-modelling synthesis. <strong>Flow-matching</strong> trains a
-velocity field whose ODE integration transports noise to data; the
-OT-conditional variant uses mini-batch OT couplings (rather than the
-diffusion's stochastic noise schedule) to define straighter probability
-paths, which simpler velocity fields can learn and which integrate in
-fewer ODE solver steps<a href="#fn17" class="footnote-ref" id="fnref17"
-role="doc-noteref"><sup>17</sup></a>. <strong>Schrödinger
-bridges</strong> solve the entropy-regularized OT problem in
-path-measure space via iterative proportional fitting (the dynamic
-analog of Sinkhorn), interpolating between deterministic OT
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varepsilon \to 0</annotation></semantics></math>)
-and pure diffusion
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">\varepsilon \to \infty</annotation></semantics></math>).</p>
-<p><u>The five lineages (exact-LP, entropic, sliced, unbalanced/GW, and
-neural/flow) converge on one principle: recover a coupling or transport
-map that minimizes a transport cost under the marginal and feasibility
-constraints your compute budget can enforce.</u> Brenier potentials,
-Schrödinger bridges, and continuous-time normalizing flows are different
-parameterizations of the same underlying displacement-interpolation
-theory introduced by Brenier <span class="citation"
-data-cites="brenier_polar_1991">(Brenier 1991)</span> and
-Benamou-Brenier <span class="citation"
-data-cites="benamou_computational_2000">(Benamou and Brenier
-2000)</span> three decades earlier. The figure below maps all five
-lineages onto a feasibility-vs-fidelity trade-off plane.</p>
-<figure id="fig:ot-feasibility-fidelity">
-<img src="figures/ot-feasibility-fidelity.svg" />
-<figcaption><span class="blog-label">Figure 2.</span> Feasibility-vs-fidelity map of the five OT lineages. The
-horizontal axis measures fidelity cost (0 = exact LP ground truth, 10 =
-high bias relative to true
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mn>2</mn></msub><annotation encoding="application/x-tex">W_2</annotation></semantics></math>);
-the vertical axis measures computational speed (0 = slowest, 10 =
-fastest). The ideal method sits at top-left (zero bias, infinite speed);
-no method achieves this. The <strong>exact-LP</strong> family (blue X)
-occupies the bottom-left: zero error but computationally prohibitive
-beyond
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≈</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">n \approx 10^4</annotation></semantics></math>.
-The <strong>entropic</strong> family (orange circles) breaks left by
-trading a regularization bias for parallelism on GPU; Sinkhorn
-divergences (orange) pull back toward the fidelity axis via debiasing.
-The <strong>sliced</strong> family (green diamonds) achieves the highest
-speed by projecting to 1D, at the cost of projection bias that degrades
-on non-Gaussian manifolds. The <strong>unbalanced</strong> and
-<strong>GW</strong> families (purple hexagons, brown triangles) are off
-the main Pareto curve because they address different
-<em>formulation</em> problems (mass inequality, cross-space matching)
-rather than trading bias for speed. The <strong>neural</strong> family
-(red triangles) accepts slow training (hours) to reach usable bias at
-continuous-measure scale where Sinkhorn cannot form the cost matrix. The
-<strong>flow-matching / Schrödinger bridge</strong> family (cyan
-squares) combines OT-coupled paths with neural ODE integration at
-inference-time speeds competitive with entropic OT. Both axes are
-<strong>ordinal scores assigned for this figure, not
-measurements</strong>; they carry the same caveat as the leaderboard
-table, and the figure is an argument about the shape of the trade-off
-rather than a report of benchmark results. Read that way, the movement
-of all five lineages toward the upper-left region over 2022-2024 is the
-period's characteristic development.</figcaption>
-</figure>
-<h2 class="blog-refs-title">References</h2>
+<p>In practice the size of the problem decides. A few thousand points
+can be solved exactly. A training loss on minibatches is the usual place
+for a Sinkhorn divergence, and very large samples call for slicing. A
+learned potential is the choice when the map has to apply to points it
+has never seen. <span class="citation"
+data-cites="peyre_computational_2020">Peyré and Cuturi (2020)</span>
+cover the computational side in full, and <span class="citation"
+data-cites="santambrogio_optimal_2015">Santambrogio (2015)</span> is a
+short way into the theory.</p>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
-<div id="ref-ambrosio_gradient_2008" class="csl-entry" role="listitem">
-Ambrosio, Luigi, Nicola Gigli, and Giuseppe Savaré. 2008. <em>Gradient
-<span>Flows</span>: <span>In</span> <span>Metric</span>
-<span>Spaces</span> and in the <span>Space</span> of
-<span>Probability</span> <span>Measures</span></em>. 2nd ed. Birkhäuser.
-<a
-href="https://doi.org/10.1007/978-3-7643-8722-8">https://doi.org/10.1007/978-3-7643-8722-8</a>.
-</div>
 <div id="ref-amos_input_2017" class="csl-entry" role="listitem">
 Amos, Brandon, Lei Xu, and J. Zico Kolter. 2017. <span>"Input
 <span>Convex</span> <span>Neural</span> <span>Networks</span>."</span>
@@ -769,13 +351,6 @@ Brenier, Yann. 1991. <span>"Polar Factorization and Monotone
 Rearrangement of Vector‐valued Functions."</span> <em>Communications on
 Pure and Applied Mathematics</em> 44 (4): 375-417. <a
 href="https://doi.org/10.1002/cpa.3160440402">https://doi.org/10.1002/cpa.3160440402</a>.
-</div>
-<div id="ref-bunne_proximal_2022" class="csl-entry" role="listitem">
-Bunne, Charlotte, Laetitia Meng-Papaxanthos, Andreas Krause, and Marco
-Cuturi. 2022. <em>Proximal <span>Optimal</span> <span>Transport</span>
-<span>Modeling</span> of <span>Population</span>
-<span>Dynamics</span></em>. <a
-href="https://doi.org/10.48550/arXiv.2106.06345">https://doi.org/10.48550/arXiv.2106.06345</a>.
 </div>
 <div id="ref-chizat_unbalanced_2019" class="csl-entry" role="listitem">
 Chizat, Lenaic, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier
@@ -891,29 +466,12 @@ Peyré, Gabriel, and Marco Cuturi. 2020. <em>Computational
 in Machine Learning. arXiv. <a
 href="https://doi.org/10.48550/arXiv.1803.00567">https://doi.org/10.48550/arXiv.1803.00567</a>.
 </div>
-<div id="ref-rachev_mongekantorovich_2006" class="csl-entry"
-role="listitem">
-Rachev, S. T. 1985. <span>"The
-<span>Monge</span> - <span>Kantorovich</span> <span>Mass</span>
-<span>Transference</span> <span>Problem</span> and <span>Its</span>
-<span>Stochastic</span> <span>Applications</span>."</span> <em>Theory of
-Probability &amp; Its Applications</em>, ahead of print, July. <a
-href="https://doi.org/10.1137/1129093">https://doi.org/10.1137/1129093</a>.
-</div>
 <div id="ref-sander_sinkformers_2022" class="csl-entry" role="listitem">
 Sander, Michaël E., Pierre Ablin, Mathieu Blondel, and Gabriel Peyré.
 2022. <em>Sinkformers: <span>Transformers</span> with
 <span>Doubly</span> <span>Stochastic</span> <span>Attention</span></em>.
 <a
 href="https://doi.org/10.48550/arXiv.2110.11773">https://doi.org/10.48550/arXiv.2110.11773</a>.
-</div>
-<div id="ref-santambrogio_introduction_2010" class="csl-entry"
-role="listitem">
-Santambrogio, Filippo. 2014. <span>"Introduction to <span>Optimal</span>
-<span>Transport</span> <span>Theory</span>."</span> In <em>Optimal
-Transport: Theory and Applications (London Math. Soc. Lecture Note
-Series 413)</em>. arXiv. <a
-href="https://doi.org/10.48550/arXiv.1009.3856">https://doi.org/10.48550/arXiv.1009.3856</a>.
 </div>
 <div id="ref-santambrogio_optimal_2015" class="csl-entry"
 role="listitem">
@@ -934,88 +492,16 @@ Antoine Rolet, and Mathieu Blondel. 2018.
 Learning Representations (ICLR)</em>, February. <a
 href="https://doi.org/10.48550/arXiv.1711.02283">https://doi.org/10.48550/arXiv.1711.02283</a>.
 </div>
-<div id="ref-villani_topics_2003" class="csl-entry" role="listitem">
-Villani, Cédric. 2003. <em>Topics in <span>Optimal</span>
-<span>Transportation</span></em>. Vol. 58. Graduate <span>Studies</span>
-in <span>Mathematics</span>. American Mathematical Society.
 </div>
-<div id="ref-villani_optimal_2009" class="csl-entry" role="listitem">
-Villani, Cédric. 2009. <em>Optimal <span>Transport</span>:
-<span>Old</span> and <span>New</span></em>. Springer. <a
-href="https://doi.org/10.1007/978-3-540-71050-9">https://doi.org/10.1007/978-3-540-71050-9</a>.
-</div>
-</div>
-<section id="footnotes" class="footnotes footnotes-end-of-document"
-role="doc-endnotes">
-<hr />
-<ol>
-<li id="fn1"><p><em>Cubic exact-LP cost</em>: classical network-simplex
-/ Hungarian algorithms solve the discrete Kantorovich LP in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3 \log n)</annotation></semantics></math>
-time, prohibitive beyond
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≈</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">n \approx 10^4</annotation></semantics></math>
-and the principal motivation for entropic regularization.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p><em>Entropy regularization bias</em>: the Sinkhorn
-solution is <em>not</em> the true Wasserstein-2 distance;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>ε</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">W_\varepsilon(\mu,\mu) &gt; 0</annotation></semantics></math>
-for non-Dirac
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>,
-and the entropic plan is "blurred" by an amount controlled by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>;
-Sinkhorn divergences correct this at the cost of three solver runs.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn3"><p><em>Curse of dimensionality</em>: empirical OT
-estimation rate is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><msub><mi>W</mi><mi>p</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mi>n</mi></msub><mo>,</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mi>d</mi></mrow></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}[W_p(\hat\mu_n, \mu)] = O(n^{-1/d})</annotation></semantics></math>
-in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
-dimensions, which is catastrophic for image/text data; sliced and
-entropic estimators trade bias for dimension-free
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^{-1/2})</annotation></semantics></math>
-rates.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn4"><p><em>Unbalanced-mass mismatch</em>: classical OT requires
-equal source and target mass, an unrealistic constraint when comparing
-single-cell snapshots, partial-shape correspondences, or
-class-imbalanced datasets; relaxed marginals via KL or TV penalties are
-required.<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn5"><p><em>Non-convex Gromov-Wasserstein</em>: the GW objective
-is a quadratic assignment problem that is non-convex in the coupling;
-local minima are pervasive and entropic GW solvers depend strongly on
-initialization (random vs spectral vs identity).<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn6"><p><em>Dual-potential training instability</em>: neural-OT
-solvers <span class="citation" data-cites="korotin_neural_2023">(Korotin
-et al. 2023)</span> parameterize Kantorovich potentials
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>,</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">f, g</annotation></semantics></math>
-as competing networks; the resulting saddle-point optimization inherits
-the adversarial dynamics of GANs (mode collapse, oscillation,
-hyperparameter sensitivity).<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn7"><p><em>Sample complexity</em>: an accurate
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n \times n</annotation></semantics></math>
-cost matrix needs
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>
-samples per distribution and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math>
-cost evaluations, dominating compute budgets when the cost (e.g.,
-embedding distance) is itself expensive; mini-batch OT trades bias for
-cost.<a href="#fnref7" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn8"><p><em>Sliced-projection bias</em>: 1D-projection-based
-estimators average univariate Wasserstein distances over directions of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">S^{d-1}</annotation></semantics></math>;
-the resulting metric is weaker than
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>p</mi></msub><annotation encoding="application/x-tex">W_p</annotation></semantics></math>
-(only equivalent on Gaussians) and loses sharpness on distributions
-concentrated on low-dimensional manifolds.<a href="#fnref8" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn9"><p><em>Non-differentiability of the cost surface</em>:
-exact OT plans are sparse
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>2</mn><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\le 2n-1</annotation></semantics></math>
-nonzeros) and discrete; their gradient with respect to inputs is
-undefined at vertex changes; entropic OT smooths this at the cost of
-bias, and structured loss functions (Sinkhorn divergence, Sliced) are
-differentiable but no longer the true Wasserstein.<a href="#fnref9" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-</ol>
-</section>
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

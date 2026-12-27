@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # pre-commit: rebuild generated artifacts (index.html, cv/, timeline/, blogs/,
-# sitemap.xml, feed.xml, resume.pdf, cv.pdf, project pages, search index) from data/ + templates and stage them, so they ride along in
+# sitemap.xml, feed.xml, resume.pdf, cv.pdf, project pages, BibTeX records, search index) from data/ + templates and stage them, so they ride along in
 # the same commit.
 #
 # Tracked hook — enable once per clone with:  git config core.hooksPath .githooks
@@ -69,6 +69,6 @@ fi
 # Every page the build writes, with deletions (the search index renames its
 # shards on each build), so a commit never leaves rebuilt pages unstaged.
 git add -A -- index.html cv/index.html timeline/index.html blogs/index.html \
-    sitemap.xml feed.xml resume.pdf cv.pdf projects pagefind
+    sitemap.xml feed.xml resume.pdf cv.pdf projects pagefind static/bib
 
 exit 0

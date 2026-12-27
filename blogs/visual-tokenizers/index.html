@@ -42,112 +42,193 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#vector-quantization">Vector quantization</a><a href="#sharper-reconstructions">Sharper reconstructions</a><a href="#codebook-size">Codebook size</a><a href="#lookup-free-quantization">Lookup-free quantization</a><a href="#binary-spherical-quantization">Binary spherical
+quantization</a><a href="#reconstruction-and-generation">Reconstruction and
+generation</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Visual Tokenizers: From Vector Quantization to Binary Spherical Codes</h1>
             <div class="blog-meta">VQ-VAE, lookup-free quantization, and binary spherical quantization</div>
             <article class="blog-body">
-<p><u>The quantizer at the bottleneck of a visual tokenizer has gone
-through three designs in under a decade, each removing a degree of
-freedom from the last and asking a different mechanism to keep the
-resulting codebook from collapsing onto a handful of codes.</u> VQ-VAE
-<span class="citation" data-cites="oord_neural_2018">(Oord et al.
-2017)</span> opened the line: a nearest-neighbour lookup into a learned
-table of
+<p>A visual tokenizer turns an image into a grid of integers, so that a
+model built for text can learn to generate images. It has three parts.
+An encoder compresses the image into a small grid of vectors, a
+quantizer replaces each vector by one of a finite number of codes, and a
+decoder rebuilds the image from the codes. The encoder and the decoder
+are ordinary networks. The quantizer is the difficult part, and it is
+also the part that has changed the most. It began as a search through a
+learned table of vectors. In recent tokenizers the table is gone, and
+each code is a short list of plus and minus signs.</p>
+<h2 id="vector-quantization">Vector quantization<a class="heading-link" href="#vector-quantization" aria-label="Link to this section"></a></h2>
+<p>VQ-VAE <span class="citation" data-cites="oord_neural_2018">(Oord et
+al. 2017)</span> keeps a codebook, a table of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
-vectors, trained with a reconstruction loss whose gradient is carried
-past the non-differentiable
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><mi mathvariant="normal">min</mi></mrow><annotation encoding="application/x-tex">\arg\min</annotation></semantics></math>
-by the straight-through estimator (STE) <span
+learned vectors. For each encoder output
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+it finds the nearest entry
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>,
+passes that entry to the decoder, and uses its row number as the
+token.</p>
+<p>The search has no useful gradient. A small change of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+almost never changes which entry is nearest, and when it does, the
+output jumps. VQ-VAE therefore uses the straight-through estimator <span
 class="citation" data-cites="bengio_estimating_2013">(Bengio et al.
-2013)</span>, a vector-quantization loss that moves the table toward the
-encoder's outputs, and a commitment loss that holds the encoder's
-outputs near the table (full treatment, including the ELBO reading and
-the EMA codebook update, in Vector Quantization
-and Discrete Representations and VQ-VAE:
-Discrete Latent Codes). VQGAN <span class="citation"
-data-cites="esser_taming_2021">(Esser et al. 2021)</span> kept the
-lookup and added a perceptual and an adversarial loss on top of the
-pixel loss, the training setup every later tokenizer in this chapter
-reuses. DALL-E's discrete variational autoencoder (dVAE) <span
-class="citation" data-cites="ramesh_zero-shot_2021">(Ramesh et al.
-2021)</span>, a branch outside that training setup that keeps no
-perceptual or adversarial loss and maximizes the relaxed evidence lower
-bound alone, with a logit-Laplace reconstruction likelihood (Section
-2.1, Appendices A.2 and A.3), replaces VQ-VAE's straight-through route
-with a Gumbel-softmax relaxation <span class="citation"
-data-cites="jang_gumbel-softmax_2017">(Jang et al. 2017)</span> of the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>-way
-assignment, relies on the Kullback-Leibler term of its evidence lower
-bound against a uniform prior over the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>8192</mn></mrow><annotation encoding="application/x-tex">K = 8192</annotation></semantics></math>
-codes, raised to a weight of 6.6, to keep the codebook in use (Section
-2.1), and takes its tokens as the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><mi mathvariant="normal">max</mi></mrow><annotation encoding="application/x-tex">\arg\max</annotation></semantics></math>
-of the encoder logits with no Gumbel noise added (Section 2.2); the two
-routes are compared in VQ-VAE's
-Hard Assignment vs. dVAE's Gumbel-Softmax Relaxation. The practical
-trouble with a learned codebook is scale: reconstruction keeps improving
-as
+2013)</span>. In the forward pass the decoder receives the codebook
+entry, and in the backward pass the gradient is handed to the encoder as
+if the quantizer had returned
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+unchanged. This trains the encoder but leaves the codebook without any
+gradient, so the loss has two further terms:</p>
+<p><span class="blog-math" id="eq:vq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><mo>−</mo><mover><mi>x</mi><mo accent="true">̂</mo></mover><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mi>+</mi><mo stretchy="false" form="postfix">∥</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>e</mi><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mo>+</mo><mi>β</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mi>z</mi><mo>−</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>e</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:vq}
+\mathcal{L} = \|x - \hat{x}\|^2 + \|\mathrm{sg}(z) - e\|^2 + \beta\, \|z - \mathrm{sg}(e)\|^2
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>In Eq. <a href="#eq:vq">1</a>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{x}</annotation></semantics></math>
+is the rebuilt image and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">g</mi></mrow><annotation encoding="application/x-tex">\mathrm{sg}</annotation></semantics></math>
+(stop gradient) marks a value that is treated as a constant. The second
+term moves the chosen entry towards the encoder output. The third,
+called the commitment loss, holds the encoder output near its entry, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
+sets how firmly.</p>
+<h2 id="sharper-reconstructions">Sharper reconstructions<a class="heading-link" href="#sharper-reconstructions" aria-label="Link to this section"></a></h2>
+<p>A squared error on pixels gives blurry images. VQGAN <span
+class="citation" data-cites="esser_taming_2021">(Esser et al.
+2021)</span> left the quantizer as it was and added two losses. The
+perceptual loss compares the two images in the feature space of a
+pretrained network, and the adversarial loss comes from a discriminator
+that tries to tell them apart. Most later tokenizers are trained this
+way.</p>
+<p>The tokenizer of DALL-E <span class="citation"
+data-cites="ramesh_zero-shot_2021">(Ramesh et al. 2021)</span> took
+another route. During training it softens the choice of a code. The
+Gumbel-softmax <span class="citation"
+data-cites="jang_gumbel-softmax_2017">(Jang et al. 2017)</span> replaces
+it by a random weighted mixture of all the entries, which does have a
+gradient. The encoder is then trained as in a variational autoencoder,
+with a term that compares its choices with a uniform distribution over
+the 8192 codes. The weight of this term was raised to 6.6 to keep the
+whole codebook in use. After training the softening is dropped, and the
+token is the code with the highest score.</p>
+<h2 id="codebook-size">Codebook size<a class="heading-link" href="#codebook-size" aria-label="Link to this section"></a></h2>
+<p>A larger codebook describes each patch more precisely, so the
+reconstruction keeps improving as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
-grows, but generation quality on top of it degrades, and a large
-codebook spends a correspondingly large number of embedding parameters
-that mostly sit unused, the dead-code collapse that VQGAN-LC's smart
-initialization and use-aware resets (discussed in Vector Quantization and Discrete
-Representations) are built to fight.</p>
-<p>MAGVIT-v2's lookup-free quantization (LFQ) <span class="citation"
-data-cites="yu_language_2024">(Yu et al. 2024)</span> answers by
-removing the lookup rather than scaling it: the codebook's embedding
-dimension is reduced to zero, so quantization becomes a per-dimension
-sign against an implicit codebook of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">}</mo><mi>L</mi></msup></mrow><annotation encoding="application/x-tex">\{-1,1\}^L</annotation></semantics></math>
-that stores no parameters and costs no distance computation, and an
-explicit entropy penalty, adapted
-from an entropy-based clustering objective and from a
-codebook-utilization loss in MaskGIT <span
-class="citation" data-cites="chang_maskgit_2022">(Chang et al.
-2022)</span>, substitutes for the vector-quantization and commitment
-losses a learned codebook needs. The trade is that nothing bounds how
-far a quantized code can sit from the latent that produced it, since the
-latent itself is never normalized.</p>
-<p>Binary spherical quantization (BSQ) <span class="citation"
-data-cites="zhao_image_2025">(Zhao et al. 2025)</span> keeps LFQ's
-per-dimension sign but first projects the latent onto the unit
-hypersphere, so the implicit codebook becomes the
+grows. The images that a generative model produces from the tokens
+improve only up to a point. With a still larger codebook they get worse
+<span class="citation" data-cites="yu_language_2024">(Yu et al.
+2024)</span>.</p>
+<p>Part of the reason lies in how a codebook learns. Only the entry that
+is chosen gets updated. An entry that happens to lie far from all
+encoder outputs is never chosen, never moves, and stays unused for the
+rest of training. The larger the table, the more of its entries end up
+like this, and the parameters they take are wasted. The generative model
+on top has to choose among more and more codes at every position, and it
+sees each of them less often.</p>
+<h2 id="lookup-free-quantization">Lookup-free quantization<a class="heading-link" href="#lookup-free-quantization" aria-label="Link to this section"></a></h2>
+<p>MAGVIT-v2 <span class="citation" data-cites="yu_language_2024">(Yu et
+al. 2024)</span> gives up the table. The encoder returns
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+numbers for each position, and the quantizer keeps only their signs.
+Every pattern of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+signs is a code, so there are
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>L</mi></msup><annotation encoding="application/x-tex">2^L</annotation></semantics></math>
-corners of a hypercube inscribed in that sphere rather than an
-unconstrained hypercube. The projection bounds the distance between a
-latent and its code by a constant depending only on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>,
-which the paper argues removes the need for a commitment loss, and it
-reuses LFQ's entropy penalty unchanged, evaluated on the normalized
-latent. Both LFQ and BSQ report reconstruction quality primarily as reconstruction FID (rFID)
-rather than the generation FID used to score a downstream generative
-prior, because the tokenizer and the prior are trained in two separate
-stages and a reconstruction-only metric isolates the tokenizer's own
-contribution.</p>
-<h2 class="blog-refs-title">References</h2>
+of them, and the token is the pattern read as a binary number. Eighteen
+signs already make 262,144 codes. None of them is stored, nothing has to
+be searched, and the codebook term of Eq. <a href="#eq:vq">1</a>
+disappears because there is no entry left to move. The method is called
+lookup-free quantization (LFQ).</p>
+<p>What has to be added is a reason to use all the codes. LFQ takes it
+from an entropy penalty:</p>
+<p><span class="blog-math" id="eq:entropy"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">entropy</mtext></msub><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>−</mo><mi>H</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:entropy}
+\mathcal{L}_{\text{entropy}} = \mathbb{E}\big[H(q(z))\big] - H\big(\mathbb{E}[q(z)]\big)
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(2)</span></span></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+is the entropy and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z)</annotation></semantics></math>
+the probability of each code for one encoder output. The first term of
+Eq. <a href="#eq:entropy">2</a> is small when every single
+decision is clear. The second term is subtracted, so the penalty also
+falls when the codes, averaged over many images, are used equally
+often.</p>
+<p>One weakness remains. The encoder outputs have no fixed scale. The
+values 0.1 and 40 have the same sign and give the same code, so the
+decoder cannot know how far the code is from the vector it stands for,
+and that distance has no limit.</p>
+<h2 id="binary-spherical-quantization">Binary spherical
+quantization<a class="heading-link" href="#binary-spherical-quantization" aria-label="Link to this section"></a></h2>
+<p>Binary spherical quantization (BSQ) <span class="citation"
+data-cites="zhao_image_2025">(Zhao et al. 2025)</span> adds one step
+before the sign. The vector is first scaled to length one, which puts it
+on the unit sphere. The signs are then divided by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>L</mi></msqrt><annotation encoding="application/x-tex">\sqrt{L}</annotation></semantics></math>,
+so that the code has length one as well. The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>L</mi></msup><annotation encoding="application/x-tex">2^L</annotation></semantics></math>
+codes are now the corners of a cube that fits exactly inside the
+sphere.</p>
+<p>On the sphere the distance between a vector and its code is limited.
+It is at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>2</mn><mo>−</mo><mn>2</mn><mi>/</mi><msqrt><mi>L</mi></msqrt></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{2 - 2/\sqrt{L}}</annotation></semantics></math>,
+which depends only on the number of signs and always stays below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mn>2</mn></msqrt><annotation encoding="application/x-tex">\sqrt{2}</annotation></semantics></math>.
+The authors argue that the commitment loss, whose task was to keep the
+two close, is no longer needed. The entropy penalty stays and is
+computed on the scaled vector.</p>
+<p>Codes of this kind can be much longer than a codebook allows. A table
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mn>32</mn></msup><annotation encoding="application/x-tex">2^{32}</annotation></semantics></math>
+rows could hardly be stored, let alone trained. Infinity <span
+class="citation" data-cites="han_infinity_2025">(Han et al.
+2025)</span>, which generates images from text prompts, works with
+tokens of 32 signs each.</p>
+<h2 id="reconstruction-and-generation">Reconstruction and
+generation<a class="heading-link" href="#reconstruction-and-generation" aria-label="Link to this section"></a></h2>
+<p>A tokenizer and the generative model on top of it are trained one
+after the other, and they are also measured separately. The usual score
+for generated images is the Frechet Inception Distance (FID), which
+compares the statistics of generated and real images. Applied to images
+and their reconstructions it is called reconstruction FID, or rFID. LFQ
+and BSQ both report it, because it judges the tokenizer without the
+influence of any generative model. It also sets a limit, since no
+generative model can produce detail that the decoder is unable to
+rebuild. A low rFID alone does not guarantee good generated images, as
+the experience with large codebooks shows.</p>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
 <div id="ref-bengio_estimating_2013" class="csl-entry" role="listitem">
 Bengio, Yoshua, Nicholas Léonard, and Aaron Courville. 2013.
-<span>"Estimating or Propagating Gradients Through Stochastic Neurons
+<span>"Estimating or Propagating Gradients through Stochastic Neurons
 for Conditional Computation."</span> <em>arXiv</em>. <a
 href="https://arxiv.org/abs/1308.3432">https://arxiv.org/abs/1308.3432</a>.
-</div>
-<div id="ref-chang_maskgit_2022" class="csl-entry" role="listitem">
-Chang, Huiwen, Han Zhang, Lu Jiang, Ce Liu, and William T. Freeman.
-2022. <span>"<span>MaskGIT</span>: <span>Masked</span>
-<span>Generative</span> <span>Image</span>
-<span>Transformer</span>."</span> <em>IEEE/CVF Conference on Computer
-Vision and Pattern Recognition (CVPR)</em>, February. <a
-href="https://doi.org/10.48550/arXiv.2202.04200">https://doi.org/10.48550/arXiv.2202.04200</a>.
 </div>
 <div id="ref-esser_taming_2021" class="csl-entry" role="listitem">
 Esser, Patrick, Robin Rombach, and Björn Ommer. 2021. <span>"Taming
 Transformers for High-Resolution Image Synthesis."</span>
 <em>Proceedings of the IEEE/CVF Conference on Computer Vision and
 Pattern Recognition</em>, 12873-83.
+</div>
+<div id="ref-han_infinity_2025" class="csl-entry" role="listitem">
+Han, Jian, Jinlai Liu, Yi Jiang, et al. 2025. <em>Infinity:
+<span>Scaling</span> <span>Bitwise</span> <span>AutoRegressive</span>
+<span>Modeling</span> for <span>High</span>-<span>Resolution</span>
+<span>Image</span> <span>Synthesis</span></em>. arXiv. <a
+href="https://doi.org/10.48550/arXiv.2412.04431">https://doi.org/10.48550/arXiv.2412.04431</a>.
 </div>
 <div id="ref-jang_gumbel-softmax_2017" class="csl-entry"
 role="listitem">
@@ -187,6 +268,12 @@ href="https://arxiv.org/abs/2406.07548">https://arxiv.org/abs/2406.07548</a>.
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

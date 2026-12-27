@@ -11,11 +11,11 @@
         <meta property="og:title" content="Classical Statistical Learning: ERM, Capacity Control, and Uniform Convergence" />
         <meta property="og:description" content="Empirical risk minimization, maximum likelihood as M-estimation, capacity control, and the classical uniform-convergence toolkit." />
         <meta property="og:url" content="https://adnanhd.github.io/blogs/statistical-learning-foundations/" />
-        <meta property="og:image" content="https://adnanhd.github.io/blogs/statistical-learning-foundations/og-image.png" />
+        <meta property="og:image" content="https://adnanhd.github.io/assets/img/profile.jpeg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Classical Statistical Learning: ERM, Capacity Control, and Uniform Convergence" />
         <meta name="twitter:description" content="Empirical risk minimization, maximum likelihood as M-estimation, capacity control, and the classical uniform-convergence toolkit." />
-        <meta name="twitter:image" content="https://adnanhd.github.io/blogs/statistical-learning-foundations/og-image.png" />
+        <meta name="twitter:image" content="https://adnanhd.github.io/assets/img/profile.jpeg" />
         <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -23,7 +23,7 @@
   "headline": "Classical Statistical Learning: ERM, Capacity Control, and Uniform Convergence",
   "description": "Empirical risk minimization, maximum likelihood as M-estimation, capacity control, and the classical uniform-convergence toolkit.",
   "url": "https://adnanhd.github.io/blogs/statistical-learning-foundations/",
-  "image": "https://adnanhd.github.io/blogs/statistical-learning-foundations/og-image.png",
+  "image": "https://adnanhd.github.io/assets/img/profile.jpeg",
   "author": {
     "@type": "Person",
     "name": "Adnan Harun Dogan",
@@ -42,501 +42,270 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#empirical-risk-minimisation">Empirical risk minimisation</a><a href="#uniform-convergence">Uniform convergence</a><a href="#measures-of-capacity">Measures of capacity</a><a href="#support-vector-machines">Support vector machines</a><a href="#boosting-beyond-zero-error">Boosting beyond zero error</a><a href="#limits-for-deep-networks">Limits for deep networks</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Classical Statistical Learning: ERM, Capacity Control, and Uniform Convergence</h1>
             <div class="blog-meta">The classical generalization theory deep learning inherited</div>
             <article class="blog-body">
-<p>This chapter catalogs the references covered in Part I, grouping them
-by topic and cross-linking to the chapter where each is discussed in
-detail. The goal is to make the prerequisite structure explicit: a
-reader who has seen, for instance, the Hoeffding inequality in passing
-can skip the concentration chapter; a reader who has not should follow
-the link before tackling VC/Rademacher bounds.</p>
-<p>The unifying thread of Part I is the <strong>uniform-convergence
-paradigm</strong>: relate the population risk of the ERM hypothesis to
-its empirical risk via a capacity term that depends on the hypothesis
-class, then choose a class whose capacity is provably small. Every paper
-below contributes either a capacity measure (VC dimension, Rademacher
-complexity, fat-shattering dimension, margin), a tail inequality that
-turns expectations into high-probability statements (Hoeffding,
-Bernstein, McDiarmid), or a concrete algorithm whose generalization can
-be analyzed inside the framework (SVM, AdaBoost, kernel ridge
-regression). <u>The later Parts of the book will show how each of these
-components either breaks or bends when the hypothesis class becomes a
-deep neural network trained by SGD.</u></p>
-<h3 id="lineage-of-the-classical-theory">Lineage of the classical
-theory</h3>
-<p>The statistical reading of supervised learning begins with the
-uniform convergence theorem of <span class="citation"
+<p>A classifier is trained on a sample and judged on data it has never
+seen. Classical learning theory works out when the error on the sample
+can be trusted as a guide to the error on new data. Its answer concerns
+size: the set of functions the learner may choose from has to be small
+compared with the number of examples. Applied to a network with about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>7</mn></msup><annotation encoding="application/x-tex">10^7</annotation></semantics></math>
+parameters, the same reasoning asks for roughly
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>9</mn></msup><annotation encoding="application/x-tex">10^9</annotation></semantics></math>
+training images. ImageNet has about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>6</mn></msup><annotation encoding="application/x-tex">10^6</annotation></semantics></math>,
+and networks trained on it work well anyway.</p>
+<h2 id="empirical-risk-minimisation">Empirical risk minimisation<a class="heading-link" href="#empirical-risk-minimisation" aria-label="Link to this section"></a></h2>
+<p>The risk of a function is its expected loss on a fresh example. The
+distribution of the data is unknown, so the learner minimises the
+average loss on the sample instead. This is empirical risk minimisation,
+or ERM <span class="citation" data-cites="vapnik_nature_1995">(Vapnik
+1995)</span>, and it covers most of supervised learning. With the
+squared loss it is least squares. With the negative log-probability of
+the labels as the loss it is maximum likelihood. Adding the logarithm of
+a prior gives maximum a posteriori estimation, which is the same
+procedure with a penalty on the parameters <span class="citation"
+data-cites="murphy_pml_intro_2022">(Murphy 2022)</span>.</p>
+<p>Statisticians study these methods as M-estimators, estimators defined
+by minimising or maximising a sample average. For a fixed model and a
+growing sample their behaviour is well understood <span class="citation"
+data-cites="vandervaart_asymptotic_1998">(Vaart 1998)</span>. Under mild
+conditions the estimate approaches the best parameter, its error shrinks
+like
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{n}</annotation></semantics></math>,
+and its fluctuations follow a normal law. None of this says how far the
+training error can be from the true one at a given
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.</p>
+<h2 id="uniform-convergence">Uniform convergence<a class="heading-link" href="#uniform-convergence" aria-label="Link to this section"></a></h2>
+<p>For a single function, fixed before anyone looks at the data, the
+question is easy. Its training error is an average of independent terms,
+and Hoeffding's inequality says that an average of bounded terms is
+rarely far from its mean. A learner looks at the data first and then
+picks the function with the lowest training error. That error is too
+optimistic for the same reason that the luckiest of a hundred coin
+tossers looks skilled.</p>
+<p>The way out is to bound the gap between training error and true error
+for all functions of the class at once <span class="citation"
 data-cites="vapnik_chervonenkis_1971">(Vapnik and Chervonenkis
-1971)</span>, which bounds the gap between empirical and population
-error uniformly over a hypothesis class and, in the same stroke,
-introduces the growth function and the VC dimension as the first general
-capacity measures; this is the result on which the VC / Rademacher chapter is built.
-<span class="citation" data-cites="vapnik_nature_1995">(Vapnik
-1995)</span> later organizes these bounds for both classification and
-regression into the Structural Risk Minimization programme, the
-prescription to trade empirical fit against capacity by minimizing over
-a nested family of classes; that programme frames both the ERM and MLE and VC / Rademacher chapters. The modern
-textbook synthesis of this uniform-convergence view (Rademacher
-complexity, VC, margin bounds, kernels) is <span class="citation"
-data-cites="mohri_foundations_2018">(Mohri et al. 2018)</span>, used as
-the standing reference throughout ERM,
-VC, kernels, SVM,
-and boosting.</p>
-<p>The capacity side of the theory was then sharpened in two directions.
-<span class="citation" data-cites="bartlett_mendelson_2002">(Bartlett
-and Mendelson 2002)</span> replaces the distribution-free VC dimension
-with the data-dependent Rademacher and Gaussian complexities and proves
-the symmetrization bound that is now standard, yielding estimates that
-adapt to the sample rather than to the worst case. In parallel, the
-capacity of neural networks specifically was estimated first by <span
-class="citation" data-cites="baum_haussler_1989">(Baum and Haussler
-1989)</span>, whose VC-based sample-complexity count for threshold
-feed-forward networks is the earliest such result, and then collected
-with the pseudo-dimension and fat-shattering refinements in the
-monograph of <span class="citation"
-data-cites="anthony_bartlett_1999">(Anthony and Bartlett 1999)</span>;
-all three feed the VC /
-Rademacher chapter.</p>
-<p>Underneath every such bound sits a tail inequality that converts an
-expectation into a high-probability statement. <span class="citation"
-data-cites="boucheron_concentration_2013">(Boucheron et al. 2013)</span>
-is the standard reference for this machinery (Hoeffding, Bernstein, the
-bounded-differences inequality, the entropy method, and log-Sobolev
-arguments), and <span class="citation"
-data-cites="murphy_pml_advanced_2023">(Murphy 2023)</span> gives the
-practitioner-oriented digest of the same tools as they feed PAC and
-PAC-Bayes analyses; both are treated in the Concentration chapter.</p>
-<p>A complementary, estimation-theoretic account of the same fitting
-procedures comes from classical asymptotics. <span class="citation"
-data-cites="vandervaart_asymptotic_1998">(Vaart 1998)</span> develops
-the consistency, the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>n</mi></msqrt><annotation encoding="application/x-tex">\sqrt{n}</annotation></semantics></math>
-rate, and the limiting normal law of M-estimators and the
-maximum-likelihood estimator, while <span class="citation"
-data-cites="murphy_pml_intro_2022">(Murphy 2022 Ch 5)</span> supplies
-the Bayesian-probabilistic framing in which ERM, MLE, and MAP differ
-only by their regularizer; both inform the ERM and MLE chapter.</p>
-<p>The kernel branch of the field gives the theory a function-space
-home. <span class="citation"
-data-cites="scholkopf_smola_2002">(Schölkopf and Smola 2002)</span> is
-the canonical account of positive-definite kernels, the
-reproducing-kernel Hilbert space, the representer theorem, and their use
-in the SVM and kernel PCA, and <span class="citation"
-data-cites="rasmussen_williams_2006">(Rasmussen and Williams
-2006)</span> is its Bayesian counterpart, developing Gaussian-process
-covariance functions, posterior inference, the marginal likelihood, and
-the equivalence to kernel ridge regression; the Kernels chapter draws on both.</p>
-<p>These pieces meet in the support vector machine, the algorithm that
-made the margin theory concrete. <span class="citation"
-data-cites="boser_guyon_vapnik_1992">(Boser et al. 1992)</span>
-introduces the <em>kernel trick</em> in the dual of the margin
-classifier, allowing nonlinear boundaries with no explicit feature map;
-<span class="citation" data-cites="cortes_vapnik_1995">(Cortes and
-Vapnik 1995)</span> adds the slack variables and the hinge loss of the
-<em>soft-margin</em> formulation, extending the method to non-separable
-data; and <span class="citation" data-cites="platt_smo_1999">(Platt
-1999)</span> makes it practical with Sequential Minimal Optimization, a
-pairwise coordinate-ascent scheme that solves the quadratic program
-without a general QP solver. The SVM
-chapter follows exactly this progression.</p>
-<p>Boosting supplies the other classical algorithm and, with it, the
-first clean case of benign overfitting. <span class="citation"
-data-cites="freund_schapire_1997">(Freund and Schapire 1997)</span>
-introduces AdaBoost and bounds its training error by the product of the
-per-round normalization constants, and <span class="citation"
-data-cites="schapire_margin_1998">(Schapire et al. 1998)</span> then
-explains the algorithm's most puzzling behavior, the continued
-improvement of test error after the training error reaches zero, with a
-bound that depends on the <em>margin distribution</em> rather than on
-the number of rounds; the Boosting
-chapter develops both. <u>That last observation, capacity controlled
-through a margin rather than through a parameter count, is precisely the
-thread the later Parts pick up once the classifier becomes an
-overparameterized network.</u></p>
-<h3 id="sota-table-classical-benchmarks">SoTA table: classical
-benchmarks</h3>
-<p><u>Classical learning theory crystallized around a handful of
-algorithm families on a stable benchmark suite (MNIST digits, USPS, UCI
-Letter, UCI Pima/Spambase).</u> Each family carries a <em>signature
-failure mode</em> that the uniform-convergence framework either explains
-or fails to explain, and these failures are exactly the entry points for
-the post-classical theory developed in Parts II-V.</p>
-<p>The intro paragraph for Part I already framed <strong>uniform
-convergence</strong> as the central paradigm. Every component of the
-framework sits under it in the same shape. The component buys a
-guarantee, the guarantee rests on one assumption, and modern practice
-breaks that assumption. There are nine such components (Table <a href="#tbl:classical-assumption-breaks">1</a>).
-<u>The guarantees are what the classical theory delivers, and the broken
-assumptions are the list of exits into Parts II to V.</u></p>
-<div class="blog-table"><table id="tbl:classical-assumption-breaks">
-<caption><span class="blog-label">Table 1.</span> The nine components of the uniform-convergence framework used
-in Part I: the guarantee each buys, the assumption modern practice
-breaks, and the footnote with its numbers. Rows 1 to 8 are statistical
-limits, row 9 a computational one.</caption>
-<thead>
-<tr>
-<th>Component</th>
-<th>What it buys</th>
-<th>Assumption modern practice breaks</th>
-<th>Detail</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>VC dimension</strong> <span class="citation"
-data-cites="vapnik_chervonenkis_1971">(Vapnik and Chervonenkis
-1971)</span></td>
-<td>sample complexity from combinatorial richness, not cardinality</td>
-<td>capacity is small against
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></td>
-<td><a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></td>
-</tr>
-<tr>
-<td><strong>Rademacher</strong> <span class="citation"
+1971)</span>. If no function in the class has a large gap, then the
+chosen one has none either, however it was chosen. In its modern form
+<span class="citation"
+data-cites="bartlett_mendelson_2002 mohri_foundations_2018">(Bartlett
+and Mendelson 2002; Mohri et al. 2018)</span> the result says that, with
+probability at least
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">1-\delta</annotation></semantics></math>
+over the draw of the sample, every function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+in the class
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℋ</mi><annotation encoding="application/x-tex">\mathcal{H}</annotation></semantics></math>
+satisfies</p>
+<p><span class="blog-math" id="eq:uniform"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≤</mo><mspace width="0.278em"></mspace><mover><mi>R</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mi mathvariant="fraktur">ℜ</mi><mi>n</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msqrt><mfrac><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mi>δ</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mn>2</mn><mi>n</mi></mrow></mfrac></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:uniform}
+R(h) \;\le\; \hat{R}(h) + 2\,\mathfrak{R}_n(\mathcal{H}) + \sqrt{\frac{\log(1/\delta)}{2n}} .
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>In Eq. <a href="#eq:uniform">1</a>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R(h)</annotation></semantics></math>
+is the risk for a loss between 0 and 1,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>R</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\hat{R}(h)</annotation></semantics></math>
+is the average loss on the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+training examples, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="fraktur">ℜ</mi><mi>n</mi></msub><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathfrak{R}_n(\mathcal{H})</annotation></semantics></math>
+measures how rich the losses of the class are. The last term would be
+there for a single function too. It comes from the same family of
+concentration inequalities as Hoeffding's <span class="citation"
+data-cites="boucheron_concentration_2013">(Boucheron et al.
+2013)</span>. Everything that depends on the class sits in the middle
+term, and most of the theory is about making that term small.</p>
+<h2 id="measures-of-capacity">Measures of capacity<a class="heading-link" href="#measures-of-capacity" aria-label="Link to this section"></a></h2>
+<p>The first measure of capacity was the VC dimension, the size of the
+largest set of points that the class can label in every possible way.
+Linear classifiers in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+dimensions have VC dimension
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d+1</annotation></semantics></math>,
+although there are infinitely many of them, and the middle term then
+falls roughly like
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mi>d</mi><mi>/</mi><mi>n</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{d/n}</annotation></semantics></math>.
+A method follows from this, structural risk minimisation: arrange the
+classes from small to large, and pick the one for which training error
+and capacity term add up to the least <span class="citation"
+data-cites="vapnik_nature_1995">(Vapnik 1995)</span>.</p>
+<p>The VC dimension looks at the worst data set imaginable. Rademacher
+complexity <span class="citation"
 data-cites="bartlett_mendelson_2002">(Bartlett and Mendelson
-2002)</span></td>
-<td>data-dependent capacity, provably tighter than VC</td>
-<td>the empirical Rademacher sits below its trivial upper bound</td>
-<td><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></td>
-</tr>
-<tr>
-<td><strong>Margin</strong>, boosting <span class="citation"
-data-cites="schapire_margin_1998">(Schapire et al. 1998)</span></td>
-<td>a bound in the margin distribution, not the round count</td>
-<td>margin mass keeps moving right as rounds accumulate</td>
-<td><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a></td>
-</tr>
-<tr>
-<td><strong>Margin</strong>, kernel SVM <span class="citation"
-data-cites="cortes_vapnik_1995">(Cortes and Vapnik 1995)</span></td>
-<td>the same bound transported into a feature space</td>
-<td>the classifier separates that space with room to spare</td>
-<td><a href="#fn3" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>3</sup></a></td>
-</tr>
-<tr>
-<td><strong>Kernel</strong> as <strong>inductive bias</strong> <span
-class="citation" data-cites="scholkopf_smola_2002">(Schölkopf and Smola
-2002 Ch 2)</span></td>
-<td>an explicit class with a known Mercer eigendecay</td>
-<td>the right kernel is picked before the data is seen</td>
-<td><a href="#fn4" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>4</sup></a></td>
-</tr>
-<tr>
-<td><strong>ERM</strong> <span class="citation"
-data-cites="vapnik_nature_1995">(Vapnik 1995)</span></td>
-<td>population risk controlled by empirical risk</td>
-<td>the sample is i.i.d. from one fixed distribution</td>
-<td><a href="#fn5" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>5</sup></a></td>
-</tr>
-<tr>
-<td><strong>Concentration</strong></td>
-<td>expectations converted into high-probability statements</td>
-<td>the loss is bounded, and its variance is small for the fast
-rate</td>
-<td><a href="#fn6" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>6</sup></a></td>
-</tr>
-<tr>
-<td><strong>Capacity</strong> read in isolation</td>
-<td>a bound on the worst ERM minimizer in the class</td>
-<td>the optimizer that picked the hypothesis does not matter</td>
-<td><a href="#fn7" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>7</sup></a></td>
-</tr>
-<tr>
-<td><strong>SMO</strong> <span class="citation"
-data-cites="platt_smo_1999">(Platt 1999)</span></td>
-<td>a trainable nonlinear SVM at 1999 dataset sizes</td>
-<td>the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">N\times N</annotation></semantics></math>
-Gram matrix fits in memory</td>
-<td><a href="#fn8" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>8</sup></a></td>
-</tr>
-</tbody>
-</table></div>
-<p>The margin bound is one mechanism listed twice: it was reformulated
-for boosting because AdaBoost kept improving after training error
-reached zero, and it transferred to the kernel SVM because both are
-large-margin classifiers in a possibly infinite-dimensional feature
-space. That shared mechanism is the one classical thread that survives
-into Part IV intact.</p>
-<div class="blog-table"><table id="tbl:classical-sota">
-<caption><span class="blog-label">Table 2.</span> Headline classical results by family: hypothesis class, loss or
-algorithm with its headline hyperparameters, training data, and test
-error (%) on MNIST, USPS and UCI Letter; dashes mark unreported
-settings. Values compiled across papers, not one protocol.</caption>
+2002)</span> looks at the sample in hand. It replaces the labels by coin
+flips and measures how well the class can follow them. A class that
+follows coin flips closely would reach a low training error on any
+labels, so for such a class a low training error proves nothing. The
+measure also stays finite for some classes in infinitely many
+dimensions, for instance linear functions with a bounded norm.</p>
+<p>A bounded norm has a geometric meaning. For a linear classifier it
+corresponds to a wide margin, the distance between the decision boundary
+and the closest training points. Bounds for wide margins do not mention
+the number of dimensions at all, so a classifier with a wide margin can
+work in an enormous feature space.</p>
+<h2 id="support-vector-machines">Support vector machines<a class="heading-link" href="#support-vector-machines" aria-label="Link to this section"></a></h2>
+<p>The support vector machine (SVM) does exactly that <span
+class="citation" data-cites="boser_guyon_vapnik_1992">(Boser et al.
+1992)</span>. It maximises the margin between two separable classes, and
+the optimisation touches the data only through inner products. Replace
+the inner product by a kernel, a function that returns the inner product
+in some larger feature space, and the boundary becomes nonlinear while
+the features themselves are never written down. A later version allows
+some points to violate the margin at a cost <span class="citation"
+data-cites="cortes_vapnik_1995">(Cortes and Vapnik 1995)</span>, which
+made the method usable on data that cannot be separated. Training became
+practical with the SMO algorithm <span class="citation"
+data-cites="platt_smo_1999">(Platt 1999)</span>, which updates two
+coefficients at a time. Its memory grows linearly with the number of
+examples
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
+and its measured time grew like
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>N</mi><mn>1.9</mn></msup><annotation encoding="application/x-tex">N^{1.9}</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>N</mi><mn>2.1</mn></msup><annotation encoding="application/x-tex">N^{2.1}</annotation></semantics></math>,
+against
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>N</mi><mn>3.1</mn></msup><annotation encoding="application/x-tex">N^{3.1}</annotation></semantics></math>
+for the older chunking method.</p>
+<p>On handwritten digits, SVMs and convolutional networks ended up
+almost level, as Table <a href="#tbl:mnist">1</a> shows. The rows
+without a citation and all the costs come from the 1998 LeNet-5 paper.
+It quotes an uncertainty of about 0.1, so neighbouring rows cannot be
+ranked. RS-SVM compresses the trained machine into fewer vectors, and
+V-SVM adds shifted copies of the support vectors to the training set.
+The cost differs far more: LeNet-5 classifies a digit with 401 thousand
+multiply-adds, and the plain SVM needs 14 million.</p>
+<div class="blog-table"><table id="tbl:mnist">
+<caption><span class="blog-label">Table 1.</span> MNIST test error of support vector machines and early
+convolutional networks</caption>
 <thead>
 <tr>
-<th>Method</th>
-<th>Year</th>
-<th>Hypothesis class</th>
-<th>Loss / Algo</th>
-<th>Data</th>
-<th>MNIST err %</th>
-<th>USPS err %</th>
-<th>Letter err %</th>
-<th>Notes</th>
+<th>Model</th>
+<th>Error (%)</th>
+<th>Distorted images added</th>
+<th>Multiply-adds (thousands)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>LeNet-1 <span
-class="citation" data-cites="cortes_vapnik_1995">(Cortes and Vapnik
-1995)</span></td>
-<td>1995</td>
-<td>feedforward CNN</td>
-<td>SGD on softmax CE</td>
-<td>MNIST 60k</td>
+<td>LeNet-1 <span class="citation"
+data-cites="cortes_vapnik_1995">(Cortes and Vapnik 1995)</span></td>
 <td>1.70</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>5.0</mn></mrow><annotation encoding="application/x-tex">\approx 5.0</annotation></semantics></math></td>
-<td> - </td>
-<td>baseline</td>
+<td>no</td>
+<td>-</td>
 </tr>
 <tr>
-<td>soft-margin SVM <span
-class="citation" data-cites="cortes_vapnik_1995">(Cortes and Vapnik
-1995)</span></td>
-<td>1995</td>
-<td>kernel-RKHS</td>
-<td>hinge,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">C=10</annotation></semantics></math>,
-poly
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">d=4</annotation></semantics></math></td>
-<td>MNIST 60k</td>
-<td>1.10</td>
-<td>4.00</td>
-<td> - </td>
-<td>dual QP</td>
-</tr>
-<tr>
-<td>hard-margin SVM <span
-class="citation" data-cites="boser_guyon_vapnik_1992">(Boser et al.
-1992)</span></td>
-<td>1992</td>
-<td>kernel-RKHS</td>
-<td>hinge,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">C=\infty</annotation></semantics></math>,
-poly
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">d=2</annotation></semantics></math></td>
-<td>OCR 7.3k</td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
-<td>separable</td>
-</tr>
-<tr>
-<td>Gaussian SVM <span
-class="citation" data-cites="scholkopf_smola_2002">(Schölkopf and Smola
-2002)</span></td>
-<td>2002</td>
-<td>kernel-RKHS</td>
-<td>hinge, RBF,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\gamma=2</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">C=10</annotation></semantics></math></td>
-<td>MNIST 60k</td>
+<td>SVM, Gaussian kernel <span class="citation"
+data-cites="scholkopf_smola_2002">(Schölkopf and Smola 2002)</span></td>
 <td>1.40</td>
-<td>4.20</td>
-<td> - </td>
-<td>tuned
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></td>
+<td>no</td>
+<td>-</td>
 </tr>
 <tr>
-<td>polynomial SVM d=9 <span
-class="citation" data-cites="scholkopf_smola_2002">(Schölkopf and Smola
-2002)</span></td>
-<td>2002</td>
-<td>kernel-RKHS</td>
-<td>hinge, poly
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">d=9</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">C=10</annotation></semantics></math></td>
-<td>MNIST 60k</td>
+<td>SVM, polynomial of degree 4 <span class="citation"
+data-cites="cortes_vapnik_1995">(Cortes and Vapnik 1995)</span></td>
 <td>1.10</td>
-<td> - </td>
-<td> - </td>
-<td>best-of</td>
+<td>no</td>
+<td>14000</td>
 </tr>
 <tr>
-<td>logistic regression <span
-class="citation" data-cites="hastie_elements_2009">(Hastie et al. 2009
-Ch 4)</span></td>
-<td>2009</td>
-<td>linear-margin</td>
-<td>logit-CE,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\ell_2</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\lambda=10^{-3}</annotation></semantics></math></td>
-<td>MNIST 60k</td>
-<td>7.60</td>
-<td>9.50</td>
-<td> - </td>
-<td>linear</td>
+<td>RS-SVM</td>
+<td>1.0</td>
+<td>no</td>
+<td>650</td>
 </tr>
 <tr>
-<td>AdaBoost stumps <span
-class="citation" data-cites="freund_schapire_1997">(Freund and Schapire
-1997)</span></td>
-<td>1997</td>
-<td>boosted-trees</td>
-<td>AdaBoost,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">T=100</annotation></semantics></math>,
-depth 1</td>
-<td>UCI Letter</td>
-<td> - </td>
-<td> - </td>
-<td>6.60</td>
-<td>weak</td>
+<td>LeNet-5</td>
+<td>0.95</td>
+<td>no</td>
+<td>401</td>
 </tr>
 <tr>
-<td>AdaBoost C4.5 <span
-class="citation" data-cites="freund_schapire_1997">(Freund and Schapire
-1997)</span></td>
-<td>1997</td>
-<td>boosted-trees</td>
-<td>AdaBoost,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">T=100</annotation></semantics></math>,
-C4.5 base</td>
-<td>UCI Letter</td>
-<td> - </td>
-<td> - </td>
-<td>3.10</td>
-<td>strong</td>
+<td>LeNet-5</td>
+<td>0.8</td>
+<td>yes</td>
+<td>401</td>
 </tr>
 <tr>
-<td>AdaBoost trees T=1000 <span
-class="citation" data-cites="schapire_margin_1998">(Schapire et al.
-1998)</span></td>
-<td>1998</td>
-<td>boosted-trees</td>
-<td>AdaBoost,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>1000</mn></mrow><annotation encoding="application/x-tex">T=1000</annotation></semantics></math>,
-depth 1</td>
-<td>UCI Letter</td>
-<td> - </td>
-<td> - </td>
-<td>3.10</td>
-<td>margin</td>
+<td>V-SVM</td>
+<td>0.8</td>
+<td>yes</td>
+<td>-</td>
 </tr>
 <tr>
-<td>1-NN baseline <span
-class="citation" data-cites="hastie_elements_2009">(Hastie et al. 2009
-Ch 13)</span></td>
-<td>2009</td>
-<td>nonparametric</td>
-<td>1-NN, Euclidean</td>
-<td>MNIST 60k</td>
-<td>3.09</td>
-<td>5.20</td>
-<td> - </td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k=1</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>k-NN k=3 <span
-class="citation" data-cites="hastie_elements_2009">(Hastie et al. 2009
-Ch 13)</span></td>
-<td>2009</td>
-<td>nonparametric</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-NN,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">k=3</annotation></semantics></math>,
-Euclidean</td>
-<td>MNIST 60k</td>
-<td>2.83</td>
-<td>4.95</td>
-<td> - </td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">k=3</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>2-hidden-layer MLP <span
-class="citation" data-cites="cortes_vapnik_1995">(Cortes and Vapnik
-1995)</span></td>
-<td>1995</td>
-<td>MLP</td>
-<td>SGD on softmax CE</td>
-<td>MNIST 60k</td>
-<td>3.05</td>
-<td> - </td>
-<td> - </td>
-<td>300+100</td>
+<td>Boosted LeNet-4</td>
+<td>0.7</td>
+<td>yes</td>
+<td>-</td>
 </tr>
 </tbody>
 </table></div>
-<p>The classical literature falls into five families (linear-margin,
-kernel-RKHS, boosted-trees, feedforward CNN, nonparametric; Table <a href="#tbl:classical-sota">2</a>). The <em>margin</em>
-cluster begins with Boser-Guyon-Vapnik's hard-margin formulation <span
-class="citation" data-cites="boser_guyon_vapnik_1992">(Boser et al.
-1992)</span> which only applies to linearly separable data;
-<strong>Cortes and Vapnik</strong> <span class="citation"
-data-cites="cortes_vapnik_1995">(Cortes and Vapnik 1995)</span>
-introduced soft margins with slack variables and hinge loss, making SVMs
-applicable to the bulk of real benchmarks. The polynomial-kernel SVM at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">d=4</annotation></semantics></math>
-reaches 1.1% MNIST test error, narrowly beating the contemporary LeNet-1
-convnet baseline at 1.7%; this result was the headline selling point of
-kernel methods in the late 1990s. <strong>Gaussian-kernel</strong> SVMs
-<span class="citation" data-cites="scholkopf_smola_2002">(Schölkopf and
-Smola 2002)</span> achieve a comparable 1.4% on MNIST with
-cross-validated bandwidth, but the choice between polynomial and RBF
-reflects a kernel-design judgement rather than a principled criterion<a href="#fn4" class="footnote-ref" id="fnref10" role="doc-noteref"><sup>4</sup></a>. SMO <span class="citation"
-data-cites="platt_smo_1999">(Platt 1999)</span> made these results
-computationally tractable by avoiding a general QP solver, yet the
-underlying
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^2)</annotation></semantics></math>
-Gram-matrix scaling<a href="#fn8" class="footnote-ref" id="fnref11" role="doc-noteref"><sup>8</sup></a> put a hard ceiling on dataset size
-that has only been broken by random features and sketching methods (Part
-V).</p>
-<p>The <em>boosting</em> cluster begins with <strong>AdaBoost</strong>
-<span class="citation" data-cites="freund_schapire_1997">(Freund and
-Schapire 1997)</span>, whose training-error bound (the product of
-normalization constants) decays exponentially in the number of rounds.
-<u>The empirical surprise was that test error on UCI Letter kept
-improving from round 5 (training error already at 0) through round 1000,
-an apparent violation of any naive capacity-based bound</u><a href="#fn3" class="footnote-ref" id="fnref12" role="doc-noteref"><sup>3</sup></a>. <strong>Schapire et al.</strong>
-<span class="citation" data-cites="schapire_margin_1998">(Schapire et
-al. 1998)</span> resolved the puzzle by bounding test error in terms of
-the <em>margin distribution</em> rather than the round count: the
-cumulative fraction of training points with margin below a threshold
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
-provides a class-capacity-times-Lipschitz bound that improves as the
-boosting iterates concentrate the margin mass to the right of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>.
-The mechanism is structurally similar to the SVM-margin analysis but
-operates over a randomized hypothesis class rather than a single
-max-margin classifier.</p>
-<figure id="fig:classical-trends">
-<img src="figures/classical-trends.svg" />
-<figcaption><span class="blog-label">Figure 1.</span> (a) MNIST test error (%) against the year of the cited
-result, by family (colour and marker); dotted, human estimate. (b)
-AdaBoost error (%) on UCI Letter against rounds
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
-(log scale), test error for stumps and C4.5, training error dotted.
-Panel (b) values illustrative, not measurements.</figcaption>
-</figure>
-<p>The results span four eras: kernel-margin (1992-2002), boosting
-(1997-1998), the early-CNN baseline (1995), and the nonparametric
-reference points (1-NN, k-NN). Three readings frame the rest of the
-chapter (Figure <a href="#fig:classical-trends">1</a>). <u>First, on
-MNIST the kernel-SVM family and the early-CNN family converge to within
-roughly half a percentage point in the 1995-2002 window, which made the
-choice between them appear as a matter of inductive-bias preference
-rather than capacity.</u> Second, AdaBoost's behaviour on UCI Letter is
-a clean falsification of any pure round-count or pure capacity-count
-bound: the <strong>margin distribution</strong> explanation <span
-class="citation" data-cites="schapire_margin_1998">(Schapire et al.
-1998)</span> is the historical bridge that connects boosting to the
-SVM-margin analysis and ultimately to the implicit-regularization story
-of Part IV. Third, every entry above relies on an
-<strong>i.i.d.</strong> sampling assumption<a href="#fn5" class="footnote-ref" id="fnref13" role="doc-noteref"><sup>5</sup></a>
-and a <strong>capacity</strong> notion that ignores the optimizer<a
-href="#fn14" class="footnote-ref" id="fnref14"
-role="doc-noteref"><sup>14</sup></a>; both assumptions break in modern
-deep learning, which is the entry point for Parts II (PAC-Bayes) and III
-(NTK / mean-field).</p>
-<h2 class="blog-refs-title">References</h2>
+<h2 id="boosting-beyond-zero-error">Boosting beyond zero error<a class="heading-link" href="#boosting-beyond-zero-error" aria-label="Link to this section"></a></h2>
+<p>AdaBoost <span class="citation"
+data-cites="freund_schapire_1997">(Freund and Schapire 1997)</span>
+combines many weak classifiers and gives more weight, in each round, to
+the examples that the previous rounds got wrong. As long as every weak
+classifier does a little better than chance, the training error falls
+exponentially with the number of rounds. Each round also makes the
+combined classifier larger, so by a count of its capacity it should
+overfit at some point. On the UCI Letter data the training error was
+already zero after 5 rounds, and the test error went on falling until
+round 1000.</p>
+<p>The explanation again uses the margin <span class="citation"
+data-cites="schapire_margin_1998">(Schapire et al. 1998)</span>. In a
+weighted vote, the margin of an example is the weight of the votes for
+the right label minus the weight against it. Once all training examples
+are classified correctly, further rounds still widen the narrowest
+margins. The bound on the test error depends on how the margins are
+distributed, and the number of rounds does not appear in it. This was
+the first well studied case of a model that keeps improving after it has
+fitted its training data perfectly.</p>
+<h2 id="limits-for-deep-networks">Limits for deep networks<a class="heading-link" href="#limits-for-deep-networks" aria-label="Link to this section"></a></h2>
+<p>The first count of the capacity of a neural network <span
+class="citation" data-cites="baum_haussler_1989">(Baum and Haussler
+1989)</span> found that it grows slightly faster than the number of
+weights. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>7</mn></msup><annotation encoding="application/x-tex">10^7</annotation></semantics></math>
+weights this gives a VC dimension of about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>8</mn></msup><annotation encoding="application/x-tex">10^8</annotation></semantics></math>,
+and from there the demand for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>9</mn></msup><annotation encoding="application/x-tex">10^9</annotation></semantics></math>
+images. Rademacher complexity looks at the actual data and should do
+better. For networks with more parameters than examples, however, it
+stays close to its largest possible value, and the bound is again
+useless.</p>
+<p>A deeper difficulty lies in the strategy itself. A uniform bound has
+to hold for the worst function that fits the data. Stochastic gradient
+descent returns one particular function, which depends on the
+initialisation, the learning rate and the batch size, and which may be
+far better than the worst one. The theory also assumes independent
+examples from one distribution, which fails for time series and whenever
+the data change after training.</p>
+<p>The inequalities are correct all the same, and later work keeps using
+them. Mostly it gives up the worst case and studies the solution that
+training actually finds. The margin is the classical idea that carried
+over with the least change. It comes back in bounds for deep networks
+and in results about the solution that gradient descent prefers.</p>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
-<div id="ref-anthony_bartlett_1999" class="csl-entry" role="listitem">
-Anthony, Martin, and Peter L. Bartlett. 1999. <em>Neural Network
-Learning: Theoretical Foundations</em>. Cambridge University Press.
-</div>
 <div id="ref-bartlett_mendelson_2002" class="csl-entry" role="listitem">
 Bartlett, Peter L., and Shahar Mendelson. 2002. <span>"Rademacher and
 Gaussian Complexities: Risk Bounds and Structural Results."</span>
@@ -564,14 +333,9 @@ Networks."</span> <em>Machine Learning</em> 20 (3): 273-97.
 </div>
 <div id="ref-freund_schapire_1997" class="csl-entry" role="listitem">
 Freund, Yoav, and Robert E. Schapire. 1997. <span>"A Decision-Theoretic
-Generalization of on-Line Learning and an Application to
+Generalization of On-Line Learning and an Application to
 Boosting."</span> <em>Journal of Computer and System Sciences</em> 55
 (1): 119-39.
-</div>
-<div id="ref-hastie_elements_2009" class="csl-entry" role="listitem">
-Hastie, Trevor, Robert Tibshirani, and Jerome Friedman. 2009. <em>The
-Elements of Statistical Learning: Data Mining, Inference, and
-Prediction</em>. Second. Springer.
 </div>
 <div id="ref-mohri_foundations_2018" class="csl-entry" role="listitem">
 Mohri, Mehryar, Afshin Rostamizadeh, and Ameet Talwalkar. 2018.
@@ -582,19 +346,9 @@ Murphy, Kevin P. 2022. <em>Probabilistic Machine Learning: An
 Introduction</em>. MIT Press. <a
 href="https://probml.github.io/pml-book/book1.html">https://probml.github.io/pml-book/book1.html</a>.
 </div>
-<div id="ref-murphy_pml_advanced_2023" class="csl-entry"
-role="listitem">
-Murphy, Kevin P. 2023. <em>Probabilistic Machine Learning: Advanced
-Topics</em>. MIT Press. <a
-href="https://probml.github.io/pml-book/book2.html">https://probml.github.io/pml-book/book2.html</a>.
-</div>
 <div id="ref-platt_smo_1999" class="csl-entry" role="listitem">
 Platt, John C. 1999. <em>Fast Training of Support Vector Machines Using
 Sequential Minimal Optimization</em>. Microsoft Research.
-</div>
-<div id="ref-rasmussen_williams_2006" class="csl-entry" role="listitem">
-Rasmussen, Carl Edward, and Christopher K. I. Williams. 2006.
-<em>Gaussian Processes for Machine Learning</em>. MIT Press.
 </div>
 <div id="ref-schapire_margin_1998" class="csl-entry" role="listitem">
 Schapire, Robert E., Yoav Freund, Peter Bartlett, and Wee Sun Lee. 1998.
@@ -604,7 +358,7 @@ Voting Methods."</span> <em>Annals of Statistics</em> 26 (5): 1651-86.
 <div id="ref-scholkopf_smola_2002" class="csl-entry" role="listitem">
 Schölkopf, Bernhard, and Alexander J. Smola. 2002. <em>Learning with
 Kernels: Support Vector Machines, Regularization, Optimization, and
-Beyond</em>. MIT Press.
+beyond</em>. MIT Press.
 </div>
 <div id="ref-vandervaart_asymptotic_1998" class="csl-entry"
 role="listitem">
@@ -623,84 +377,15 @@ Probabilities."</span> <em>Theory of Probability and Its
 Applications</em> 16 (2): 264-80.
 </div>
 </div>
-<section id="footnotes" class="footnotes footnotes-end-of-document"
-role="doc-endnotes">
-<hr />
-<ol>
-<li id="fn1"><p><em>VC bound vacuity for deep nets</em>: capacity
-proxies (VC dimension, parameter count) overestimate the necessary
-sample size by orders of magnitude. A network with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>≈</mo><msup><mn>10</mn><mn>7</mn></msup></mrow><annotation encoding="application/x-tex">W \approx 10^7</annotation></semantics></math>
-parameters has Baum-Haussler VC of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>W</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><msup><mn>10</mn><mn>8</mn></msup></mrow><annotation encoding="application/x-tex">O(W \log W) \approx 10^8</annotation></semantics></math>,
-implying
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≳</mo><msup><mn>10</mn><mn>9</mn></msup></mrow><annotation encoding="application/x-tex">n \gtrsim 10^9</annotation></semantics></math>
-for non-vacuous bounds; ImageNet trains with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≈</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">n \approx 10^6</annotation></semantics></math>
-and generalizes anyway.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p><em>Rademacher tightness gap</em>: data-dependent
-Rademacher complexity <span class="citation"
-data-cites="bartlett_mendelson_2002">(Bartlett and Mendelson
-2002)</span> is provably tighter than VC and removes the worst-case
-dependence on the input distribution, but on over-parameterized networks
-the empirical Rademacher remains close to its trivial upper bound
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>2</mn><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn><mi>/</mi><mi>n</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{2 \log 2 / n}</annotation></semantics></math>
-and the resulting generalization bound is still vacuous on standard
-image benchmarks.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn3"><p><em>Margin-vs-training-error trade-off</em>: AdaBoost's
-training error can reach 0 after 5-30 rounds while test error keeps
-falling for 1000 rounds; the round-count bound predicts overfitting that
-empirically never occurs. <span class="citation"
-data-cites="schapire_margin_1998">(Schapire et al. 1998)</span> resolved
-this by bounding test error in terms of the <em>margin
-distribution</em>, not the round count.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn4"><p><em>Kernel design as inductive bias</em>: the choice of
-kernel (linear, polynomial, RBF, Matern) encodes the hypothesis class
-via its RKHS, yet there is no principled data-driven selection rule;
-cross-validation over a small grid is the practical default and
-conflates kernel choice with bandwidth tuning.<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn5"><p><em>ERM iid assumption</em>: classical bounds assume the
-sample is drawn i.i.d. from a fixed distribution; the assumption fails
-for time-series, online learning, distribution shift, and
-covariate-shift settings, all of which require either domain-adaptation
-extensions or different proof techniques.<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn6"><p><em>Concentration looseness for heavy tails</em>:
-Hoeffding gives a sub-Gaussian tail under boundedness alone; Bernstein
-and Bennett tighten this when the variance is small relative to the
-range. Most empirical loss surfaces in deep learning have heavy-tailed
-gradients and per-sample-loss values, so the variance term is large and
-the variance-aware bound is no improvement over Hoeffding.<a href="#fnref7" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn7"><p><em>Capacity-vs-algorithm coupling</em>: classical
-theory bounds the worst-case ERM minimizer over a hypothesis class,
-treating the optimizer as black-box. The actual hypothesis returned by
-SGD on a non-convex loss is a function of the algorithm's geometry
-(initialization, learning-rate schedule, batch size,
-implicit-regularization direction), and the gap between worst-case ERM
-and SGD-output can be many orders of magnitude in the bound.<a href="#fnref8" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn8"><p><em>SMO scaling</em>: kernel SVMs solve a quadratic
-program in the dual, and a chunking solver that keeps the Gram matrix in
-memory pays
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^2)</annotation></semantics></math>
-storage. SMO <span class="citation" data-cites="platt_smo_1999">(Platt
-1999)</span> avoids the general QP solver by pairwise coordinate ascent
-and its memory is linear in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
-but its measured time still runs at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><msup><mi>N</mi><mn>1.9</mn></msup></mrow><annotation encoding="application/x-tex">\sim N^{1.9}</annotation></semantics></math>
-for a linear kernel and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><msup><mi>N</mi><mn>2.1</mn></msup></mrow><annotation encoding="application/x-tex">\sim N^{2.1}</annotation></semantics></math>
-for a Gaussian one, against
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><msup><mi>N</mi><mn>3.1</mn></msup></mrow><annotation encoding="application/x-tex">\sim N^{3.1}</annotation></semantics></math>
-for chunking on the same machine. Linear memory is what removes the hard
-wall; the super-linear time is what still makes
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>≈</mo><msup><mn>10</mn><mn>5</mn></msup></mrow><annotation encoding="application/x-tex">N \approx 10^5</annotation></semantics></math>
-the practical ceiling, past which approximation methods (Nystrom, random
-features) become mandatory.<a href="#fnref9" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-</ol>
-</section>
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

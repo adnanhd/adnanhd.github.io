@@ -42,159 +42,208 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#early-measurements">Early measurements</a><a href="#the-laws-of-kaplan-and-colleagues">The laws of Kaplan and
+colleagues</a><a href="#compute-optimal-training">Compute-optimal training</a><a href="#origins-of-the-exponents">Origins of the exponents</a><a href="#data-selection">Data selection</a><a href="#smooth-loss-and-sudden-abilities">Smooth loss and sudden
+abilities</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Neural Scaling Laws: Kaplan, Chinchilla, and Compute-Optimal Training</h1>
             <div class="blog-meta">Empirical scaling laws and compute-optimal model sizing</div>
             <article class="blog-body">
-<p>The papers collected in this part span two otherwise disjoint
-literatures: empirical scaling (Kaplan, Chinchilla, Hestness, Bahri) and
-information-theoretic dynamics (Tishby, Shwartz-Ziv, Saxe), connected by
-the question of whether deep networks' generalization curves admit a
-compact functional description. A third, more recent strand (Wei,
-Schaeffer, Power) asks whether the smooth power laws tell the whole
-story or whether discontinuous behaviours (emergence, grokking) live on
-top of them. A fourth strand reframes the bottleneck from
-<em>quantity</em> to <em>quality</em>. <span class="citation"
-data-cites="sorscher_beyond_2022">(Sorscher et al. 2022)</span> (NeurIPS
-2022 Outstanding) argue that the Hestness-Kaplan power law
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>∝</mo><msup><mi>D</mi><mrow><mi>−</mi><msub><mi>α</mi><mi>D</mi></msub></mrow></msup></mrow><annotation encoding="application/x-tex">L \propto D^{-\alpha_D}</annotation></semantics></math>
-is not a property of the learning problem but an artefact of i.i.d.
-random subsetting. When training examples are ranked by difficulty and
-the easiest fraction is discarded, test error decays
-<em>exponentially</em> in the retained fraction
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>
-in the over-parameterised regime rather than following the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∝</mo><mn>1</mn><mi>/</mi><msqrt><mi>D</mi></msqrt></mrow><annotation encoding="application/x-tex">\propto 1/\sqrt{D}</annotation></semantics></math>
-rate that classical uniform-convergence theory predicts. The intuition:
-random subsets always retain both easy and redundant samples; a pruned
-subset concentrated on hard, near-decision-boundary examples provides
-more gradient signal per sample, so the model learns the same boundary
-geometry from a smaller dataset.</p>
-<p>Ten difficulty metrics are benchmarked, including EL2N
-(early-training
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\ell_2</annotation></semantics></math>
-error norm), forgetting scores, memorization, ensemble uncertainty, and
-margin. Among supervised metrics, EL2N performs best on CIFAR-10: a
-ResNet-18 trained on the top-50% hardest examples (by EL2N) matches
-full-dataset accuracy. On ImageNet, training on 80% of examples selected
-by memorization score matches the 100% baseline; most supervised metrics
-degrade sharply below 60% retention. A new self-supervised metric is
-proposed: cosine distance to the nearest k-means cluster centroid in
-SWaV embeddings, which matches supervised baselines without requiring
-labels and enables pruning before annotation.</p>
-<p>The exponential advantage is conditional. It holds only in the
-over-parameterised regime (model large enough to fit the retained set)
-and only when the pruning metric aligns well with the true difficulty
-ordering (measured by angular alignment
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
-between the probe gradient and the teacher gradient). When the probe
-misaligns by more than roughly 10 degrees, a minimum retained fraction
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi mathvariant="normal">min</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f_{\min}(\theta)</annotation></semantics></math>
-exists below which further pruning does not help; the exponential phase
-ends and the standard power law resumes. The paper therefore does not
-supersede scaling laws for the frontier regime (where models are
-maximally over-parameterised and the full pre-training corpus is already
-curated); it applies most directly to fine-tuning and mid-scale training
-where aggressive dataset curation is practical.</p>
-<p><u>The shared methodology is to fit a parametric family to
-train-and-test curves and to ask what the fit exponents mean.</u> In
-Kaplan's setup, the test cross-entropy loss is modelled as three
-single-variable power laws plus an irreducible offset; in Chinchilla it
-is a single joint
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
-surface; in Hestness it is a dataset-size-only power law; in Bahri the
-exponent is derived from kernel spectra and manifold dimension. Each
-paper fits or derives exponents for the three canonical laws (Table <a href="#tbl:scaling-law-exponents">1</a>)</p>
-<p><span class="blog-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>N</mi><mi>c</mi></msub><mi>N</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>α</mi><mi>N</mi></msub></msup><mo>,</mo><mspace width="1.0em"></mspace><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>D</mi><mi>c</mi></msub><mi>D</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>α</mi><mi>D</mi></msub></msup><mo>,</mo><mspace width="1.0em"></mspace><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>C</mi><mi>c</mi></msub><mi>C</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>α</mi><mi>C</mi></msub></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}
-L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \quad L(D) = \left(\frac{D_c}{D}\right)^{\alpha_D}, \quad L(C) = \left(\frac{C_c}{C}\right)^{\alpha_C}.
-\end{equation}</annotation></semantics></math></span></p>
-<div class="blog-table"><table id="tbl:scaling-law-exponents">
-<caption><span class="blog-label">Table 1.</span> Scaling-law exponents across the papers of this part; a dash
-marks a law the paper does not fit, derived and analytical an exponent
-obtained from a property of the data or in closed form. Kaplan's
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
-counts non-embedding parameters.</caption>
+<p>The test loss of a language model falls along a power law when the
+model, its training data or the computing budget grows. The law is
+regular enough to predict the result of a large training run from a few
+small ones. It is also slow. In the best known measurements <span
+class="citation" data-cites="kaplan_scaling_2020">(Kaplan et al.
+2020)</span> the exponent for compute is 0.050, and taken literally this
+means that halving the loss takes about a million times the
+computation.</p>
+<h2 id="early-measurements">Early measurements<a class="heading-link" href="#early-measurements" aria-label="Link to this section"></a></h2>
+<p>Such curves were measured before very large language models existed
+<span class="citation" data-cites="hestness_scaling_2017">(Hestness et
+al. 2017)</span>. Models for translation, language modelling and image
+recognition were trained on growing amounts of data, and the error was
+plotted on logarithmic axes. In every field the points lay on a straight
+line, which is what a power law looks like in such a plot. The slope
+depended on the field, with exponents between 0.07 and 0.35. Within one
+field the line held over a wide range, so a team could fit it on small
+data sets and read off how much data a target error would need.</p>
+<h2 id="the-laws-of-kaplan-and-colleagues">The laws of Kaplan and
+colleagues<a class="heading-link" href="#the-laws-of-kaplan-and-colleagues" aria-label="Link to this section"></a></h2>
+<p>In 2020 Kaplan and colleagues did this for Transformer language
+models and varied three quantities: the number of parameters
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
+the number of training tokens
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+and the amount of computation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>.
+When only one of them limits the model, the loss follows</p>
+<p><span class="blog-math" id="eq:kaplan"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>N</mi><mi>c</mi></msub><mi>N</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>α</mi><mi>N</mi></msub></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>D</mi><mi>c</mi></msub><mi>D</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>α</mi><mi>D</mi></msub></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>C</mi><mi>c</mi></msub><mi>C</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>α</mi><mi>C</mi></msub></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:kaplan}
+L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \qquad
+L(D) = \left(\frac{D_c}{D}\right)^{\alpha_D}, \qquad
+L(C) = \left(\frac{C_c}{C}\right)^{\alpha_C} .
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>In Eq. <a href="#eq:kaplan">1</a>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+is the cross-entropy per token on unseen text, the constants
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>c</mi></msub><annotation encoding="application/x-tex">N_c</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>c</mi></msub><annotation encoding="application/x-tex">D_c</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>c</mi></msub><annotation encoding="application/x-tex">C_c</annotation></semantics></math>
+are fitted, and the three exponents say how fast the loss falls with
+each resource. Doubling the parameters lowers the loss by about 5%,
+doubling the data by about 6%, and doubling the compute by about 3%.
+These are small steps, but they kept their size over the whole range
+that was tested. A laboratory could decide how large a model to train
+before spending the money.</p>
+<h2 id="compute-optimal-training">Compute-optimal training<a class="heading-link" href="#compute-optimal-training" aria-label="Link to this section"></a></h2>
+<p>A budget has to be divided. The computation needed for training grows
+with the product of parameters and tokens, so for a fixed budget a
+larger model sees less text. Kaplan and colleagues advised putting most
+of any additional compute into a larger model.</p>
+<p>Two years later a second study came to a different answer <span
+class="citation" data-cites="hoffmann_chinchilla_2022">(<span
+class="nocase">Hoffmann et al.</span> 2022)</span>. It is known by the
+name of the model that was trained to test it, Chinchilla. Here
+parameters and data are fitted together in one formula,</p>
+<p><span class="blog-math" id="eq:chinchilla"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>,</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>E</mi><mo>+</mo><mfrac><mi>A</mi><msup><mi>N</mi><msub><mi>α</mi><mi>N</mi></msub></msup></mfrac><mo>+</mo><mfrac><mi>B</mi><msup><mi>D</mi><msub><mi>α</mi><mi>D</mi></msub></msup></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:chinchilla}
+L(N,D) = E + \frac{A}{N^{\alpha_N}} + \frac{B}{D^{\alpha_D}} ,
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(2)</span></span></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>
+is the loss that no model can avoid, because text is not fully
+predictable, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+are fitted constants. The best split under a fixed budget follows from
+Eq. <a href="#eq:chinchilla">2</a> by minimising it while the
+product
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">ND</annotation></semantics></math>
+is held constant. The parameters should then grow as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>C</mi><mrow><msub><mi>α</mi><mi>D</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>α</mi><mi>N</mi></msub><mo>+</mo><msub><mi>α</mi><mi>D</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">C^{\alpha_D/(\alpha_N+\alpha_D)}</annotation></semantics></math>
+and the tokens as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>C</mi><mrow><msub><mi>α</mi><mi>N</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>α</mi><mi>N</mi></msub><mo>+</mo><msub><mi>α</mi><mi>D</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></msup><annotation encoding="application/x-tex">C^{\alpha_N/(\alpha_N+\alpha_D)}</annotation></semantics></math>.
+With the fitted exponents 0.34 and 0.28 these powers are about 0.45 and
+0.55, both near a square root. Four times the compute should therefore
+buy a model about twice as large, trained on about twice as much text.
+By this rule the large models of the time were too big for the amount of
+text they had been trained on.</p>
+<p>Table <a href="#tbl:exponents">1</a> puts the fitted
+exponents side by side. The Chinchilla values look several times larger
+than those of Kaplan and colleagues, but the two sets do not measure the
+same thing. Chinchilla's describe how fast the loss approaches the floor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>,
+while Kaplan's describe the whole loss without a floor.</p>
+<div class="blog-table"><table id="tbl:exponents">
+<caption><span class="blog-label">Table 1.</span> Fitted scaling exponents for parameters, training data and
+compute</caption>
 <thead>
 <tr>
 <th>Paper</th>
-<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>N</mi></msub><annotation encoding="application/x-tex">\alpha_N</annotation></semantics></math></th>
-<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>D</mi></msub><annotation encoding="application/x-tex">\alpha_D</annotation></semantics></math></th>
-<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>C</mi></msub><annotation encoding="application/x-tex">\alpha_C</annotation></semantics></math></th>
-<th>Notes</th>
+<th>Models</th>
+<th>Parameters</th>
+<th>Data</th>
+<th>Compute</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td><span class="citation" data-cites="hestness_scaling_2017">(Hestness
+et al. 2017)</span></td>
+<td>translation, language, vision</td>
+<td>-</td>
+<td>0.07 to 0.35</td>
+<td>-</td>
+</tr>
+<tr>
 <td><span class="citation" data-cites="kaplan_scaling_2020">(Kaplan et
 al. 2020)</span></td>
+<td>language</td>
 <td>0.076</td>
 <td>0.095</td>
 <td>0.050</td>
-<td>GPT-style LM, WebText2, cross-entropy nats/token</td>
 </tr>
 <tr>
-<td>Chinchilla, <span class="citation"
+<td>Chinchilla <span class="citation"
 data-cites="hoffmann_chinchilla_2022">(<span class="nocase">Hoffmann et
 al.</span> 2022)</span></td>
+<td>language</td>
 <td>0.34</td>
 <td>0.28</td>
-<td> - </td>
-<td>Joint
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>,</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(N,D)</annotation></semantics></math>
-fit, symmetric exponents</td>
-</tr>
-<tr>
-<td><span class="citation" data-cites="hestness_scaling_2017">(Hestness
-et al. 2017)</span></td>
-<td> - </td>
-<td>0.07-0.35</td>
-<td> - </td>
-<td>Varies by domain: NMT, LM, vision</td>
-</tr>
-<tr>
-<td><span class="citation" data-cites="bahri_explaining_2024">(Bahri et
-al. 2024)</span></td>
-<td>derived</td>
-<td>derived</td>
-<td> - </td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>∼</mo><mn>4</mn><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">\alpha \sim 4/d</annotation></semantics></math>
-or
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>K</mi></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha_K - 1</annotation></semantics></math></td>
-</tr>
-<tr>
-<td><span class="citation" data-cites="sharma_kaplan_2022">(Sharma and
-Kaplan 2022)</span></td>
-<td>derived</td>
-<td>derived</td>
-<td> - </td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>D</mi></msub><mo>=</mo><mn>4</mn><mi>/</mi><msub><mi>d</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\alpha_D = 4/d_{\mathrm{manifold}}</annotation></semantics></math></td>
-</tr>
-<tr>
-<td><span class="citation" data-cites="maloney_solvable_2022">(Maloney
-et al. 2022)</span></td>
-<td>analytical</td>
-<td>analytical</td>
-<td>analytical</td>
-<td>Closed form from random-feature model</td>
-</tr>
-<tr>
-<td><span class="citation"
-data-cites="michaud_quantization_2023">(Michaud et al. 2023)</span></td>
-<td>derived</td>
-<td>derived</td>
-<td> - </td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">\alpha = (\beta-1)/\beta</annotation></semantics></math>
-from Zipf exponent</td>
+<td>-</td>
 </tr>
 </tbody>
 </table></div>
-<p>The IB and emergence papers do not fit the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>N</mi></msub><annotation encoding="application/x-tex">\alpha_N</annotation></semantics></math>/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>D</mi></msub><annotation encoding="application/x-tex">\alpha_D</annotation></semantics></math>/<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>C</mi></msub><annotation encoding="application/x-tex">\alpha_C</annotation></semantics></math>
-schema because they report different observables (mutual information
-trajectories, task-by-task accuracy jumps); they appear later in this
-chapter under their own headings.</p>
-<h2 class="blog-refs-title">References</h2>
+<h2 id="origins-of-the-exponents">Origins of the exponents<a class="heading-link" href="#origins-of-the-exponents" aria-label="Link to this section"></a></h2>
+<p>The laws were found by fitting curves, and several papers have since
+tried to derive them. One explanation is geometric. If a network has to
+approximate a smooth function on data that fill a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>-dimensional
+surface, the error falls like a power with exponent about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">4/d</annotation></semantics></math>
+<span class="citation"
+data-cites="sharma_kaplan_2022 bahri_explaining_2024">(Sharma and Kaplan
+2022; Bahri et al. 2024)</span>. Real data have far fewer effective
+dimensions than raw inputs, but still enough of them to make the
+exponent small. This would also explain why the slope changes from one
+field to another.</p>
+<p>A model in which only the last layer is trained gives all three laws
+in closed form <span class="citation"
+data-cites="maloney_solvable_2022">(Maloney et al. 2022)</span>. Another
+explanation starts from the idea that knowledge comes in separate pieces
+and that a model learns the most frequently used ones first <span
+class="citation" data-cites="michaud_quantization_2023">(Michaud et al.
+2023)</span>. If the frequencies follow Zipf's law, as the frequencies
+of words do, many small and sudden gains add up to one smooth curve.</p>
+<h2 id="data-selection">Data selection<a class="heading-link" href="#data-selection" aria-label="Link to this section"></a></h2>
+<p>The power law in the data may say more about how the data are
+collected than about learning itself. A random sample contains many easy
+and nearly identical examples, and each new one adds less than the last.
+One remedy is to rank the training examples by difficulty and keep only
+the hard ones <span class="citation"
+data-cites="sorscher_beyond_2022">(Sorscher et al. 2022)</span>. If the
+ranking is good and the model is large enough, the error can then fall
+much faster than a power law, in theory exponentially. A ResNet-18
+trained on the harder half of CIFAR-10 was as accurate as one trained on
+all of it. ImageNet was less forgiving. There 80% of the images were
+enough, and most ways of ranking failed once less than 60% was kept. The
+same paper proposes a ranking that needs no labels. It groups the images
+by features learned without supervision and calls an image hard when it
+lies far from the centre of its group.</p>
+<h2 id="smooth-loss-and-sudden-abilities">Smooth loss and sudden
+abilities<a class="heading-link" href="#smooth-loss-and-sudden-abilities" aria-label="Link to this section"></a></h2>
+<p>A smooth loss does not guarantee smooth progress on tasks. Some
+abilities of language models seem to be absent in small models and
+appear beyond a certain size <span class="citation"
+data-cites="wei_emergent_2022">(<span class="nocase">Wei et al.</span>
+2022)</span>. Part of this may come from the way it is measured <span
+class="citation" data-cites="schaeffer_mirage_2023">(Schaeffer et al.
+2023)</span>. A score that counts only completely correct answers jumps,
+while a score that gives partial credit to the same models rises
+gradually. Other jumps are harder to explain away. In an effect called
+grokking <span class="citation" data-cites="power_grokking_2022">(Power
+et al. 2022)</span>, a small network fits its training data early and
+stays at chance level on the test set for a long time, and then its test
+accuracy climbs to 100% within a short stretch of training.</p>
+<p>For planning a training run, this means that the laws predict the
+loss and little else. They say how large the model should be and how
+much text it needs. Which tasks it will then be able to do still has to
+be tested.</p>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
 <div id="ref-bahri_explaining_2024" class="csl-entry" role="listitem">
@@ -230,6 +279,16 @@ Michaud, Eric J., Ziming Liu, Uzay Girit, and Max Tegmark. 2023.
 <span>"The Quantization Model of Neural Scaling."</span> <em>Advances in
 Neural Information Processing Systems (NeurIPS)</em>.
 </div>
+<div id="ref-power_grokking_2022" class="csl-entry" role="listitem">
+Power, Alethea, Yuri Burda, Harri Edwards, Igor Babuschkin, and Vedant
+Misra. 2022. <span>"Grokking: Generalization beyond Overfitting on Small
+Algorithmic Datasets."</span> <em>arXiv Preprint arXiv:2201.02177</em>.
+</div>
+<div id="ref-schaeffer_mirage_2023" class="csl-entry" role="listitem">
+Schaeffer, Rylan, Brando Miranda, and Sanmi Koyejo. 2023. <span>"Are
+Emergent Abilities of Large Language Models a Mirage?"</span>
+<em>Advances in Neural Information Processing Systems (NeurIPS)</em>.
+</div>
 <div id="ref-sharma_kaplan_2022" class="csl-entry" role="listitem">
 Sharma, Utkarsh, and Jared Kaplan. 2022. <span>"Scaling Laws from the
 Data Manifold Dimension."</span> <em>Journal of Machine Learning
@@ -242,10 +301,21 @@ Scaling via Data Pruning."</span> <em>Advances in Neural Information
 Processing Systems (NeurIPS)</em>. <a
 href="https://arxiv.org/abs/2206.14486">https://arxiv.org/abs/2206.14486</a>.
 </div>
+<div id="ref-wei_emergent_2022" class="csl-entry" role="listitem">
+<span class="nocase">Wei, Jason, Yi Tay, Rishi Bommasani, et al.</span>
+2022. <span>"Emergent Abilities of Large Language Models."</span>
+<em>Transactions on Machine Learning Research (TMLR)</em>.
+</div>
 </div>
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

@@ -42,182 +42,232 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#one-query-per-object">One query per object</a><a href="#attention-around-a-point">Attention around a point</a><a href="#extra-supervision-during-training">Extra supervision during
+training</a><a href="#from-boxes-to-masks">From boxes to masks</a><a href="#accuracy-and-speed">Accuracy and speed</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Detection and Segmentation Transformers: DETR and Its Descendants</h1>
             <div class="blog-meta">Set prediction, bipartite matching, deformable attention</div>
             <article class="blog-body">
-<p>Detection before DETR relied on two-stage detectors like Faster R-CNN
-or single-stage detectors like YOLO and RetinaNet. These require
-hand-designed components, anchor boxes for proposal generation,
-non-maximum suppression for duplicate removal, and a label-assignment
-rule deciding which prediction is responsible for which object. Each of
-those three is a <strong>spatial prior</strong>, a statement made in
-advance about where objects sit and which prediction owns which one. DETR <span class="citation"
-data-cites="carion_end--end_2020">(Carion et al. 2020)</span> deleted
-all three at once by framing detection as set prediction, a transformer
-encoder-decoder emitting a fixed set of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
-predictions from learned object queries, trained by one-to-one bipartite matching
-against the ground truth.</p>
-<p><u>The deletion is what makes the chapter, and the bill for the
-deletion is what organizes the rest of it.</u> DETR trained for 500 COCO
-epochs where Faster R-CNN needs 36, and it lost 6.1 AP on small objects
-while gaining 7.7 on large ones <span class="citation"
-data-cites="carion_end--end_2020">(Carion et al. 2020)</span>. Both
-facts have one cause. A query carrying no spatial prior has to discover
-from scratch where in the image to attend, and a single stride-32
-feature map cannot resolve a small object at any amount of training. So
-every method after DETR in this chapter puts a prior back, and the
-binding constraint is that none of them may put NMS back. A prior
-returned as a reference point, an anchor coordinate, a noised
-ground-truth box or an auxiliary dense head is differentiable and stays
-inside training, and is discarded at inference. A prior returned as
-greedy suppression is neither, and would surrender the one property the
-500 epochs bought. Table <a href="#tbl:detr-prior-ledger">1</a> is that ledger,
-and it is the shortest route through the sections that follow.</p>
-<p>Segmentation repeats the shape one level up. MaskFormer <span
-class="citation" data-cites="cheng_per-pixel_2021">(Cheng et al.
-2021)</span> drops the per-pixel class prior and predicts a set of masks
-matched exactly the way DETR matches boxes, which is what lets semantic,
-instance and panoptic segmentation share one framework rather than
-three. Mask2Former <span
-class="citation" data-cites="cheng_masked-attention_2022">(Cheng et al.
-2022)</span> then puts a prior of its own back, each query attends only
-inside the mask it predicted at the previous layer, and that is the
-mask-space analogue of a reference point. Underneath both sits the
-backbone's own prior, the hierarchical stride-4-to-32 pyramid that the
-Swin Transformer <span class="citation" data-cites="liu_swin_2021">(Liu
-et al. 2021)</span> supplies with shifted window attention and Swin V2
-<span class="citation" data-cites="liu_swin_2022">(Z. Liu et al.
-2022)</span> carries to 3B parameters and 1536-pixel inputs. A plain ViT
-gives one scale and a DETR decoder has nothing to address it with, which
-is why the backbone chapter and this one are not separable.</p>
-<div class="blog-table"><table id="tbl:detr-prior-ledger">
-<caption><span class="blog-label">Table 1.</span> The prior ledger. <em>Puts back</em> names the spatial prior
-DETR had deleted and this method restores. <em>Differentiable form</em>
-names the construction that makes it trainable rather than a
-post-processing heuristic, which is the condition for keeping the
-NMS-free property. <em>Bought</em> gives what the restoration is worth,
-with the schedule and backbone attached, because these methods are only
-comparable at matched epochs. Figures are COCO val2017 with ResNet-50
-unless the cell states otherwise. The per-row citation names the
-method's source paper, not the source of the specific figure in the
-<em>Bought</em> cell, and two of those figures should be treated as
-unverified: the DN-DETR row's 44.4 AP does not match the 44.1 AP
-reported in that paper's own 50-epoch ResNet-50 table, and the Group
-DETR row's +1.5 AP is quoted without its baseline configuration. Read
-the table downward and the chapter is one argument rather than a list of
-ten papers.</caption>
+<p>DETR <span class="citation" data-cites="carion_end--end_2020">(Carion
+et al. 2020)</span> is an object detector that names each object once. A
+Transformer reads the image and returns a fixed number of answers, 100
+in the original model, and each answer is either a box with a class or
+"no object". Earlier detectors such as Faster R-CNN, YOLO and RetinaNet
+score a large number of overlapping candidates. They depend on three
+hand-written rules: anchor boxes of preset sizes, a rule that decides
+which candidate is responsible for which object, and non-maximum
+suppression, which deletes duplicates at the end. DETR has none of
+them.</p>
+<p>The first version was slow to train. It needed 500 epochs on the COCO
+benchmark, where Faster R-CNN needs 36. Its results were uneven as well.
+Measured in average precision (AP), the standard detection score, it
+gained 7.7 points over Faster R-CNN on large objects and lost 6.1 on
+small ones. Its descendants repaired both faults, and none of them
+brought duplicate removal back.</p>
+<h2 id="one-query-per-object">One query per object<a class="heading-link" href="#one-query-per-object" aria-label="Link to this section"></a></h2>
+<p>DETR starts from a set of learned vectors called object queries. In
+every layer of the decoder, each query gathers information from the
+image features by cross-attention. The queries also attend to each
+other, so that two of them can avoid claiming the same object. At the
+end each query gives its answer.</p>
+<p>The answers come in no particular order, so before computing a loss
+the training has to decide which answer belongs to which object. DETR
+takes the assignment with the lowest total cost,</p>
+<p><span class="blog-math" id="eq:matching"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>&#8289;</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>σ</mi></munder><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>C</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:matching}
+\hat{\sigma} = \arg\min_{\sigma} \sum_{i=1}^{N} C\big(y_i, \hat{y}_{\sigma(i)}\big)
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><mi>...</mi><mo>,</mo><msub><mi>y</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">y_1, \dots, y_N</annotation></semantics></math>
+are the true objects, filled up with "no object" to the number of
+queries
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mrow><mi>σ</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><annotation encoding="application/x-tex">\hat{y}_{\sigma(i)}</annotation></semantics></math>
+is the answer assigned to object
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.
+The cost
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+is low when the class is right and the boxes agree. This problem is
+known as bipartite matching, and the Hungarian algorithm solves it
+exactly. The loss is then computed on the matched pairs. Eq. <a href="#eq:matching">1</a> gives every object exactly one query,
+and all the others are trained to answer "no object". A duplicate is an
+error during training, so the network learns to avoid it, and nothing
+has to be deleted afterwards.</p>
+<h2 id="attention-around-a-point">Attention around a point<a class="heading-link" href="#attention-around-a-point" aria-label="Link to this section"></a></h2>
+<p>The long training has its cause in the queries. A new query attends
+to the whole image, and it takes many epochs until it has learned to
+concentrate on one place. Small objects suffer from a second limit. DETR
+works on a single feature map with one position for every 32 pixels, and
+a small object leaves hardly a trace there.</p>
+<p>Deformable DETR <span class="citation"
+data-cites="zhu_deformable_2021">(Zhu et al. 2021)</span> solved both
+with one change. Each query has a reference point in the image and reads
+the features only at a few learned offsets around it, four on each
+feature map. This is cheap enough to use several maps of different
+resolution at once. Training went down to 50 epochs, and AP on small
+objects went up from 20.5 to 26.4.</p>
+<p>Two other papers worked on the query itself. Conditional DETR <span
+class="citation" data-cites="meng_conditional_2023">(Meng et al.
+2021)</span> splits the cross-attention into a part for content and a
+part for position, so that a query can select a region before it knows
+what is in it. DAB-DETR <span class="citation"
+data-cites="liu_dab-detr_2022">(Liu et al. 2022)</span> makes the query
+a box, with a centre, a width and a height, and each decoder layer
+corrects that box. Such queries can be drawn on the image, which shows
+what each of them is looking at.</p>
+<h2 id="extra-supervision-during-training">Extra supervision during
+training<a class="heading-link" href="#extra-supervision-during-training" aria-label="Link to this section"></a></h2>
+<p>The matching itself is also unstable. Early in training the
+predictions change quickly, and an object may be assigned to one query
+now and to another a step later. DN-DETR <span class="citation"
+data-cites="li_dn-detr_2022">(Li et al. 2022)</span> adds queries for
+which no matching is needed. They are the true boxes with some noise on
+them, and the decoder has to restore the originals. It thus learns to
+correct boxes from the first step on. DINO <span class="citation"
+data-cites="zhang_dino_2022">(Zhang et al. 2023)</span>, which shares
+only its name with the self-supervised method, also adds boxes with so
+much noise that the right answer is "no object", and it lets the encoder
+propose the starting positions. It reaches 49.4 AP after only 12
+epochs.</p>
+<p>One-to-one matching has another drawback. An image with ten objects
+gives ten queries something to learn, and all the rest see only "no
+object". Group DETR <span class="citation"
+data-cites="chen_group_2023">(Chen et al. 2023)</span> trains several
+groups of queries side by side, each with its own matching. H-DETR <span
+class="citation" data-cites="jia_detrs_2023">(Jia et al. 2023)</span>
+adds a second branch in which one object may take several queries, and
+gains 1.7 AP at 12 epochs. Co-DETR <span class="citation"
+data-cites="zong_detrs_2023">(Zong et al. 2023)</span> attaches the
+heads of conventional detectors to the encoder, which supervise it at
+many more positions.</p>
+<p>The extra queries and heads exist only during training. At test time
+they are removed, and what runs is a DETR that gives one answer per
+object.</p>
+<h2 id="from-boxes-to-masks">From boxes to masks<a class="heading-link" href="#from-boxes-to-masks" aria-label="Link to this section"></a></h2>
+<p>Segmentation used to be three separate tasks. Semantic segmentation
+gives every pixel a class, instance segmentation separates the objects,
+and panoptic segmentation does both. MaskFormer <span class="citation"
+data-cites="cheng_per-pixel_2021">(Cheng et al. 2021)</span> predicts a
+set of masks, each with one class, and matches them to the true masks in
+the way DETR matches boxes. A person, a car and the sky are all masks
+with a label, so one architecture can serve the three tasks.</p>
+<p>Mask2Former <span class="citation"
+data-cites="cheng_masked-attention_2022">(Cheng et al. 2022)</span>
+applied the lesson of the reference point to masks. In each layer a
+query attends only to the area of the mask that it predicted one layer
+earlier. This is worth 4.8 points of panoptic quality, the standard
+score for panoptic segmentation. Detectors and segmenters of this kind
+need image features at several resolutions, and a hierarchical backbone
+such as the Swin Transformer <span class="citation"
+data-cites="liu_swin_2021">(Liu et al. 2021)</span> provides them.</p>
+<h2 id="accuracy-and-speed">Accuracy and speed<a class="heading-link" href="#accuracy-and-speed" aria-label="Link to this section"></a></h2>
+<p>Table <a href="#tbl:detr-family">1</a> compares the
+detectors. All rows except the last two use a ResNet-50 and were trained
+on COCO alone, so they can be read against each other together with the
+number of epochs. The last two show how far the same designs go with a
+large backbone and pretraining on the Objects365 data set. Their COCO
+epochs would not compare and are left out.</p>
+<div class="blog-table"><table id="tbl:detr-family">
+<caption><span class="blog-label">Table 1.</span> COCO results of DETR and its descendants</caption>
 <thead>
 <tr>
-<th>Method</th>
-<th>Puts back</th>
-<th>Differentiable form</th>
-<th>Bought</th>
+<th>Detector</th>
+<th>Backbone</th>
+<th>Epochs</th>
+<th>Test images</th>
+<th>AP</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Deformable DETR <span
-class="citation" data-cites="zhu_deformable_2021">(Zhu et al.
-2021)</span></td>
-<td>reference point, multi-scale</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">K{=}4</annotation></semantics></math>
-learned offsets around
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>q</mi></msub><annotation encoding="application/x-tex">p_q</annotation></semantics></math>,
-levels C3-C6</td>
-<td>50 epochs, 43.8 AP,
-AP<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi></mi><mi>S</mi></msub><annotation encoding="application/x-tex">_S</annotation></semantics></math>
-20.5
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-26.4</td>
+<td>DETR <span class="citation"
+data-cites="carion_end--end_2020">(Carion et al. 2020)</span></td>
+<td>ResNet-50</td>
+<td>500</td>
+<td>val2017</td>
+<td>42.0</td>
 </tr>
 <tr>
-<td>Conditional DETR <span
-class="citation" data-cites="meng_conditional_2023">(Meng et al.
-2021)</span></td>
-<td>spatial half of cross-attention</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>s</mi></msub><mo>=</mo><msub><mi>f</mi><mi>s</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>q</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><msub><mi>p</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">q_s = f_s(c_q) \cdot p_s</annotation></semantics></math>,
-300 learned reference points</td>
-<td>50 epochs, 40.9 AP where DETR needs 500 for 42.0</td>
+<td>Deformable DETR <span class="citation"
+data-cites="zhu_deformable_2021">(Zhu et al. 2021)</span></td>
+<td>ResNet-50</td>
+<td>50</td>
+<td>val2017</td>
+<td>43.8</td>
 </tr>
 <tr>
-<td>DAB-DETR <span
-class="citation" data-cites="liu_dab-detr_2022">(S. Liu et al.
-2022)</span></td>
-<td>the anchor box itself</td>
-<td>sinusoidal PE of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x,y,w,h)</annotation></semantics></math>,
-updated per decoder layer</td>
-<td>50 epochs, 42.2 AP, and queries you can plot</td>
+<td>Conditional DETR <span class="citation"
+data-cites="meng_conditional_2023">(Meng et al. 2021)</span></td>
+<td>ResNet-50</td>
+<td>50</td>
+<td>val2017</td>
+<td>40.9</td>
 </tr>
 <tr>
-<td>DN-DETR <span
-class="citation" data-cites="li_dn-detr_2022">(Li et al.
-2022)</span></td>
-<td>the assignment</td>
-<td>noised GT boxes with known targets, matcher bypassed</td>
-<td>50 epochs, 44.4 AP,
-~4<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math>
-less match switching</td>
+<td>DAB-DETR <span class="citation" data-cites="liu_dab-detr_2022">(Liu
+et al. 2022)</span></td>
+<td>ResNet-50</td>
+<td>50</td>
+<td>val2017</td>
+<td>42.2</td>
 </tr>
 <tr>
-<td>DINO <span
-class="citation" data-cites="zhang_dino_2022">(Zhang et al.
-2023)</span></td>
-<td>negatives, encoder-picked positions</td>
-<td>contrastive denoising, mixed query selection</td>
-<td>12 epochs, 49.4 AP; 63.3 test-dev at Swin-L</td>
+<td>DN-DETR <span class="citation" data-cites="li_dn-detr_2022">(Li et
+al. 2022)</span></td>
+<td>ResNet-50</td>
+<td>50</td>
+<td>val2017</td>
+<td>44.1</td>
 </tr>
 <tr>
-<td>Group DETR <span
-class="citation" data-cites="chen_group_2023">(Chen et al.
-2023)</span></td>
-<td>positive-sample density</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">G{=}11</annotation></semantics></math>
-replicated query groups, masked apart</td>
-<td>+1.5 AP, training-only,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
-is dataset-dependent</td>
+<td>DINO <span class="citation" data-cites="zhang_dino_2022">(Zhang et
+al. 2023)</span></td>
+<td>ResNet-50</td>
+<td>12</td>
+<td>val2017</td>
+<td>49.4</td>
 </tr>
 <tr>
-<td>H-DETR <span
-class="citation" data-cites="jia_detrs_2023">(Jia et al.
-2023)</span></td>
-<td>positive-sample density</td>
-<td>a second one-to-many head on shared decoder features</td>
-<td><del>1.7 AP over Deformable-DETR+</del> at 12 epochs</td>
+<td>DINO <span class="citation" data-cites="zhang_dino_2022">(Zhang et
+al. 2023)</span></td>
+<td>Swin-L</td>
+<td>-</td>
+<td>test-dev</td>
+<td>63.3</td>
 </tr>
 <tr>
-<td>Co-DETR
-<span class="citation" data-cites="zong_detrs_2023">(Zong et al.
-2023)</span></td>
-<td>dense assignment on the encoder</td>
-<td>ATSS and RPN auxiliary heads, discarded at inference</td>
-<td>66.0 AP test-dev, ViT-L with Objects365</td>
-</tr>
-<tr>
-<td>Mask2Former <span
-class="citation" data-cites="cheng_masked-attention_2022">(Cheng et al.
-2022)</span></td>
-<td>the region worth attending to</td>
-<td>previous layer's mask as a
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">-\infty</annotation></semantics></math>
-attention bias</td>
-<td>+4.8 PQ over unmasked cross-attention</td>
-</tr>
-<tr>
-<td>RT-DETR
-<span class="citation" data-cites="zhao_detrs_2024">(Zhao et al.
-2024)</span></td>
-<td>query quality</td>
-<td>uncertainty-minimal selection, decoupled hybrid encoder</td>
-<td>53.1 AP at 108 FPS on T4, NMS-free</td>
+<td>Co-DETR <span class="citation" data-cites="zong_detrs_2023">(Zong et
+al. 2023)</span></td>
+<td>ViT-L</td>
+<td>-</td>
+<td>test-dev</td>
+<td>66.0</td>
 </tr>
 </tbody>
 </table></div>
-<h2 class="blog-refs-title">References</h2>
+<p>These models are heavy, and for real-time use convolutional detectors
+such as YOLO long stayed the usual choice. RT-DETR <span
+class="citation" data-cites="zhao_detrs_2024">(Zhao et al. 2024)</span>
+uses a lighter encoder, which treats attention within a feature map and
+fusion between maps as separate steps, and starts its decoder from the
+encoder features with the least uncertain predictions. It reaches 53.1
+AP at 108 images per second on a T4 GPU, with no suppression step to add
+to that time.</p>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
 <div id="ref-carion_end--end_2020" class="csl-entry" role="listitem">
@@ -278,13 +328,6 @@ Liu, Shilong, Feng Li, Hao Zhang, et al. 2022.
 Conference on Learning Representations (ICLR)</em>, March. <a
 href="https://doi.org/10.48550/arXiv.2201.12329">https://doi.org/10.48550/arXiv.2201.12329</a>.
 </div>
-<div id="ref-liu_swin_2022" class="csl-entry" role="listitem">
-Liu, Ze, Han Hu, Yutong Lin, et al. 2022. <em>Swin
-<span>Transformer</span> <span>V2</span>: <span>Scaling</span>
-<span>Up</span> <span>Capacity</span> and <span>Resolution</span></em>.
-arXiv. <a
-href="https://doi.org/10.48550/arXiv.2111.09883">https://doi.org/10.48550/arXiv.2111.09883</a>.
-</div>
 <div id="ref-liu_swin_2021" class="csl-entry" role="listitem">
 Liu, Ze, Yutong Lin, Yue Cao, et al. 2021. <span>"Swin
 <span>Transformer</span>: <span>Hierarchical</span> <span>Vision</span>
@@ -334,6 +377,12 @@ href="https://doi.org/10.48550/arXiv.2211.12860">https://doi.org/10.48550/arXiv.
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

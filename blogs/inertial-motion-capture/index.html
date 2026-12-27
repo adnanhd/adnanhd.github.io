@@ -42,362 +42,258 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#sensor-readings">Sensor readings</a><a href="#calibration">Calibration</a><a href="#six-sensors-one-pose">Six sensors, one pose</a><a href="#physics">Physics</a><a href="#extra-sensors">Extra sensors</a><a href="#results">Results</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Sparse Inertial Motion Capture: IMU Models, Orientation, and Sensor Fusion</h1>
             <div class="blog-meta">IMU-based pose estimation from sparse sensors</div>
             <article class="blog-body">
-<p>Human motion capture traditionally relies on marker-based optical
-systems (Vicon, OptiTrack) or dense sensor suits, both requiring
-controlled environments and expensive infrastructure. Sparse inertial
-motion capture is an alternative, using only 6 Inertial Measurement
-Units (IMUs) placed at key body locations to reconstruct full-body pose
-in unconstrained environments <span class="citation"
-data-cites="yi_transpose_2021">(Yi et al. 2021)</span>. <u>Unlike
-vision-based methods, IMU-based approaches are immune to occlusion and
-work in any lighting condition, though they face challenges from sensor
-drift, noise, and the inherent ambiguity of mapping sparse measurements
-to full-body pose.</u></p>
-<p><u>Early learning-based methods applied recurrent neural networks to
-model temporal dependencies in IMU sequences, but struggled with
-physical plausibility, producing motions with floating, sliding, or
-ground penetration artifacts.</u> Physical Inertial Poser (PIP) <span
-class="citation" data-cites="yi_physical_2022">(Yi et al. 2022)</span>
-introduced physics-aware optimization to enforce ground contact
-constraints and biomechanical feasibility, combining neural kinematics
-estimation with physics-based refinement. Physical Non-inertial Poser
-(PNP) <span class="citation" data-cites="yi_physical_2024">(Yi et al.
-2024)</span> extended this by modeling fictitious forces in non-inertial
-reference frames, addressing errors that arise when the pelvis (root)
-undergoes significant acceleration or rotation.</p>
-<p>Calibration is a standing difficulty. Sensors must be precisely
-aligned to body segments, and magnetometer drift causes heading errors
-over time. Traditional calibration requires static poses (T-pose,
-N-pose), breaking workflow and failing when sensors shift. Transformer
-IMU Calibrator (TIC) <span class="citation"
-data-cites="zuo_transformer_2025">(Zuo et al. 2025)</span> achieves
-dynamic, implicit calibration by learning to estimate calibration
-matrices from diverse motion patterns, so that sensors can be put on and
-used without an explicit calibration step.</p>
-<p>Multi-modal fusion enhances accuracy by combining IMU with
-complementary sensors. DiffCap <span class="citation"
-data-cites="pan_diffcap_2025">(Pan et al. 2025)</span> fuses sparse IMUs
-with monocular camera using diffusion
-models, where visual information provides dense constraints when
-available and the IMU stream keeps tracking during occlusion. BaroPoser
-<span class="citation" data-cites="zhang_baroposer_2025">(Zhang et al.
-2025)</span> incorporates barometric pressure from everyday devices
-(smartphones, smartwatches) to estimate height changes, enabling motion
-capture on non-flat terrain. Ultra Inertial Poser <span class="citation"
-data-cites="armani_ultra_2024">(Armani et al. 2024)</span> adds
-ultra-wideband (UWB) ranging between sensors, providing absolute
-inter-sensor distances that reduce drift and jitter (97% jitter
-reduction reported on UIP-DB).</p>
-<p>Recent work addresses practical deployment challenges. Loose Inertial
-Poser <span class="citation" data-cites="zuo_loose_2024">(Zuo et al.
-2024)</span> enables motion capture from sensors embedded in
-loose-fitting clothing by modeling secondary motion effects. MagShield
-<span class="citation" data-cites="shao_magshield_2025">(Shao et al.
-2025)</span> detects and corrects magnetic disturbances that corrupt
-orientation estimates in real-world environments. Group Inertial Poser
-<span class="citation" data-cites="xue_group_2025">(Xue et al.
-2025)</span> extends to multi-person tracking using inter-person UWB
-distances for relative positioning.</p>
-<p><u>The field has converged on: (1) deep neural networks for learning
-motion priors from large datasets, (2) physics-based refinement for
-physical plausibility, (3) multi-modal fusion for enhanced accuracy, and
-(4) dynamic calibration for practical deployment.</u> Global translation
-estimation, particularly in the vertical direction, remains difficult,
-with physics-based contact reasoning <span class="citation"
-data-cites="yi_improving_2025">(Yi et al. 2025)</span> providing the
-current best solution.</p>
-<div class="blog-table"><table id="tbl:imc-sota">
-<caption><span class="blog-label">Table 1.</span> Sparse inertial motion-capture leaderboard. Method links to the
-chapter section, with citation attached. Year is conference/arXiv. #IMUs
-is the canonical sensor count (6 = standard wrists/shins/head/pelvis; 2
-= consumer device pair; 3 = head+wrists). Output: K = local kinematic
-pose only, K+T = pose plus global translation, K+T+F = pose,
-translation, plus contact forces/torques, M = SMPL mesh. Latency
-end-to-end on the paper's reference hardware (Intel laptop + RTX
-2080/3090/4090 class), in milliseconds. MPJPE is mean per-joint position
-error in millimetres on the paper's primary benchmark; "DIP" = DIP-IMU,
-"TC" = TotalCapture, "AIST" = AIST++, "UIP" = UIP-DB, "GIP" = GIP-DB.
-Jitter (root-MS jerk,
-m/s<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mn>3</mn></msup><annotation encoding="application/x-tex">^3</annotation></semantics></math>)
-and foot-skate (cm/s during contact) are reported when the paper
-publishes them; " - " means unreported in primary configuration. Numbers
-reflect the <strong>primary published configuration</strong> and should
-be read with <a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> before cross-method ranking. Five
-cells are known to disagree with their sources and are left in place
-with the discrepancy recorded here rather than silently re-tabulated.
-(i) The PIP cell is the online DIP-IMU mesh error rather than MPJPE:
-Table 3 of <span class="citation" data-cites="yi_physical_2022">(Yi et
-al. 2022)</span> gives 5.04 cm positional error and 5.95 cm mesh error
-online, with absolute jitter 0.24, so the 0.16 entry matches no reported
-figure. (ii) The TransPose cell is the offline positional error (4.90
-cm) while the PIP cell is online, so the two are not in the same setting
-and their ordering here inverts the within-paper comparison, in which
-PIP is ahead of TransPose. (iii) PIP publishes no ground-penetration
-rate at all, measuring plausibility by ZMP distance, so the foot-skate
-entry is unsupported. (iv) The BaroPoser cell is the DIP-IMU mesh error
-(10.36 cm) rather than the positional error (8.57 cm) reported in <span
+<p>Six small sensors, strapped to the forearms, the lower legs, the head
+and the pelvis, are enough to follow the motion of a whole body. Each is
+an inertial measurement unit (IMU), the kind of chip that a phone uses
+to notice that it has been turned. Optical systems such as Vicon and
+OptiTrack need markers on the body and calibrated cameras around it.
+IMUs need neither, and they keep working in the dark, outdoors and
+behind furniture. On standard test recordings, the better methods place
+the joints about 5 cm from their true position. The difficulty is that
+six sensors have to determine some twenty joints, and that no IMU
+measures where it is.</p>
+<h2 id="sensor-readings">Sensor readings<a class="heading-link" href="#sensor-readings" aria-label="Link to this section"></a></h2>
+<p>An IMU contains a gyroscope, an accelerometer and usually a
+magnetometer. The gyroscope measures how fast the sensor turns. Adding
+up its readings gives the orientation, but every reading carries a small
+bias, and the sum slowly turns away from the truth. The accelerometer
+feels gravity together with the motion:</p>
+<p><span class="blog-math" id="eq:accelerometer"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>a</mi><mo accent="true">̃</mo></mover><mo>=</mo><msup><mi>R</mi><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mi>g</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>b</mi><mo>+</mo><mi>η</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:accelerometer}
+\tilde{a} = R^\top (a - g) + b + \eta .
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>In Eq. <a href="#eq:accelerometer">1</a>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>a</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{a}</annotation></semantics></math>
+is the reading,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+the orientation of the sensor in the world,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+its true acceleration,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+the gravity vector,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+a bias that changes slowly, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
+noise. To find
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+one has to know
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>,
+since a small error in orientation lets part of gravity pass for motion.
+Position would then need two more integrations, and a constant error in
+acceleration becomes a position error that grows with the square of
+time. This is why nobody tracks a body by integrating six
+accelerometers.</p>
+<p>Gravity is useful as well. While the sensor moves little, the
+accelerometer shows which way is down, and this corrects two of the
+three angles, roll and pitch. It says nothing about the third, the
+heading or yaw, because gravity looks the same in every direction around
+the vertical. For the heading the magnetometer serves as a compass,
+until a steel table or a motor bends the magnetic field. MagShield <span
+class="citation" data-cites="shao_magshield_2025">(Shao et al.
+2025)</span> detects such disturbances by comparing the sensors, and
+then corrects the yaw of each one.</p>
+<h2 id="calibration">Calibration<a class="heading-link" href="#calibration" aria-label="Link to this section"></a></h2>
+<p>Two more rotations have to be known before a reading says anything
+about the body. The first relates the world frame of the sensor to the
+one in which the pose is expressed. The second, written
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mrow><mi>B</mi><mi>S</mi></mrow></msub><annotation encoding="application/x-tex">R_{BS}</annotation></semantics></math>,
+relates the sensor to the bone it is strapped to. In the usual procedure
+the wearer stands still in a T-pose, arms stretched out, and the system
+computes both rotations from the pose it expects. It then treats them as
+fixed. Nobody holds the pose exactly, straps slip, and the heading
+drifts during a long session.</p>
+<p>Transformer IMU Calibrator (TIC) <span class="citation"
+data-cites="zuo_transformer_2025">(Zuo et al. 2025)</span> drops the
+T-pose. It estimates both rotations again and again from a short window
+of ordinary movement. This works if the rotations hardly change within
+the window and the movement in it is varied enough, so the sensors can
+be put on and used. Loose Inertial Poser <span class="citation"
+data-cites="zuo_loose_2024">(Zuo et al. 2024)</span> deals with clothes.
+Its four sensors sit in a loose jacket, where the cloth swings against
+the skin. The authors trained a model of this swinging, used it to
+generate training data, and recovered the pose of the upper body.</p>
+<h2 id="six-sensors-one-pose">Six sensors, one pose<a class="heading-link" href="#six-sensors-one-pose" aria-label="Link to this section"></a></h2>
+<p>Even perfect readings leave many poses possible. A forearm sensor
+gives the direction of the forearm, and the upper arm could still be in
+several places. Neural networks settle this by learning from recorded
+motion how people usually move. DIP, published in 2018, used a recurrent
+network that reads the sequence in both directions. Its poses were
+plausible one by one, but trembled too much to be used in graphics.</p>
+<p>TransPose <span class="citation" data-cites="yi_transpose_2021">(Yi
+et al. 2021)</span> divided the problem into stages. A first network
+estimates the positions of the hands, feet and head, a second one those
+of all joints, and a third turns positions into rotations. Each step is
+easier than the whole. To move the body through space, the method
+assumes that the foot carrying the weight stays where it is on a flat
+floor, and computes the motion of the pelvis from the leg above it. The
+position error on the DIP-IMU recordings fell from 70 to 49 mm, and the
+jitter, which is the rate at which acceleration changes, fell about
+19-fold.</p>
+<h2 id="physics">Physics<a class="heading-link" href="#physics" aria-label="Link to this section"></a></h2>
+<p>A network does not know that feet cannot slide and that a body in the
+air must fall. Physical Inertial Poser (PIP) <span class="citation"
+data-cites="yi_physical_2022">(Yi et al. 2022)</span> hands the output
+of the network to a physical model of the body. For each frame a small
+quadratic program finds the joint torques and ground forces that follow
+the estimated motion and obey the equations of motion and the limits of
+friction. This holds the feet on the floor where the network alone would
+let them float or slide. PIP also cut the delay, from the 94 ms of
+TransPose to 16 ms.</p>
+<p>Physical Non-inertial Poser (PNP) <span class="citation"
+data-cites="yi_physical_2024">(Yi et al. 2024)</span> corrected a
+mistake that the earlier methods shared. They expressed all
+accelerations relative to the pelvis, as if the pelvis neither
+accelerated nor turned. In running or jumping it does both, and in such
+a frame fictitious forces appear, like the one that pushes a passenger
+outward in a turning car. PNP estimates these forces, and it gains most
+on fast motion.</p>
+<p>The flat floor was the next assumption to go. GlobalPose <span
+class="citation" data-cites="yi_improving_2025">(Yi et al. 2025)</span>
+lets hands, knees and other joints touch the surroundings, so that
+sitting down and climbing stairs can be tracked. Of the path through
+space, the vertical part is still the hardest to recover.</p>
+<h2 id="extra-sensors">Extra sensors<a class="heading-link" href="#extra-sensors" aria-label="Link to this section"></a></h2>
+<p>A further sensor can supply what the IMUs lack. BaroPoser <span
 class="citation" data-cites="zhang_baroposer_2025">(Zhang et al.
-2025)</span>, and its latency is derived from a 30 fps throughput rather
-than measured. (v) The Loose Inertial Poser row describes a 4-IMU
-upper-body system evaluated on its own loose-wear recordings, which
-reports nothing on DIP-IMU <span class="citation"
-data-cites="zuo_loose_2024">(Zuo et al. 2024)</span>; and the GIP cell
-could not be traced to any table of <span class="citation"
-data-cites="xue_group_2025">(Xue et al. 2025)</span>, whose real-data
-joint error is 9.94 cm. The DIP and TIP rows have no bibliography entry
-of their own: their figures are re-evaluations quoted by the citing
-papers, not values taken from the original publications.</caption>
+2025)</span> uses a smartwatch and a phone in the pocket, two IMUs in
+place of six, and reads the height from their barometers, since air
+pressure falls as one climbs. Ultra Inertial Poser <span
+class="citation" data-cites="armani_ultra_2024">(Armani et al.
+2024)</span> adds ultra-wideband (UWB) radio, which measures the
+distance between each pair of sensors. Distances do not drift, and the
+authors report 97% less jitter than PIP on their recordings. They are
+only relative, though, so the place of the wearer in the room still
+drifts. Group Inertial Poser <span class="citation"
+data-cites="xue_group_2025">(Xue et al. 2025)</span> measures distances
+between two people as well and recovers how they stand to each
+other.</p>
+<p>A camera gives the most information, as long as it sees the person.
+DiffCap <span class="citation" data-cites="pan_diffcap_2025">(Pan et al.
+2025)</span> combines one camera with six IMUs in a diffusion model. The
+video enters as a summary of the whole sequence and the IMU readings
+enter frame by frame, so a few hidden frames do little harm. On
+recordings with occlusion (3DPW-OCC) the error is 60.5 mm, against 77.9
+mm for RobustCap, the best earlier method of this kind. On TotalCapture
+the two are close, with 46.2 and 48.7 mm.</p>
+<h2 id="results">Results<a class="heading-link" href="#results" aria-label="Link to this section"></a></h2>
+<p>Table <a href="#tbl:imc-results">1</a> lists the mean
+position error of the joints, measured with the pelvis aligned. Only
+rows with the same recordings can be compared, and even there the
+conditions differ. The values of DIP and TransPose on DIP-IMU are
+offline, so the network saw the whole sequence before answering, while
+PIP works online. The 94 ms of TransPose belong to its online
+version.</p>
+<div class="blog-table"><table id="tbl:imc-results">
+<caption><span class="blog-label">Table 1.</span> Position error and delay as reported by the papers</caption>
 <thead>
 <tr>
 <th>Method</th>
 <th>Year</th>
-<th>#IMUs</th>
-<th>Output</th>
-<th>Latency (ms)</th>
-<th>MPJPE (mm)</th>
-<th>Jitter
-(m/s<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mn>3</mn></msup><annotation encoding="application/x-tex">^3</annotation></semantics></math>)</th>
-<th>Foot-skate (cm/s)</th>
-<th>Notes</th>
+<th>Sensors</th>
+<th>Recordings</th>
+<th>Error (mm)</th>
+<th>Delay (ms)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>DIP <span class="citation" data-cites="yi_transpose_2021">(Yi et al.
-2021)</span></td>
+<td>DIP, as tested in <span class="citation"
+data-cites="yi_transpose_2021">(Yi et al. 2021)</span></td>
 <td>2018</td>
 <td>6</td>
-<td>K</td>
-<td> - </td>
-<td>70 (DIP)</td>
-<td>23.4</td>
-<td> - </td>
-<td>bi-LSTM baseline; jitter unusable for graphics, no physics<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></td>
+<td>DIP-IMU</td>
+<td>70</td>
+<td>-</td>
 </tr>
 <tr>
-<td>TransPose <span class="citation"
-data-cites="yi_transpose_2021">(Yi et al. 2021)</span></td>
+<td>TransPose <span class="citation" data-cites="yi_transpose_2021">(Yi
+et al. 2021)</span></td>
 <td>2021</td>
 <td>6</td>
-<td>K+T</td>
+<td>DIP-IMU</td>
+<td>49</td>
 <td>94</td>
-<td>49 (DIP)</td>
-<td>1.19</td>
-<td> - </td>
-<td>three-stage leaf-to-rotation cascade, offline setting; flat-ground<a href="#fn2" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>2</sup></a> FK branch</td>
 </tr>
 <tr>
-<td>PIP <span class="citation"
-data-cites="yi_physical_2022">(Yi et al. 2022)</span></td>
+<td>PIP <span class="citation" data-cites="yi_physical_2022">(Yi et al.
+2022)</span></td>
 <td>2022</td>
 <td>6</td>
-<td>K+T+F</td>
+<td>DIP-IMU</td>
+<td>50.4</td>
 <td>16</td>
-<td>59 (DIP)</td>
-<td>0.16</td>
-<td>&lt;1% pen.</td>
-<td>dual-PD QP physics, online setting; plausibility reported as ZMP
-distance, not a penetration rate;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>=0.5
-fixed</td>
-</tr>
-<tr>
-<td>TIP (Transformer Inertial Poser)</td>
-<td>2022</td>
-<td>6</td>
-<td>K+T</td>
-<td> - </td>
-<td>58 (TC)</td>
-<td> - </td>
-<td> - </td>
-<td>early transformer-only baseline; no physics, no calibration</td>
-</tr>
-<tr>
-<td>PNP <span class="citation"
-data-cites="yi_physical_2024">(Yi et al. 2024)</span></td>
-<td>2024</td>
-<td>6</td>
-<td>K+T+F</td>
-<td>16</td>
-<td>49 (TC)</td>
-<td> - </td>
-<td> - </td>
-<td>fictitious-force compensator over PIP; biggest gain on fast
-motion</td>
-</tr>
-<tr>
-<td>Loose Inertial Poser <span
-class="citation" data-cites="zuo_loose_2024">(Zuo et al.
-2024)</span></td>
-<td>2024</td>
-<td>6</td>
-<td>K+T</td>
-<td> - </td>
-<td>65 (DIP)</td>
-<td> - </td>
-<td> - </td>
-<td>4 jacket IMUs (both forearms, back, waist), upper-body pose; own
-loose-wear set, not DIP-IMU; SeMo-AE augmentation</td>
-</tr>
-<tr>
-<td>Ultra Inertial Poser (UIP) <span
-class="citation" data-cites="armani_ultra_2024">(Armani et al.
-2024)</span></td>
-<td>2024</td>
-<td>6+UWB</td>
-<td>K+T</td>
-<td> - </td>
-<td>107 (UIP)</td>
-<td>0.055</td>
-<td> - </td>
-<td>inter-sensor UWB; SIP 24.1 deg; jitter -97% vs PIP; no abs. frame<a href="#fn3" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>3</sup></a></td>
-</tr>
-<tr>
-<td>DiffCap <span class="citation"
-data-cites="pan_diffcap_2025">(Pan et al. 2025)</span></td>
-<td>2025</td>
-<td>6+RGB</td>
-<td>K+T+M</td>
-<td>320</td>
-<td>31 (AIST)</td>
-<td> - </td>
-<td> - </td>
-<td>two-stage diffusion; MPJPE 60.5 on 3DPW-OCC vs PIP 97.8</td>
-</tr>
-<tr>
-<td>TIC <span class="citation"
-data-cites="zuo_transformer_2025">(Zuo et al. 2025)</span></td>
-<td>2025</td>
-<td>6</td>
-<td>calib.</td>
-<td>&lt;1</td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
-<td>drop-in calib. preprocessor; "put on and use"; no T-pose; orient.
-only<a href="#fn4" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>4</sup></a></td>
-</tr>
-<tr>
-<td>MagShield <span class="citation"
-data-cites="shao_magshield_2025">(Shao et al. 2025)</span></td>
-<td>2025</td>
-<td>6</td>
-<td>calib.</td>
-<td>2</td>
-<td> - </td>
-<td> - </td>
-<td> - </td>
-<td>yaw-only mag. correction<a href="#fn4" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>4</sup></a>; pairs with
-PNP/DynaIP</td>
 </tr>
 <tr>
 <td>BaroPoser <span class="citation"
 data-cites="zhang_baroposer_2025">(Zhang et al. 2025)</span></td>
 <td>2025</td>
-<td>2+baro</td>
-<td>K+T</td>
-<td>33</td>
-<td>104 (DIP)</td>
-<td> - </td>
-<td> - </td>
-<td>smartwatch+phone; barometer breaks flat-ground assumption</td>
+<td>2, barometers</td>
+<td>DIP-IMU</td>
+<td>85.7</td>
+<td>-</td>
 </tr>
 <tr>
-<td>GlobalPose <span class="citation"
-data-cites="yi_improving_2025">(Yi et al. 2025)</span></td>
-<td>2025</td>
+<td>PNP <span class="citation" data-cites="yi_physical_2024">(Yi et al.
+2024)</span></td>
+<td>2024</td>
 <td>6</td>
-<td>K+T+F</td>
-<td> - </td>
-<td>47 (TC)</td>
-<td> - </td>
-<td> - </td>
-<td>multi-contact (hands/knees) physics; 4.7% drift over 20-min
-sequences</td>
+<td>TotalCapture</td>
+<td>49</td>
+<td>-</td>
 </tr>
 <tr>
-<td>Group Inertial Poser (GIP)
-<span class="citation" data-cites="xue_group_2025">(Xue et al.
-2025)</span></td>
+<td>DiffCap <span class="citation" data-cites="pan_diffcap_2025">(Pan et
+al. 2025)</span></td>
 <td>2025</td>
-<td>12+UWB</td>
-<td>K+T
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>=2)</td>
-<td> - </td>
-<td>119 (GIP)</td>
-<td> - </td>
-<td> - </td>
-<td>first 2-person sparse-IMU; inter-person UWB anchors;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">N\geq3</annotation></semantics></math>
-unbenchmarked</td>
+<td>6, camera</td>
+<td>TotalCapture</td>
+<td>46.2</td>
+<td>320</td>
+</tr>
+<tr>
+<td>DiffCap <span class="citation" data-cites="pan_diffcap_2025">(Pan et
+al. 2025)</span></td>
+<td>2025</td>
+<td>6, camera</td>
+<td>AIST++</td>
+<td>31</td>
+<td>320</td>
+</tr>
+<tr>
+<td>Ultra Inertial Poser <span class="citation"
+data-cites="armani_ultra_2024">(Armani et al. 2024)</span></td>
+<td>2024</td>
+<td>6, UWB</td>
+<td>UIP-DB</td>
+<td>107</td>
+<td>-</td>
 </tr>
 </tbody>
 </table></div>
-<p>The leaderboard reads in three method families, each defined by a
-different relaxation of an upstream assumption. The <strong>Yi-lab pose
-cascade</strong> (DIP
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-TransPose
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-PIP
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-PNP
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-GlobalPose) is the dominant inheritance line: each generation lifts one
-assumption while preserving the canonical 6-IMU wrists/shins/head/pelvis
-placement and the three-LSTM leaf-to-position-to-rotation backbone.
-TransPose reduced jitter to a level usable in graphics pipelines,
-roughly 19-fold below DIP; PIP added the dual-PD quadratic-program
-physics layer that makes the recovered motion satisfy an equation of
-motion and pushed end-to-end latency from 94 ms down to 16 ms; PNP fixed
-the inertial-frame assumption at the input stage, with biggest gains
-exactly where pelvis acceleration is largest (running, jumping);
-GlobalPose generalised contact to arbitrary joints, enabling stairs,
-sitting, and handstands without scene priors. <u>The recurring failure
-mode across this entire line is the flat-ground assumption, inherited
-from TransPose's supporting-foot FK integrator, that GlobalPose only
-partially relaxes.</u><a href="#fn2" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>2</sup></a></p>
-<p>The <strong>fusion family</strong> (DiffCap, BaroPoser, UIP, GIP)
-breaks one of three IMU-only limitations by adding an exogenous
-modality. DiffCap adds a monocular camera and uses diffusion to absorb
-occlusion at the sequence level; its 17.4 mm MPJPE advantage on 3DPW-OCC
-over the previous best fusion method (60.5 against RobustCap's 77.9) is
-occlusion-specific and shrinks to 2.5 mm on clean TotalCapture (46.2
-against 48.7) <span class="citation" data-cites="pan_diffcap_2025">(Pan
-et al. 2025)</span>, so the modality matters more than the diffusion.
-BaroPoser adds barometric pressure from a smartwatch plus phone and is
-the first IMC method to estimate vertical translation on stairs without
-a learned height prior. Ultra Inertial Poser adds peer-to-peer UWB
-ranging between body-worn nodes and reduces jitter by roughly 97% via
-smoothly-varying distance constraints, while remaining anchor-free (and
-therefore unable to recover absolute world coordinates<a href="#fn3" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>3</sup></a>).
-Group Inertial Poser extends the same UWB principle across persons and
-is the first synchronised two-person sparse-IMU system;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">N\geq3</annotation></semantics></math>
-compounding occlusion is unbenchmarked.</p>
-<p>The <strong>calibration and robustness sidecar</strong> (TIC,
-MagShield, Loose Inertial Poser) is a pre-processing layer rather than a
-pose estimator: TIC drops T-pose calibration and operates as a
-transformer-based implicit calibrator over a sliding window; MagShield
-gates magnetometer corrections under detected magnetic disturbance and
-is yaw-only by construction (since gravity already constrains roll and
-pitch<a href="#fn4" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>4</sup></a>); Loose Inertial Poser models
-secondary-motion offsets between garment and body so that the static
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mrow><mi>B</mi><mi>S</mi></mrow></msub><annotation encoding="application/x-tex">R_{BS}</annotation></semantics></math>
-calibration assumption can be relaxed for everyday clothing. These three
-are <strong>complementary</strong> (TIC corrects calibration drift,
-MagShield corrects magnetic interference, LIP corrects garment offset)
-and are commonly stacked as parallel preprocessors before a downstream
-PIP/PNP/DynaIP pose estimator. Cross-paper number comparison is unsafe<a
-href="#fn10" class="footnote-ref" id="fnref10"
-role="doc-noteref"><sup>10</sup></a>; within-paper ablations are the
-reliable signal.</p>
-<h2 class="blog-refs-title">References</h2>
+<p>Much of the progress since TransPose does not show in this error.
+Feet stay on the ground, the path follows the stairs, and the sensors
+work without a T-pose. The place of the body in the world is still the
+weakest part. Barometer, radio and camera help there, because a height,
+a distance or an image does not have to be integrated.</p>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
 <div id="ref-armani_ultra_2024" class="csl-entry" role="listitem">
@@ -497,41 +393,15 @@ June, 2209-19. <a
 href="https://doi.org/10.1109/CVPR52733.2024.00215">https://doi.org/10.1109/CVPR52733.2024.00215</a>.
 </div>
 </div>
-<section id="footnotes" class="footnotes footnotes-end-of-document"
-role="doc-endnotes">
-<hr />
-<ol>
-<li id="fn1"><p><em>Cross-paper number caveat</em>. Methods are
-benchmarked on different datasets (DIP-IMU, TotalCapture, AIST++, AMASS,
-UIP-DB, GIP-DB, MagIMU), splits, and synchronisation conventions, and on
-online or offline settings that the tables do not always separate. The
-leaderboard values were recompiled from each paper's primary reported
-configuration and are not all on the same set. Ranking by raw MPJPE
-across rows is unsafe; ranking within a method's published comparison is
-reliable.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p><em>Flat-ground assumption</em>. PIP-lineage methods
-(TransPose, PIP, PNP, GlobalPose) enforce contact through a horizontal
-ground plane at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z=0</annotation></semantics></math>;
-stairs, ramps, and uneven terrain violate the constraint and produce
-sliding or penetration. BaroPoser breaks the assumption explicitly via
-barometric height; GlobalPose admits arbitrary contact joints; the rest
-of the family inherits the limitation.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn3"><p><em>No absolute world coordinates</em>. Without external
-anchors (UWB infrastructure, optical, GPS), sparse-IMU systems recover
-body-relative pose plus relative trajectory only; absolute global
-position drifts unboundedly. UIP and GIP report inter-sensor and
-inter-person distances as relative anchors, not absolute frames.<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn4"><p><em>Yaw-axis magnetometer drift</em>. Roll and pitch are
-observable from gravity (accelerometer); yaw drifts through gyroscope
-bias and magnetic interference. Most degradations cluster on yaw, which
-is why MagShield's correction is 1D (yaw-only) and why TIC reports
-orientation rather than full pose error.<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-</ol>
-</section>
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

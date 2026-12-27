@@ -4,10 +4,26 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="description" content="Name-based class/function registries plus a recursive factory that builds object graphs from JSON-friendly {type, repo, data, meta} envelopes." />
+        
         <title>registry-pattern - Adnan Harun Dogan</title>
         <link rel="stylesheet" href="../../assets/css/vendor.css" />
-        <link rel="stylesheet" href="../../assets/css/style.css?v=a03a261c" />
+        <link rel="stylesheet" href="../../assets/css/style.css?v=1d4eaa78" />
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
+        <script>
+            window.MathJax = {
+                tex: { tags: "ams" },
+                startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => {
+                    // for a reader view, which drops what has "menu" in its class name
+                    // and has no numbered row of an equation, only plain ones
+                    document.querySelectorAll("mjx-container").forEach((e) => { e.className = "MathJax"; });
+                    document.querySelectorAll("mlabeledtr").forEach((e) => {
+                        const row = document.createElementNS(e.namespaceURI, "mtr");
+                        row.append(...Array.from(e.children).slice(1), e.children[0]);
+                        e.replaceWith(row);
+                    });
+                }) },
+            };
+        </script>
         <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
     </head>
     <body>
@@ -25,12 +41,13 @@
                 <i class="fas fa-moon"></i>
             </button>
         </nav>
-        <div class="blog-page project-page">
-            <a href="../../blogs/index.html#selected-repos" class="blog-back">&larr; Open source</a>
+        <article class="blog-page project-page">
+            <div class="page-top"><a href="../../blogs/index.html#selected-repos" class="blog-back">&larr; Open source</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#example">Example</a><a href="#design">Design</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>registry-pattern</h1>
             <div class="blog-meta"><div class="work-tags"><span class="tech-badge" style="background:#3776AB"><i class="devicon-python-plain" aria-hidden="true"></i>Python</span><span class="tech-badge" style="background:#E92063"><svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Pydantic</title><path fill="currentColor" d="m23.826 17.316-4.23-5.866-6.847-9.496c-.348-.48-1.151-.48-1.497 0l-6.845 9.494-4.233 5.868a.925.925 0 0 0 .46 1.417l11.078 3.626h.002a.92.92 0 0 0 .572 0h.002l11.077-3.626c.28-.092.5-.31.59-.592a.916.916 0 0 0-.13-.825h.002ZM12.001 4.07l4.44 6.158-4.152-1.36c-.032-.01-.066-.008-.098-.016a.8.8 0 0 0-.096-.016c-.032-.004-.062-.016-.094-.016s-.062.012-.094.016a.74.74 0 0 0-.096.016c-.032.006-.066.006-.096.016L7.59 10.221l-.026.008 4.44-6.158h-.002Zm-6.273 8.7 4.834-1.583.516-.168v9.19L2.41 17.372l3.317-4.6Zm7.197 7.437V11.02l5.35 1.752 3.316 4.598-8.666 2.838Z"/></svg>Pydantic</span></div></div>
             
-            <div class="blog-body"><p>registry-pattern provides name-based registries for classes and functions plus a recursive factory that builds object graphs from JSON-friendly <code>{type, repo, data, meta}</code> envelopes.</p><h3>Example</h3><pre><code class="language-python">from registry import TypeRegistry, build, serialize
+            
+            <div class="blog-body"><p>registry-pattern provides name-based registries for classes and functions plus a recursive factory that builds object graphs from JSON-friendly <code>{type, repo, data, meta}</code> envelopes.</p><h3 id="example">Example<a class="heading-link" href="#example" aria-label="Link to this section"></a></h3><pre><code class="language-python">from registry import TypeRegistry, build, serialize
 import torch.nn as nn
 
 class ModelRegistry(TypeRegistry[nn.Module]):
@@ -43,15 +60,15 @@ class MLP(nn.Module):
         self.hidden = hidden
 
 model = build({&quot;type&quot;: &quot;MLP&quot;, &quot;data&quot;: {&quot;hidden&quot;: 256}})  # -&gt; MLP(hidden=256)
-env = serialize(model)                                   # -&gt; {type, data, meta}</code></pre><h3>How it works</h3><p>A <code>TypeRegistry</code> or <code>FunctionalRegistry</code> collects artifacts by name via the <code>register_artifact</code> decorator. <code>build()</code> consumes a <code>{type, repo, data, meta}</code> envelope, validates the data against the target&#x27;s signature with Pydantic, recurses on nested envelopes to assemble whole pipelines, and runs hooks; <code>serialize()</code> is the inverse, producing the same envelope for round-tripping. Registries are tree-shaped and pass <code>post_init</code> / <code>serialize_meta</code> (and <code>pre_call</code> / <code>post_call</code>) hooks down by inheritance, so a sub-registry can add validation or emit provenance into <code>meta</code>, with optional meters and reporters for observability. The core depends only on Pydantic and typing-extensions; published on PyPI as <code>registry-pattern</code>.</p></div>
+env = serialize(model)                                   # -&gt; {type, data, meta}</code></pre><h3 id="design">Design<a class="heading-link" href="#design" aria-label="Link to this section"></a></h3><p>A <code>TypeRegistry</code> or <code>FunctionalRegistry</code> collects artifacts by name via the <code>register_artifact</code> decorator. <code>build()</code> consumes a <code>{type, repo, data, meta}</code> envelope, validates the data against the target&#x27;s signature with Pydantic, recurses on nested envelopes to assemble whole pipelines, and runs hooks; <code>serialize()</code> is the inverse, producing the same envelope for round-tripping. Registries are tree-shaped and pass <code>post_init</code> / <code>serialize_meta</code> (and <code>pre_call</code> / <code>post_call</code>) hooks down by inheritance, so a sub-registry can add validation or emit provenance into <code>meta</code>, with optional meters and reporters for observability. The core depends only on Pydantic and typing-extensions; published on PyPI as <code>registry-pattern</code>.</p></div>
             <div class="publication-links"><a href="https://github.com/adnanhd/registry-pattern" class="pub-link" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-        </div>
+        </article>
         <footer>
             <p>&copy; 2026 Adnan Harun Doğan. All rights reserved.</p>
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js"></script>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

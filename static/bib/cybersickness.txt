@@ -1,0 +1,9 @@
+@misc{demirel2025subjectivitycontinuouscybersicknessdetection,
+      title={Beyond Subjectivity: Continuous Cybersickness Detection Using EEG-based Multitaper Spectrum Estimation}, 
+      author={Berken Utku Demirel and Adnan Harun Dogan and Juliete Rossie and Max Moebus and Christian Holz},
+      year={2025},
+      eprint={2503.22024},
+      archivePrefix={arXiv},
+      primaryClass={cs.HC},
+      url={https://arxiv.org/abs/2503.22024}, 
+}

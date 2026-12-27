@@ -11,11 +11,11 @@
         <meta property="og:title" content="Probabilistic Deep Learning Foundations: Tractability versus Generality" />
         <meta property="og:description" content="Exact inference under structural constraints, why neural generality breeds intractability, and approximation as a necessity." />
         <meta property="og:url" content="https://adnanhd.github.io/blogs/probabilistic-dl-foundations/" />
-        <meta property="og:image" content="https://adnanhd.github.io/blogs/probabilistic-dl-foundations/og-image.png" />
+        <meta property="og:image" content="https://adnanhd.github.io/assets/img/profile.jpeg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Probabilistic Deep Learning Foundations: Tractability versus Generality" />
         <meta name="twitter:description" content="Exact inference under structural constraints, why neural generality breeds intractability, and approximation as a necessity." />
-        <meta name="twitter:image" content="https://adnanhd.github.io/blogs/probabilistic-dl-foundations/og-image.png" />
+        <meta name="twitter:image" content="https://adnanhd.github.io/assets/img/profile.jpeg" />
         <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -23,7 +23,7 @@
   "headline": "Probabilistic Deep Learning Foundations: Tractability versus Generality",
   "description": "Exact inference under structural constraints, why neural generality breeds intractability, and approximation as a necessity.",
   "url": "https://adnanhd.github.io/blogs/probabilistic-dl-foundations/",
-  "image": "https://adnanhd.github.io/blogs/probabilistic-dl-foundations/og-image.png",
+  "image": "https://adnanhd.github.io/assets/img/profile.jpeg",
   "author": {
     "@type": "Person",
     "name": "Adnan Harun Dogan",
@@ -42,485 +42,245 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#exact-inference">Exact inference</a><a href="#networks-inside-the-model">Networks inside the model</a><a href="#the-evidence-lower-bound">The evidence lower bound</a><a href="#models-without-a-normaliser">Models without a normaliser</a><a href="#accuracy-on-mnist">Accuracy on MNIST</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Probabilistic Deep Learning Foundations: Tractability versus Generality</h1>
             <div class="blog-meta">Exact inference, intractability, and approximation</div>
             <article class="blog-body">
-<blockquote>
-<p><strong>Thesis.</strong> Probabilistic inference cannot be separated
-from the learning algorithm and its scalability constraints. Classical
-graphical models (HMMs, Kalman filters, LDA) solve inference exactly,
-but only for special structures. When neural networks are used as model
-components, structural constraints dissolve and inference becomes
-intractable. That intractability is not a side-effect to be engineered
-away: it is the organizing pressure that forces variational objectives
-(the ELBO), approximate inference families (amortized encoders, score
-matching), and ultimately changes what "inference" even means. The field
-did not merely apply neural nets to probabilistic models; intractability
-reshaped the objectives and the notion of inference itself.</p>
-</blockquote>
-<p>The four families below follow the arc that pressure created:
-exact-but-structured (classical graphical models);
-general-but-intractable (neural model components);
-approximation-as-necessity (ELBO, variational families, score matching);
-and new objectives and meanings (amortized inference, implicit models,
-denoising) (Figure <a href="#fig:inference-tractability-landscape">1</a>).</p>
-<h3 id="exact-inference-under-structural-constraints">Exact Inference
-under Structural Constraints</h3>
-<p><u>The Bayesian formalism was systematized for data analysis by</u>
-<span class="citation" data-cites="gelman_bda_2013">(Gelman et al. 2013
-Ch 1-2)</span>, building on a philosophical foundation laid out by <span
-class="citation" data-cites="jaynes_probability_2003">(Jaynes
-2003)</span> that frames probability as extended logic rather than as
-long-run frequency. The contemporary pedagogical synthesis is <span
-class="citation" data-cites="murphy_pml_intro_2022">(Murphy 2022 Ch
-4-5)</span>, which unifies frequentist maximum-likelihood, MAP
-estimation, and fully Bayesian inference within a single
-probabilistic-graphical-model vocabulary. Earlier textbook treatments
-include <span class="citation" data-cites="bishop_prml_2006">(Bishop
-2006)</span> and <span class="citation"
-data-cites="mackay_itila_2003">(MacKay 2003)</span>; the latter is
-notable for weaving Bayesian inference, information theory, and coding
-theory into a single narrative.</p>
-<p><u>Structured probabilistic modeling was codified in</u> <span
-class="citation" data-cites="koller_friedman_pgm_2009">(Koller and
-Friedman 2009)</span>, which remains the canonical reference for
-directed and undirected graphical models, exact inference (variable
-elimination, junction trees), approximate inference (loopy belief
-propagation, MCMC), and learning. The dominant classical latent-variable
-models preceding deep learning are hidden Markov models, systematized
-for speech recognition by <span class="citation"
-data-cites="rabiner_hmm_1989">(Rabiner 1989)</span>; linear-Gaussian
-state-space models, introduced by <span class="citation"
-data-cites="kalman_1960">(Kalman 1960)</span> for linear filtering and
-control; and latent Dirichlet allocation, developed for document topic
-modeling by <span class="citation"
-data-cites="blei_ng_jordan_lda_2003">(Blei et al. 2003)</span>.
-Discriminative structured prediction is represented by conditional
-random fields <span class="citation"
-data-cites="lafferty_crf_2001">(Lafferty et al. 2001)</span>, which
-sidestep the locally-normalized exposure-bias issue of maximum-entropy
-Markov models.</p>
-<p>What these models share is a structural assumption that makes the
-posterior integral tractable: the chain topology for HMMs and Kalman
-filters (enabling forward-backward and Kalman recursion), and
-Dirichlet-Multinomial conjugacy for LDA (enabling closed-form
-coordinate-ascent VI). The inference algorithm and the model structure
-are inseparable. This inseparability is the constraint that the
-neural-network era dissolves, and that dissolution is what forces the
-rest of the arc.</p>
-<h3 id="neural-generality-and-the-emergence-of-intractability">Neural
-Generality and the Emergence of Intractability</h3>
-<p><u>The bridge from classical Bayesian statistics to neural networks
-was built in the early 1990s.</u> <span class="citation"
-data-cites="mackay1992practical">(MacKay 1992)</span> introduced the
-Laplace-approximation evidence framework, showing that weight-decay
-regularization has a principled Bayesian interpretation and that
-hyperparameters such as decay constants can themselves be optimized by
-maximizing the marginal likelihood. <span class="citation"
-data-cites="neal_bayesian_1996">(Neal 1996)</span> extended this to
-full-posterior inference via Hamiltonian Monte Carlo and, in the same
-monograph, proved that a one-hidden-layer network with Gaussian weights
-converges to a Gaussian process in the infinite-width limit. This result
-anchors the modern NNGP/NTK literature and is revisited in the
-Bayesian-deep-learning part of this book.</p>
-<p>The problem is visible immediately in MacKay's and Neal's settings:
-the posterior over neural-network weights is no longer Gaussian, the
-Hessian is no longer positive-definite by construction, and the marginal
-likelihood integral
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">𝒟</mi><mo>∣</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mi>d</mi><mi>θ</mi></mrow><annotation encoding="application/x-tex">\int p(\mathcal{D} \mid \theta) p(\theta) d\theta</annotation></semantics></math>
-has no closed form for nonlinear activation functions. MacKay used the
-Laplace approximation as a stand-in; Neal used HMC on networks with at
-most a few hundred parameters. Neither scales to modern architectures.
-Generality was purchased at the exact price of tractability, and what
-followed was a decades-long search for the right currency with which to
-pay that price.</p>
-<p>Deep variants of the classical graphical-model archetypes (deep
-belief networks <span class="citation"
-data-cites="hinton_dbn_2006">(Hinton et al. 2006)</span>, deep Boltzmann
-machines <span class="citation"
+<p>A probabilistic model describes how hidden quantities produce the
+data we see. To use it, we have to go the other way and compute how
+likely each value of the hidden quantities is, given the data. That step
+is called inference. For a small group of models it can be done exactly,
+with a short recursion. Once a neural network connects the hidden
+quantities to the data, or to each other, an exact answer is in general
+out of reach. Most of probabilistic deep learning consists of methods
+that work without one.</p>
+<h2 id="exact-inference">Exact inference<a class="heading-link" href="#exact-inference" aria-label="Link to this section"></a></h2>
+<p>Bayes' rule gives the distribution of a hidden quantity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+after seeing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+the posterior, as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x \mid z)\,p(z)</annotation></semantics></math>
+divided by the evidence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x)</annotation></semantics></math>.
+The numerator is easy. The evidence adds up the numerator over every
+possible
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+and there are usually far too many of them.</p>
+<p>The classical models are built so that this sum stays manageable. A
+hidden Markov model (HMM) <span class="citation"
+data-cites="rabiner_hmm_1989">(Rabiner 1989)</span> with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+states has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>K</mi><mi>T</mi></msup><annotation encoding="application/x-tex">K^T</annotation></semantics></math>
+possible state sequences of length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>.
+But each state depends only on the one before it, so the
+forward-backward algorithm can pass partial sums along the chain and
+finish in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><msup><mi>K</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(TK^2)</annotation></semantics></math>
+steps. The Kalman filter <span class="citation"
+data-cites="kalman_1960">(Kalman 1960)</span> does the same for
+continuous states. All its relations are linear and all its noise is
+Gaussian, so every posterior is again a Gaussian, and the filter only
+has to update a mean and a covariance. The conditional random field
+(CRF) <span class="citation" data-cites="lafferty_crf_2001">(Lafferty et
+al. 2001)</span> keeps the chain and uses it to label a sequence, for
+example with parts of speech.</p>
+<p>Latent Dirichlet allocation <span class="citation"
+data-cites="blei_ng_jordan_lda_2003">(Blei et al. 2003)</span>, the
+topic model for documents, already lies just outside this group. Its
+distributions are chosen so that each hidden variable has a simple
+posterior when the others are known, but all of them together do not.
+Its authors had to approximate, and the simple individual posteriors
+made the approximation cheap. In every one of these models the algorithm
+follows from the structure, and a change to the structure can make it
+useless.</p>
+<h2 id="networks-inside-the-model">Networks inside the model<a class="heading-link" href="#networks-inside-the-model" aria-label="Link to this section"></a></h2>
+<p><span class="citation" data-cites="mackay1992practical">MacKay
+(1992)</span> and <span class="citation"
+data-cites="neal_bayesian_1996">Neal (1996)</span> ran into this in the
+1990s, when they treated the weights of a neural network as the hidden
+quantity. The evidence is now an integral over all weights, and a
+nonlinear activation function leaves it without a closed form. MacKay
+replaced the posterior by a Gaussian centred on the trained weights,
+which is known as the Laplace approximation. It was enough to choose the
+strength of weight decay from the training data alone. Neal drew samples
+from the true posterior with Hamiltonian Monte Carlo, a method that
+follows the gradient of the posterior to make long moves, but only for
+networks of at most a few hundred weights.</p>
+<p>The same thing happened wherever a network took over a hand-made part
+of a model. In a restricted Boltzmann machine, one layer of visible
+units is connected to one layer of hidden units, and either layer can be
+sampled in a single step when the other is fixed. The deep Boltzmann
+machine (DBM) <span class="citation"
 data-cites="salakhutdinov_dbm_2009">(Salakhutdinov and Hinton
-2009)</span>, and structured-prediction energy networks, SPENs, <span
-class="citation" data-cites="belanger_spen_2016">(Belanger and McCallum
-2016)</span>) encountered the same barrier. Replacing the compatibility
-function of a CRF with a neural energy (SPEN) makes exact
-partition-function computation intractable; the SPEN performs inference
-by gradient descent on the energy instead. Replacing the Gaussian
-emissions of an RBM with deeper nonlinear layers (DBM) destroys the
-bipartite block-Gibbs tractability and forces mean-field variational
-approximations for the positive phase. In each case the neural component
-was the source of generality and the source of intractability
-simultaneously.</p>
-<h3
-id="approximation-as-necessity-elbo-variational-families-score-matching">Approximation
-as Necessity: ELBO, Variational Families, Score Matching</h3>
-<p><u>The unifying response to intractability was the evidence lower
-bound.</u> <span class="citation"
-data-cites="dempster_em_1977">(Dempster et al. 1977)</span> unified a
-scattered collection of iterative maximum-likelihood procedures (the
-Baum-Welch algorithm for hidden Markov models, Lindley and Smith's
-variance-component estimation, Hartley's incomplete-data MLE) under a
-single expectation-maximization (EM) scheme and proved monotone ascent
-of the incomplete-data log-likelihood. <span class="citation"
-data-cites="neal_hinton_em_1998">(Neal and Hinton 1998)</span>
-subsequently recast EM as coordinate ascent on a free-energy
-functional:</p>
-<p><span class="blog-math" id="eq:rw-elbo"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>∣</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mi mathvariant="double-struck">ℍ</mi><mo stretchy="false" form="prefix">[</mo><mi>q</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>x</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
-\label{eq:rw-elbo}
+2009)</span> stacks more hidden layers on top. Now the hidden units
+depend on each other, and the posterior has to be approximated by one
+that treats them as independent. A structured prediction energy network
+<span class="citation" data-cites="belanger_spen_2016">(Belanger and
+McCallum 2016)</span> replaces the score function of a CRF by a deep
+network. It can express relations between labels that no chain can, but
+it can no longer sum over all labelings, so it searches for a good one
+by gradient descent.</p>
+<h2 id="the-evidence-lower-bound">The evidence lower bound<a class="heading-link" href="#the-evidence-lower-bound" aria-label="Link to this section"></a></h2>
+<p>The most common answer is older than deep learning. The EM algorithm
+<span class="citation" data-cites="dempster_em_1977">(Dempster et al.
+1977)</span> fits a model with hidden variables in two alternating
+steps: compute the posterior of the hidden variables, then update the
+parameters as if that posterior were the truth. <span class="citation"
+data-cites="neal_hinton_em_1998">Neal and Hinton (1998)</span> noticed
+that both steps increase one and the same function,</p>
+<p><span class="blog-math" id="eq:elbo"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>∣</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mi mathvariant="double-struck">ℍ</mi><mo stretchy="false" form="prefix">[</mo><mi>q</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>x</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:elbo}
 F(q, \theta) = \mathbb{E}_{q(z)}[\log p(x, z \mid \theta)] + \mathbb{H}[q] = \log p(x \mid \theta) - \mathrm{KL}(q(z) \,\|\, p(z \mid x, \theta)),
 \end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
-<p>which is tight when
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+are the parameters,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
-equals the true posterior and is a lower bound on the log-evidence
-otherwise. This free-energy lens subsumes wake-sleep <span
-class="citation" data-cites="hinton_wake_sleep_1995">(Hinton et al.
-1995)</span>, variational Bayes <span class="citation"
-data-cites="attias_variational_1999">(Attias 1999)</span>, mean-field VI
-for graphical models <span class="citation"
-data-cites="jordan1999introduction">(Jordan et al. 1999)</span>, and the
-review of modern variational methods in <span class="citation"
-data-cites="blei2017variational">(Blei et al. 2017)</span>. The ELBO is
-not merely one of many inference techniques; it is the universal
-surrogate that becomes necessary precisely when the posterior integral
-in Bayes' theorem has no closed form.</p>
-<p><u>A parallel response to the partition-function problem in
-undirected models is score matching.</u> <span class="citation"
-data-cites="hyvarinen_score_2005">(Hyvärinen 2005)</span> proposed
-minimizing the expected squared difference between the model score
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><mi>x</mi></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\nabla_x \log p_\theta(x)</annotation></semantics></math>
-and the data score, so bypassing the partition function entirely:</p>
-<p><span class="blog-math" id="eq:rw-score-matching"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><msub><mi>p</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow></msub></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false" form="postfix">∥</mo><msub><mi>∇</mi><mi>x</mi></msub><mi mathvariant="normal">log</mi><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mo>+</mo><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false" form="prefix">(</mo><msubsup><mi>∇</mi><mi>x</mi><mn>2</mn></msubsup><mi mathvariant="normal">log</mi><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}
-\label{eq:rw-score-matching}
-J(\theta) = \mathbb{E}_{p_{\mathrm{data}}}\!\left[\tfrac{1}{2}\|\nabla_x \log p_\theta(x)\|^2 + \mathrm{tr}(\nabla_x^2 \log p_\theta(x))\right].
-\end{equation}</annotation></semantics></math><span class="blog-eq-num">(2)</span></span></p>
-<p>The minimizer of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">J(\theta)</annotation></semantics></math>
-equals the true model score under the data distribution whenever
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">p_\theta</annotation></semantics></math>
-and the data density share support, with no requirement to compute or
-approximate
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Z(\theta)</annotation></semantics></math>.
-Score matching is the direct conceptual ancestor of denoising score
-matching and modern diffusion generative models, which train a neural
-score network
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><msub><mi>∇</mi><mi>x</mi></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s_\theta(x) \approx \nabla_x \log p(x)</annotation></semantics></math>
-by denoising rather than by evaluating the partition-function
-gradient.</p>
-<h3 id="new-objectives-and-new-meanings-of-inference">New Objectives and
-New Meanings of Inference</h3>
-<p><u>The ELBO and score matching do not merely approximate classical
-inference; they change its meaning.</u> In the amortized variational
-inference (VAE) framework of <span class="citation"
-data-cites="kingma_vae_2014">(Kingma and Welling 2014)</span>, the
-E-step of EM is replaced by a neural encoder
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\phi(z \mid x)</annotation></semantics></math>
-that outputs variational parameters in a single forward pass, shared
-across all data points. Inference is no longer per-datum optimization;
-it is a function learned jointly with the model. The meaning of
-"posterior" shifts from "the exact posterior under this model" to "the
-variational approximation that maximizes the ELBO under this encoder
-family." These are not the same object, and the amortization gap (the
-residual optimality gap between the amortized
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\phi(z \mid x)</annotation></semantics></math>
-and the per-datum optimal
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>q</mi><mo>⋆</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q^\star(z)</annotation></semantics></math>)
-is a concrete measure of how far the new definition departs from the old
-one.</p>
-<p>Score-based implicit models make the departure more radical. When a
-model is defined only through its score function
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>∇</mi><mi>x</mi></msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s_\theta(x) = \nabla_x \log p_\theta(x)</annotation></semantics></math>,
-there is no explicit density, no partition function, and no marginal
-likelihood to lower-bound. The concept of "inference" in this setting
-refers to sampling via Langevin dynamics
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><mi>ϵ</mi><msub><mi>s</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msqrt><mrow><mn>2</mn><mi>ϵ</mi></mrow></msqrt><mspace width="0.167em"></mspace><msub><mi>ξ</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">x_{t+1} = x_t + \epsilon s_\theta(x_t) + \sqrt{2\epsilon}\, \xi_t</annotation></semantics></math>
-rather than computing a posterior. The model family, the inference
-procedure, and the training objective are inseparable in a way that has
-no counterpart in the classical graphical-model view.</p>
-<p><u>The comparison summarized below shows that by the mid-2010s purely
-discriminative deep classifiers had displaced generative pretraining on
-the large image benchmarks</u> <span class="citation"
-data-cites="krizhevsky_alexnet_2012">(Krizhevsky et al. 2012)</span>,
-though generative and structured models retained advantages in
-small-data, interpretable, and structured-output settings that motivate
-the renewed interest in probabilistic deep learning covered in the
-remainder of this book.</p>
-<h3
-id="inference-tractability-vs-model-generality-the-landscape">Inference
-Tractability vs Model Generality: The Landscape</h3>
-<figure id="fig:inference-tractability-landscape">
-<img src="figures/inference-tractability-landscape.svg" />
-<figcaption><span class="blog-label">Figure 1.</span> Probabilistic model families placed by generality
-(horizontal) and by how their inference is done (vertical): exact
-(green), deterministic approximation (blue), stochastic or implicit
-(orange). Arrows mark the two transitions traced in the
-text.</figcaption>
-</figure>
-<h3
-id="state-of-the-art-table-inference-mechanisms-across-model-families">State-of-the-Art
-Table: Inference Mechanisms Across Model Families</h3>
-<div class="blog-table"><table id="tbl:prob-foundations-sota">
-<caption><span class="blog-label">Table 1.</span> Model families in the order of the exact-to-approximate arc.
-Sources: HMM <span class="citation"
-data-cites="rabiner_hmm_1989">(Rabiner 1989)</span>; Kalman <span
-class="citation" data-cites="kalman_1960">(Kalman 1960)</span>; LDA
-<span class="citation" data-cites="blei_ng_jordan_lda_2003">(Blei et al.
-2003)</span>; CRF <span class="citation"
-data-cites="lafferty_crf_2001">(Lafferty et al. 2001)</span>; MacKay BNN
-<span class="citation" data-cites="mackay1992practical">(MacKay
-1992)</span>; Neal HMC BNN <span class="citation"
-data-cites="neal_bayesian_1996">(Neal 1996)</span>; DBM <span
-class="citation" data-cites="salakhutdinov_dbm_2009">(Salakhutdinov and
-Hinton 2009)</span>; SPEN <span class="citation"
-data-cites="belanger_spen_2016">(Belanger and McCallum 2016)</span>; VAE
-<span class="citation" data-cites="kingma_vae_2014">(Kingma and Welling
-2014)</span>; score matching <span class="citation"
-data-cites="hyvarinen_score_2005">(Hyvärinen 2005)</span>.</caption>
+is any distribution over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="double-struck">ℍ</mi><annotation encoding="application/x-tex">\mathbb{H}</annotation></semantics></math>
+is its entropy, and KL is the Kullback-Leibler divergence, which is zero
+when its two arguments are equal and positive otherwise. The right side
+of Eq. <a href="#eq:elbo">1</a> shows that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+never exceeds the log evidence. Hence its present name, the evidence
+lower bound or ELBO. The left side shows that it can be computed without
+knowing the posterior. One may therefore pick a convenient family for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>,
+raise
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+as far as the family allows, and use the result in place of the
+posterior. This is variational inference <span class="citation"
+data-cites="jordan1999introduction">(Jordan et al. 1999)</span>. It
+turns an integral into an optimisation problem, and neural networks are
+trained by optimisation anyway.</p>
+<p>The classical version solves a separate optimisation for every data
+point. The variational autoencoder (VAE) <span class="citation"
+data-cites="kingma_vae_2014">(Kingma and Welling 2014)</span> trains a
+second network, the encoder, which looks at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+and returns the parameters of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+in one forward pass. Encoder and model are trained together on the ELBO,
+and the method scales to large datasets. It also adds an error of its
+own. For a given
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+the encoder's answer is in general worse than the one a separate
+optimisation would find, and the distance between the two is called the
+amortization gap.</p>
+<h2 id="models-without-a-normaliser">Models without a normaliser<a class="heading-link" href="#models-without-a-normaliser" aria-label="Link to this section"></a></h2>
+<p>A second answer avoids the sum altogether. Many models define a
+probability only up to a constant: the network gives a score to each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+and the scores have to be divided by their total
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+over all possible
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
+<span class="citation" data-cites="hyvarinen_score_2005">Hyvärinen
+(2005)</span> pointed out that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+disappears from the gradient of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log p(x)</annotation></semantics></math>
+with respect to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
+since it does not depend on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
+This gradient is called the score function. He trained models by
+matching it to the score function of the data, with an objective that
+needs neither
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+nor the unknown density of the data.</p>
+<p>Diffusion models descend from this idea. They learn the score
+function of noisy data with a network trained to remove the noise. To
+use such a model one starts from random noise and follows the learned
+gradient, adding a little fresh noise at each step, until a sample
+appears. Score matching bounds no evidence and computes no posterior.
+The word inference, when it is used for these models at all, means the
+drawing of samples.</p>
+<h2 id="accuracy-on-mnist">Accuracy on MNIST<a class="heading-link" href="#accuracy-on-mnist" aria-label="Link to this section"></a></h2>
+<p>The extra generality did not at first bring a clear gain in accuracy.
+Table <a href="#tbl:mnist">1</a> shows handwritten digit
+recognition, where generative models that were pretrained without labels
+and then fine-tuned stood level with a plain convolutional network. The
+lowest error in it belongs to a pretrained Boltzmann machine fine-tuned
+with dropout. LeNet-5 is the only one of the four that knows which
+pixels are neighbours, so it had an advantage the others lacked. The
+likelihood column gives the test negative log-likelihood, which is
+itself an estimate, because it contains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>.</p>
+<div class="blog-table"><table id="tbl:mnist">
+<caption><span class="blog-label">Table 1.</span> Test results of early deep models on MNIST</caption>
 <thead>
 <tr>
-<th>Model family</th>
-<th>Inference (exact/approx.)</th>
-<th>Approximation used</th>
-<th>Scalability</th>
-<th>Arc position</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>HMM</td>
-<td>Exact (forward-backward)</td>
-<td>None needed</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><msup><mi>K</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(TK^2)</annotation></semantics></math>;
-scales to hundreds of states</td>
-<td>Exact, chain-structured</td>
-</tr>
-<tr>
-<td>Kalman / linear-Gaussian</td>
-<td>Exact (Gaussian filter)</td>
-<td>None needed</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><msubsup><mi>d</mi><mi>z</mi><mn>3</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(Td_z^3)</annotation></semantics></math>;
-diagonal/low-rank variants</td>
-<td>Exact, linear-Gaussian</td>
-</tr>
-<tr>
-<td>LDA (mean-field VB)</td>
-<td>Approx. (variational)</td>
-<td>Mean-field ELBO; closed-form coord. asc.</td>
-<td>SVI <span class="citation" data-cites="hoffman2013svi">(Hoffman et
-al. 2013)</span> scales to millions of docs</td>
-<td>Approx., conjugate structure</td>
-</tr>
-<tr>
-<td>Linear-chain CRF</td>
-<td>Exact marginals
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Z(x)</annotation></semantics></math>)</td>
-<td>None for marginals; approx. for decoding</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><msup><mi>K</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(TK^2)</annotation></semantics></math>
-forward-backward</td>
-<td>Exact, discriminative</td>
-</tr>
-<tr>
-<td>MacKay Laplace BNN</td>
-<td>Approx. (Laplace)</td>
-<td>Second-order Taylor at MAP; GGN Hessian</td>
-<td>KFAC / last-layer approximation</td>
-<td>Approx., tractable at small scale</td>
-</tr>
-<tr>
-<td>Neal HMC BNN</td>
-<td>Stochastic
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≤</mo><annotation encoding="application/x-tex">\leq</annotation></semantics></math>
-MC err.)</td>
-<td>HMC trajectory; leapfrog integrator</td>
-<td>Run on networks of a few hundred weights</td>
-<td>Stochastic, exact in limit</td>
-</tr>
-<tr>
-<td>DBM + mean-field</td>
-<td>Approx. (mean-field + PCD)</td>
-<td>Factored Bernoulli MF; persistent chain</td>
-<td>Requires PCD; fragile training</td>
-<td>Approx. undirected</td>
-</tr>
-<tr>
-<td>SPEN</td>
-<td>Approx. (gradient descent)</td>
-<td>Gradient descent on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>;
-SSVM loss</td>
-<td>Scales in label-space dim., not seq. len</td>
-<td>Approx., neural energy</td>
-</tr>
-<tr>
-<td>VAE (amortized VI)</td>
-<td>Approx. (ELBO + encoder)</td>
-<td>Amortized
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\phi(z \mid x)</annotation></semantics></math>;
-reparam.</td>
-<td>Scales to large datasets / dim. latents</td>
-<td>Amortized, new meaning</td>
-</tr>
-<tr>
-<td>Score matching / EBM</td>
-<td>Implicit (no density)</td>
-<td>Score matching / NCE; Langevin sampling</td>
-<td>Scales via denoising (diffusion)</td>
-<td>Implicit, partition-free</td>
-</tr>
-</tbody>
-</table></div>
-<p>Exact inference is available only when graph topology (chain for
-HMM/Kalman/CRF) or algebraic structure (Gaussian-Gaussian,
-Dirichlet-Multinomial) provides closed-form posteriors (Table <a href="#tbl:prob-foundations-sota">1</a>);
-introducing a single neural component into any of these models destroys
-closure. The Laplace approximation (MacKay) and mean-field VI (LDA, DBM)
-are the two classical deterministic surrogates, differing in whether the
-posterior is approximated by a Gaussian at the mode or by a factorized
-product. Amortized inference (VAE) shifts the computational burden from
-per-datum optimization to an encoder training cost, paid once and
-amortized across all data. Score matching and diffusion models bypass
-the posterior concept entirely: inference is sampling, not density
-evaluation, and the training objective does not require
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log Z(\theta)</annotation></semantics></math>
-at any step. Each family responds to the limitation of the one before
-it.</p>
-<h3
-id="empirical-benchmark-classical-and-deep-models-on-mnist">Empirical
-Benchmark: Classical and Deep Models on MNIST</h3>
-<div class="blog-table"><table id="tbl:prob-foundations-benchmark">
-<caption><span class="blog-label">Table 2.</span> Each family's native task, MNIST test error and test negative
-log-likelihood in nats (an AIS-estimated bound); n/r: not reported.
-Sources: HMM <span class="citation"
-data-cites="rabiner_hmm_1989">(Rabiner 1989)</span>; Kalman <span
-class="citation" data-cites="kalman_1960">(Kalman 1960)</span>; LDA
-<span class="citation" data-cites="blei_ng_jordan_lda_2003">(Blei et al.
-2003)</span>; CRF <span class="citation"
-data-cites="lafferty_crf_2001">(Lafferty et al. 2001)</span>; DBN <span
-class="citation" data-cites="hinton_dbn_2006">(Hinton et al.
-2006)</span>; DBM <span class="citation"
-data-cites="salakhutdinov_dbm_2009">(Salakhutdinov and Hinton
-2009)</span>; SPEN <span class="citation"
-data-cites="belanger_spen_2016">(Belanger and McCallum 2016)</span>; DBM
-with dropout <span class="citation"
-data-cites="hinton_dropout_2012">(Hinton et al. 2012)</span>; CNN <span
-class="citation" data-cites="lecun_gradient_1998">(LeCun et al.
-1998)</span>. Only the CNN uses unpermuted images.</caption>
-<thead>
-<tr>
-<th>Model family</th>
+<th>Model</th>
 <th>Year</th>
-<th>Native task</th>
-<th>Test error</th>
+<th>Test error (%)</th>
 <th>NLL (nats)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>HMM (discrete-state, Gaussian obs.)</td>
-<td>1989</td>
-<td>Speech phoneme seq.</td>
-<td>n/r</td>
-<td>n/r</td>
+<td>LeNet-5 <span class="citation"
+data-cites="lecun_gradient_1998">(LeCun et al. 1998)</span></td>
+<td>1998</td>
+<td>0.95</td>
+<td>-</td>
 </tr>
 <tr>
-<td>Kalman filter (linear-Gaussian SSM)</td>
-<td>1960</td>
-<td>Control, tracking</td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>LDA (100 topics, batch VB)</td>
-<td>2003</td>
-<td>Text topic discovery</td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>Linear-chain CRF</td>
-<td>2001</td>
-<td>POS tagging, NER</td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>Deep Belief Net (500-500-2000)</td>
+<td>Deep belief net <span class="citation"
+data-cites="hinton_dbn_2006">(Hinton et al. 2006)</span></td>
 <td>2006</td>
-<td>Gen. digit model</td>
-<td>1.25 %</td>
-<td>86.22 (500-2000 DBN, greedy) <span class="citation"
-data-cites="salakhutdinov_murray_2008">(Salakhutdinov and Murray
-2008)</span></td>
+<td>1.25</td>
+<td>86.22<a href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a></td>
 </tr>
 <tr>
-<td>Deep Boltzmann Machine (500-1000)</td>
+<td>DBM <span class="citation"
+data-cites="salakhutdinov_dbm_2009">(Salakhutdinov and Hinton
+2009)</span></td>
 <td>2009</td>
-<td>Gen. digit model</td>
-<td>0.95 %</td>
+<td>0.95</td>
 <td>84.62</td>
 </tr>
 <tr>
-<td>SPEN (deep energy, gradient inference)</td>
-<td>2016</td>
-<td>Multi-label</td>
-<td>n/r</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>DBM + dropout fine-tuning</td>
+<td>DBM with dropout <span class="citation"
+data-cites="hinton_dropout_2012">(Hinton et al. 2012)</span></td>
 <td>2012</td>
-<td>Gen. pretrain + disc.</td>
-<td>0.79 %</td>
-<td>n/r</td>
-</tr>
-<tr>
-<td>CNN (LeNet-5)</td>
-<td>1998</td>
-<td>Discriminative</td>
-<td>0.95 %</td>
-<td>n/r</td>
+<td>0.79</td>
+<td>-</td>
 </tr>
 </tbody>
 </table></div>
-<p>The deep generative graphical models (DBN, DBM) reach competitive
-MNIST classification after up-down (DBN) and discriminative (DBM)
-fine-tuning (1.25 % and 0.95 % test error, Table <a href="#tbl:prob-foundations-benchmark">2</a>),
-and the lowest error, the 0.79 % of <span class="citation"
-data-cites="hinton_dropout_2012">(Hinton et al. 2012)</span>, was itself
-obtained by dropout fine-tuning of a generatively pretrained Boltzmann
-machine rather than by a network trained discriminatively from a random
-initialization. MNIST therefore does not record the discriminative turn.
-It records that on a small and nearly saturated benchmark the two
-traditions were hard to separate, which is why the argument had to be
-settled elsewhere, on larger image benchmarks <span class="citation"
-data-cites="krizhevsky_alexnet_2012">(Krizhevsky et al. 2012)</span>.
-The CRF-to-SPEN and HMM-to-DBM transitions are the same move in two
-settings: replace a hand-designed compatibility or energy function with
-a neural network, keeping the probabilistic semantics while gaining
-representational capacity. The classical latent-variable models (HMM,
-Kalman, LDA, CRF) target distinct problem shapes (time series, topic
-discovery, sequence labeling) and were never evaluated as MNIST
-classifiers.</p>
-<h2 class="blog-refs-title">References</h2>
+<p>Larger images settled the matter. In 2012 a convolutional network
+trained only to classify won on ImageNet by a wide margin <span
+class="citation" data-cites="krizhevsky_alexnet_2012">(Krizhevsky et al.
+2012)</span>, and generative pretraining went out of use for image
+classification. Probabilistic models kept their place where data are
+few, where the output has structure, or where a prediction is worth
+little without a statement of how certain it is.</p>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
-<div id="ref-attias_variational_1999" class="csl-entry" role="listitem">
-Attias, Hagai. 1999. <span>"Inferring Parameters and Structure of Latent
-Variable Models by Variational Bayes."</span> <em>UAI</em>, 21-30.
-</div>
 <div id="ref-belanger_spen_2016" class="csl-entry" role="listitem">
 Belanger, David, and Andrew McCallum. 2016. <span>"Structured Prediction
 Energy Networks."</span> <em>ICML</em>, 983-92.
-</div>
-<div id="ref-bishop_prml_2006" class="csl-entry" role="listitem">
-Bishop, Christopher M. 2006. <em>Pattern Recognition and Machine
-Learning</em>. Springer.
-</div>
-<div id="ref-blei2017variational" class="csl-entry" role="listitem">
-Blei, David M., Alp Kucukelbir, and Jon D. McAuliffe. 2017.
-<span>"Variational Inference: A Review for Statisticians."</span>
-<em>Journal of the American Statistical Association</em> 112 (518):
-859-77.
 </div>
 <div id="ref-blei_ng_jordan_lda_2003" class="csl-entry" role="listitem">
 Blei, David M., Andrew Y. Ng, and Michael I. Jordan. 2003. <span>"Latent
@@ -533,16 +293,6 @@ Likelihood from Incomplete Data via the EM Algorithm."</span>
 <em>Journal of the Royal Statistical Society, Series B</em> 39 (1):
 1-38.
 </div>
-<div id="ref-gelman_bda_2013" class="csl-entry" role="listitem">
-Gelman, Andrew, John B. Carlin, Hal S. Stern, David B. Dunson, Aki
-Vehtari, and Donald B. Rubin. 2013. <em>Bayesian Data Analysis</em>.
-Third. Chapman; Hall/CRC.
-</div>
-<div id="ref-hinton_wake_sleep_1995" class="csl-entry" role="listitem">
-Hinton, Geoffrey E., Peter Dayan, Brendan J. Frey, and Radford M. Neal.
-1995. <span>"The Wake-Sleep Algorithm for Unsupervised Neural
-Networks."</span> <em>Science</em> 268 (5214): 1158-61.
-</div>
 <div id="ref-hinton_dbn_2006" class="csl-entry" role="listitem">
 Hinton, Geoffrey E., Simon Osindero, and Yee-Whye Teh. 2006. <span>"A
 Fast Learning Algorithm for Deep Belief Nets."</span> <em>Neural
@@ -554,19 +304,10 @@ and Ruslan Salakhutdinov. 2012. <span>"Improving Neural Networks by
 Preventing Co-Adaptation of Feature Detectors."</span>
 <em>arXiv:1207.0580</em>.
 </div>
-<div id="ref-hoffman2013svi" class="csl-entry" role="listitem">
-Hoffman, Matthew D., David M. Blei, Chong Wang, and John Paisley. 2013.
-<span>"Stochastic Variational Inference."</span> <em>Journal of Machine
-Learning Research</em> 14 (1): 1303-47.
-</div>
 <div id="ref-hyvarinen_score_2005" class="csl-entry" role="listitem">
 Hyvärinen, Aapo. 2005. <span>"Estimation of Non-Normalized Statistical
 Models by Score Matching."</span> <em>Journal of Machine Learning
 Research</em> 6: 695-709.
-</div>
-<div id="ref-jaynes_probability_2003" class="csl-entry" role="listitem">
-Jaynes, E. T. 2003. <em>Probability Theory: The Logic of Science</em>.
-Edited by G. Larry Bretthorst. Cambridge University Press.
 </div>
 <div id="ref-jordan1999introduction" class="csl-entry" role="listitem">
 Jordan, Michael I., Zoubin Ghahramani, Tommi S. Jaakkola, and Lawrence
@@ -581,11 +322,6 @@ Prediction Problems."</span> <em>Journal of Basic Engineering</em> 82
 <div id="ref-kingma_vae_2014" class="csl-entry" role="listitem">
 Kingma, Diederik P., and Max Welling. 2014. <span>"Auto-Encoding
 Variational Bayes."</span> <em>ICLR</em>.
-</div>
-<div id="ref-koller_friedman_pgm_2009" class="csl-entry"
-role="listitem">
-Koller, Daphne, and Nir Friedman. 2009. <em>Probabilistic Graphical
-Models: Principles and Techniques</em>. MIT Press.
 </div>
 <div id="ref-krizhevsky_alexnet_2012" class="csl-entry" role="listitem">
 Krizhevsky, Alex, Ilya Sutskever, and Geoffrey E. Hinton. 2012.
@@ -608,15 +344,6 @@ href="https://doi.org/10.1109/5.726791">https://doi.org/10.1109/5.726791</a>.
 MacKay, David J. C. 1992. <span>"A Practical Bayesian Framework for
 Backpropagation Networks."</span> <em>Neural Computation</em> 4 (3):
 448-72.
-</div>
-<div id="ref-mackay_itila_2003" class="csl-entry" role="listitem">
-MacKay, David J. C. 2003. <em>Information Theory, Inference, and
-Learning Algorithms</em>. Cambridge University Press.
-</div>
-<div id="ref-murphy_pml_intro_2022" class="csl-entry" role="listitem">
-Murphy, Kevin P. 2022. <em>Probabilistic Machine Learning: An
-Introduction</em>. MIT Press. <a
-href="https://probml.github.io/pml-book/book1.html">https://probml.github.io/pml-book/book1.html</a>.
 </div>
 <div id="ref-neal_bayesian_1996" class="csl-entry" role="listitem">
 Neal, Radford M. 1996. <em>Bayesian Learning for Neural Networks</em>.
@@ -645,9 +372,21 @@ International Conference on Machine Learning (ICML)</em>, 872-79. <a
 href="https://doi.org/10.1145/1390156.1390266">https://doi.org/10.1145/1390156.1390266</a>.
 </div>
 </div>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+</ol>
+</section>
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

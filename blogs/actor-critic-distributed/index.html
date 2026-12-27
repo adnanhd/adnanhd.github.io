@@ -42,60 +42,164 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#ddpg">DDPG</a><a href="#overestimation">Overestimation</a><a href="#an-entropy-bonus">An entropy bonus</a><a href="#parallel-actors">Parallel actors</a><a href="#replay-at-scale">Replay at scale</a><a href="#results">Results</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Actor-Critic and Distributed RL: DDPG, TD3, SAC, and Beyond</h1>
             <div class="blog-meta">Deterministic and soft actor-critic methods, distributed training</div>
             <article class="blog-body">
-<p>This part-level leaderboard zooms into the actor-critic and
-distributed RL families specifically; the broader cross-part RL
-leaderboard lives in rl/01 Related Work
-and is not duplicated here. Columns track design axes that distinguish
-methods <strong>within</strong> these two families rather than across
-the whole book: policy class (deterministic, stochastic Gaussian,
-max-entropy, V-trace-corrected on-policy), the number of critic networks
-(a load-bearing hyperparameter for overestimation-bias control<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>), and the two canonical scoreboards
-(MuJoCo HalfCheetah-v2 reward at 1M env steps for continuous control;
-Atari-57 median human-normalized score for distributed agents). Entries
-marked <em>n.r.</em> are not reported in the original paper because the
-method targets only the other domain; entries marked
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>†</mi><annotation encoding="application/x-tex">\dagger</annotation></semantics></math>
-come from third-party reproductions<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> rather than the original
-paper.</p>
-<div class="blog-table"><table id="tbl:actor-critic-distributed-leaderboard">
-<caption><span class="blog-label">Table 1.</span> Actor-critic and distributed-RL leaderboard. Each row's
-citation names the method's source paper, not necessarily the source of
-that row's benchmark numbers. Type abbreviations are DPG for
-deterministic policy gradient, Stoch-G for stochastic Gaussian policy,
-MaxEnt for maximum-entropy soft actor-critic, A-C async for asynchronous
-advantage actor-critic, V-trace for truncated importance-sampling
-correction (Espeholt 2018), Ape-X for centralized prioritized replay
-(Horgan 2018), and NGU for the Never-Give-Up intrinsic-reward
-population. In the off-policy column, <em>Yes</em> uses replay,
-<em>partial</em> uses a small replay or a near-on-policy correction, and
-<em>No</em> is fully on-policy. Critic count tracks the
-overestimation-control axis, with 1 critic (DDPG, A2C/A3C, ACER, IMPALA)
-the high-bias regime and 2 critics with a min-target (TD3, SAC, MPO) the
-variance-bias frontier. HalfCheetah-v2 reward is at 1M env steps, and
-the Atari column is the median human-normalized score from the original
-paper unless noted. Two caveats on the Atari column. The A3C entry of
-344% is the <em>mean</em> human-normalized score of the one-day run in
-Table 1 of <span class="citation"
-data-cites="mnih_asynchronous_2016">(Mnih et al. 2016)</span>, not a
-median (its median is 68.2% at one day and 82.2% at four days), so that
-single cell is not on the same footing as IMPALA's 191.8% and R2D2's
-1920%, which genuinely are medians. The A2C entry is a third-party
-reproduction rather than a reported result. Dashes mark unreported
-settings.</caption>
+<p>An actor-critic agent consists of two networks. The actor chooses an
+action, and the critic estimates how much reward will follow from it and
+so tells the actor which way to change. The arrangement suits robots,
+whose actions are continuous quantities such as the torque at a joint,
+and it lets the agent learn from old experience as well as new. It also
+has a typical fault. The critic makes errors, and the actor is drawn to
+the actions that those errors make look good. Between 2015 and 2018
+DDPG, TD3 and SAC made this kind of agent dependable step by step, while
+a second group of methods spread the collection of data over hundreds of
+machines.</p>
+<h2 id="ddpg">DDPG<a class="heading-link" href="#ddpg" aria-label="Link to this section"></a></h2>
+<p>Q-learning, the method behind DQN <span class="citation"
+data-cites="mnih_human_2015">(Mnih et al. 2015)</span>, compares the
+value of every possible action and picks the best. That is easy with the
+buttons of a game controller and impossible with a torque, which can
+take any value in a range. A deterministic policy avoids the search
+<span class="citation" data-cites="silver_deterministic_2014">(Silver et
+al. 2014)</span>. The actor outputs a single action for each state, the
+critic's estimate is differentiated with respect to that action, and the
+chain rule carries the result back into the actor. The data may come
+from any policy, including older versions of the same actor.</p>
+<p>Deep deterministic policy gradient (DDPG) <span class="citation"
+data-cites="lillicrap_continuous_2019">(Lillicrap et al. 2019)</span>
+made this work with deep networks by borrowing two devices from DQN. A
+replay buffer stores past experience and returns it in random order, so
+every step in the environment is used many times. Target networks, which
+are slowly moving copies of the actor and the critic, supply the values
+the critic is trained towards. Without them the critic would chase a
+target that moves with every one of its own updates. The actor itself
+has no randomness, so exploration comes from noise added to its
+actions.</p>
+<h2 id="overestimation">Overestimation<a class="heading-link" href="#overestimation" aria-label="Link to this section"></a></h2>
+<p>DDPG is fragile, and the critic is the reason. It learns from targets
+that contain its own estimate for the action the actor likes best. Every
+estimate has some error, and the actor climbs towards the actions whose
+value happens to be too high. The inflated value enters the next target
+and spreads from there to other states.</p>
+<p>TD3 <span class="citation"
+data-cites="fujimoto_addressing_2018">(Fujimoto et al. 2018)</span>
+changes three things. It trains two critics and uses the smaller of
+their two estimates in the target, so a lucky error in one of them does
+no harm. It updates the actor only half as often, which gives the
+critics time to settle. And it adds a little noise to the action in the
+target, so that a narrow false peak in the critic is averaged out.</p>
+<p>On HalfCheetah, a simulated two-legged runner that became the
+customary test, TD3 scores 9,636 after one million steps against about
+3,300 for DDPG. The same paper also reports a much stronger DDPG. With
+the authors' own architecture and settings, but with none of the three
+changes, it reaches about 8,600, so on this task most of the gap comes
+from tuning.</p>
+<h2 id="an-entropy-bonus">An entropy bonus<a class="heading-link" href="#an-entropy-bonus" aria-label="Link to this section"></a></h2>
+<p>Soft actor-critic (SAC) <span class="citation"
+data-cites="haarnoja_soft_2018">(Haarnoja et al. 2018)</span> gives the
+actor its randomness back and rewards it for keeping it. The quantity to
+maximise is</p>
+<p><span class="blog-math" id="eq:sac"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>t</mi></munder><mi mathvariant="double-struck">𝔼</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>r</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>α</mi><mspace width="0.167em"></mspace><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:sac}
+J(\pi) = \sum_t \mathbb{E}\big[\, r(s_t, a_t) + \alpha\, \mathcal{H}(\pi(\cdot \mid s_t))\, \big],
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+is the reward for action
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>t</mi></msub><annotation encoding="application/x-tex">a_t</annotation></semantics></math>
+in state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℋ</mi><annotation encoding="application/x-tex">\mathcal{H}</annotation></semantics></math>
+is the entropy of the policy, which is large when it spreads its choices
+over many actions. An agent trained on Eq. <a href="#eq:sac">1</a>
+explores of its own accord, and it does not settle on one action before
+there is a good reason to. The weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+balances the two terms. It was awkward to set by hand, and a second
+paper <span class="citation" data-cites="haarnoja_soft_2019">(Haarnoja
+et al. 2019)</span> adjusts it automatically so that the entropy stays
+near a chosen level. SAC keeps the replay buffer and the two critics,
+and reaches about 11,000 on HalfCheetah.</p>
+<h2 id="parallel-actors">Parallel actors<a class="heading-link" href="#parallel-actors" aria-label="Link to this section"></a></h2>
+<p>Learning a video game from the screen takes far more experience than
+a simulated robot does, and the speed at which it can be collected
+becomes the limit. A3C <span class="citation"
+data-cites="mnih_asynchronous_2016">(Mnih et al. 2016)</span> runs its
+actors in parallel on 16 CPU cores of one machine. Each plays its own
+copy of the game, computes gradients and applies them to the shared
+network without waiting for the others. The copies are at different
+points of the game at any moment, so their data are varied enough to
+learn from directly, and no replay buffer is needed.</p>
+<p>Gradients are as large as the network, though, and sending them
+between machines soon fills the connection. In IMPALA <span
+class="citation" data-cites="espeholt_impala_2018">(Espeholt et al.
+2018)</span> the actors send their raw experience, and one central
+learner with a GPU turns it into large batches. This raises another
+difficulty. When a piece of experience arrives, the learner has already
+moved on from the policy that produced it. Each actor therefore also
+reports how likely its policy was to take each action, and a correction
+called V-trace reweights the experience by the ratio of the new
+probability to the old, cut off at one. IMPALA processed 250,000 frames
+per second, and its design extends to thousands of machines.</p>
+<h2 id="replay-at-scale">Replay at scale<a class="heading-link" href="#replay-at-scale" aria-label="Link to this section"></a></h2>
+<p>R2D2 <span class="citation"
+data-cites="kapturowski_recurrent_2018">(Kapturowski et al. 2018)</span>
+has no actor network. It returns to Q-learning, with 256 parallel
+players that fill one large replay buffer, from which the surprising
+sequences are drawn more often than the rest. The network contains an
+LSTM, so it can remember what is no longer on the screen. Its memory
+state was stored by an older network and is out of date by the time it
+is replayed. R2D2 uses the first steps of each sequence only to bring
+the memory up to date, and otherwise tolerates the age of the data
+without a correction.</p>
+<p>Some games stayed out of reach, above all those in which the first
+reward comes after a long series of correct moves. Agent57 <span
+class="citation" data-cites="badia_agent57_2020">(Badia et al.
+2020)</span> trains a whole family of policies, from curious to greedy.
+The curious ones receive an extra reward for seeing something new, and
+separate networks estimate the value of that bonus and of the real
+score. A simple rule, called a bandit, learns which member of the family
+to send into play. Agent57 was the first agent to beat the human
+baseline on all 57 Atari games. It needed about 80 billion frames, eight
+times as many as R2D2.</p>
+<h2 id="results">Results<a class="heading-link" href="#results" aria-label="Link to this section"></a></h2>
+<p>Table <a href="#tbl:actor-critic">1</a> holds two
+separate comparisons. The upper half gives the reward on HalfCheetah
+after one million steps, where both DDPG results were measured by the
+authors of TD3, and SAC ran on a newer version of the task than the
+others. The lower half gives the median over the 57 Atari games, on a
+scale where 0 is random play and 100 a human tester. The choice of the
+median matters here. A3C's mean is 344%, five times its median, because
+a few games with enormous scores lift it.</p>
+<div class="blog-table"><table id="tbl:actor-critic">
+<caption><span class="blog-label">Table 1.</span> Continuous control and Atari results of the methods in this
+post</caption>
 <thead>
 <tr>
 <th>Method</th>
 <th>Year</th>
-<th>Type</th>
-<th>Off-policy</th>
+<th>Policy</th>
 <th>Critics</th>
-<th>HalfCheetah-v2 (1M)</th>
-<th>Atari-57 median HNS</th>
+<th>Replay</th>
+<th>Benchmark</th>
+<th>Score</th>
 </tr>
 </thead>
 <tbody>
@@ -104,91 +208,60 @@ settings.</caption>
 data-cites="lillicrap_continuous_2019">(Lillicrap et al.
 2019)</span></td>
 <td>2015</td>
-<td>DPG</td>
-<td>Yes</td>
+<td>deterministic</td>
 <td>1</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>3300</td>
-<td>n.r.</td>
+<td>yes</td>
+<td>HalfCheetah-v1</td>
+<td>about 3,300</td>
 </tr>
 <tr>
-<td>NAF <span class="citation"
-data-cites="gu_continuous_2016">(Gu et al. 2016)</span></td>
-<td>2016</td>
-<td>DPG (quad. Q)</td>
-<td>Yes</td>
-<td>1 (Q=V+A)</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>2800</td>
-<td>n.r.</td>
-</tr>
-<tr>
-<td>A3C <span class="citation"
-data-cites="mnih_asynchronous_2016">(Mnih et al. 2016)</span></td>
-<td>2016</td>
-<td>A-C async</td>
-<td>No</td>
-<td>1 (V)</td>
-<td>n.r.</td>
-<td>344%</td>
-</tr>
-<tr>
-<td>A2C (sync A3C) <span class="citation"
-data-cites="mnih_asynchronous_2016">(Mnih et al. 2016)</span></td>
-<td>2017</td>
-<td>A-C sync</td>
-<td>No</td>
-<td>1 (V)</td>
-<td>n.r.</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>300%<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>†</mi><annotation encoding="application/x-tex">\dagger</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>ACER <span class="citation" data-cites="wang_sample_2017">(Wang et
-al. 2017)</span></td>
-<td>2017</td>
-<td>Stoch-G + Retrace</td>
-<td>partial</td>
-<td>1 (Q)</td>
-<td>n.r.</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>A3C-median</td>
+<td>DDPG, re-tuned <span class="citation"
+data-cites="fujimoto_addressing_2018">(Fujimoto et al. 2018)</span></td>
+<td>2018</td>
+<td>deterministic</td>
+<td>1</td>
+<td>yes</td>
+<td>HalfCheetah-v1</td>
+<td>about 8,600</td>
 </tr>
 <tr>
 <td>TD3 <span class="citation"
 data-cites="fujimoto_addressing_2018">(Fujimoto et al. 2018)</span></td>
 <td>2018</td>
-<td>DPG, twin-min</td>
-<td>Yes</td>
-<td>2 (clipped)</td>
-<td>9636</td>
-<td>n.r.</td>
+<td>deterministic</td>
+<td>2</td>
+<td>yes</td>
+<td>HalfCheetah-v1</td>
+<td>9,636</td>
 </tr>
 <tr>
-<td>SAC v2 <span class="citation"
-data-cites="haarnoja_soft_2019">(Haarnoja et al. 2019)</span></td>
+<td>SAC <span class="citation" data-cites="haarnoja_soft_2019">(Haarnoja
+et al. 2019)</span></td>
 <td>2018</td>
-<td>MaxEnt Stoch-G</td>
-<td>Yes</td>
-<td>2 (min)</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>11000</td>
-<td>n.r.</td>
+<td>stochastic</td>
+<td>2</td>
+<td>yes</td>
+<td>HalfCheetah-v2</td>
+<td>about 11,000</td>
 </tr>
 <tr>
-<td>MPO <span class="citation"
-data-cites="abdolmaleki_maximum_2018">(Abdolmaleki et al.
-2018)</span></td>
-<td>2018</td>
-<td>EM Stoch-G</td>
-<td>Yes</td>
-<td>2 (target+online)</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>9000</td>
-<td>n.r.</td>
+<td>A3C, one day <span class="citation"
+data-cites="mnih_asynchronous_2016">(Mnih et al. 2016)</span></td>
+<td>2016</td>
+<td>stochastic</td>
+<td>1</td>
+<td>no</td>
+<td>Atari, median</td>
+<td>68.2%</td>
 </tr>
 <tr>
 <td>IMPALA <span class="citation"
 data-cites="espeholt_impala_2018">(Espeholt et al. 2018)</span></td>
 <td>2018</td>
-<td>A-C + V-trace</td>
-<td>partial</td>
-<td>1 (V)</td>
-<td>n.r.</td>
+<td>stochastic</td>
+<td>1</td>
+<td>optional</td>
+<td>Atari, median</td>
 <td>191.8%</td>
 </tr>
 <tr>
@@ -196,79 +269,32 @@ data-cites="espeholt_impala_2018">(Espeholt et al. 2018)</span></td>
 data-cites="kapturowski_recurrent_2018">(Kapturowski et al.
 2018)</span></td>
 <td>2019</td>
-<td>Q-LSTM + Ape-X</td>
-<td>Yes</td>
-<td>1 (Q dueling)</td>
-<td>n.r.</td>
-<td>1920%</td>
+<td>from Q-values</td>
+<td>1</td>
+<td>yes</td>
+<td>Atari, median</td>
+<td>1,920%</td>
 </tr>
 <tr>
 <td>Agent57 <span class="citation"
 data-cites="badia_agent57_2020">(Badia et al. 2020)</span></td>
 <td>2020</td>
-<td>NGU + R2D2</td>
-<td>Yes</td>
-<td>2
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>e</mi></msub><mo>,</mo><msub><mi>Q</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Q_e, Q_i</annotation></semantics></math>)</td>
-<td>n.r.</td>
-<td>superhuman 57/57</td>
+<td>from Q-values</td>
+<td>2</td>
+<td>yes</td>
+<td>Atari, median</td>
+<td>about 1,933%</td>
 </tr>
 </tbody>
 </table></div>
-<p>The continuous-control column tracks a clean three-step monotone
-improvement driven by overestimation-bias control<a href="#fn3"
-class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>.
-<u>DDPG's single Q-network and OU exploration plateau near 3300</u>; TD3
-nearly triples this to 9636 by combining clipped twin critics, delayed
-actor updates, and target-policy smoothing; SAC pushes further to
-roughly 11000 by replacing the deterministic actor with a max-entropy
-stochastic policy whose temperature
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
-is auto-tuned to match a target entropy. MPO arrives at a similar
-ballpark
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>9000)
-via a different route: EM-style decoupled policy improvement with a
-non-parametric weighting step, which is empirically less sensitive to
-the learning rate but rarely beats SAC on raw HalfCheetah numbers.
-<u>The critic-count axis is the single most predictive design choice on
-this benchmark</u>: every method that crosses the 9000 line uses two
-critics with a min-target, and every method that stalls below 5000 uses
-one.</p>
-<p>The distributed column is a different scoreboard with a different
-bottleneck. A3C ran 16 CPU workers asynchronously to reach 344% mean
-human-normalized score on Atari after one day (68% median), and the A2C
-synchronous variant matched it on a single GPU once vectorized
-environments became cheap. ACER folded experience replay into A3C with
-truncated importance sampling and Retrace, but its Atari median was only
-marginally above A3C and it lost the dominant-on-policy-AC title to
-PPO/SAC within six months. <u>IMPALA's V-trace correction broke the
-on-policy throughput ceiling</u>: by sending behaviour-policy
-probabilities alongside actions and correcting at the learner, IMPALA
-scaled linearly to roughly 500 actors at 250k FPS, but its median 191.8%
-on Atari-57 trailed the prioritized-replay Ape-X / R2D2 line because
-off-policy correction is too aggressive at moderate staleness. <u>R2D2
-closed that gap</u> to 1920% by adding LSTM Q-networks with the burn-in
-trick over Ape-X-style replay, accepting mild staleness as a regularizer
-rather than correcting for it. Agent57 then layered NGU intrinsic
-rewards plus a 32-arm meta-controller on top of R2D2, becoming the first
-agent superhuman on all 57 games at the cost of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math>USD
-10k compute per game. <u>The actor-critic and distributed lines converge
-in Agent57</u>: it is simultaneously a two-critic actor-critic (separate
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>e</mi></msub><mo>,</mo><msub><mi>Q</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">Q_e, Q_i</annotation></semantics></math>
-heads) and a fully distributed agent (512 actors, single TPU learner),
-making it the natural terminal entry of this part.</p>
-<h2 class="blog-refs-title">References</h2>
+<p>Agent57 and R2D2 are practically level in the last column. The median
+ignores the handful of games on which R2D2 fails and Agent57 does not,
+and those games were the whole purpose of Agent57. For a robot or
+another continuous task, SAC is the usual place to start, because it
+reuses its data and sets its own exploration.</p>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
-<div id="ref-abdolmaleki_maximum_2018" class="csl-entry"
-role="listitem">
-Abdolmaleki, Abbas, Jost Tobias Springenberg, Yuval Tassa, Remi Munos,
-Nicolas Heess, and Martin Riedmiller. 2018. <em>Maximum a
-<span>Posteriori</span> <span>Policy</span>
-<span>Optimisation</span></em>. arXiv. <a
-href="https://doi.org/10.48550/arXiv.1806.06920">https://doi.org/10.48550/arXiv.1806.06920</a>.
-</div>
 <div id="ref-badia_agent57_2020" class="csl-entry" role="listitem">
 Badia, Adrià Puigdomènech, Bilal Piot, Steven Kapturowski, et al. 2020.
 <em>Agent57: <span>Outperforming</span> the <span>Atari</span>
@@ -291,12 +317,14 @@ Fujimoto, Scott, Herke van Hoof, and David Meger. 2018. <em>Addressing
 <a
 href="https://doi.org/10.48550/arXiv.1802.09477">https://doi.org/10.48550/arXiv.1802.09477</a>.
 </div>
-<div id="ref-gu_continuous_2016" class="csl-entry" role="listitem">
-Gu, Shixiang, Timothy Lillicrap, Ilya Sutskever, and Sergey Levine.
-2016. <em>Continuous <span>Deep</span>
-<span>Q</span>-<span>Learning</span> with <span>Model</span>-Based
-<span>Acceleration</span></em>. arXiv. <a
-href="https://doi.org/10.48550/arXiv.1603.00748">https://doi.org/10.48550/arXiv.1603.00748</a>.
+<div id="ref-haarnoja_soft_2018" class="csl-entry" role="listitem">
+Haarnoja, Tuomas, Aurick Zhou, Pieter Abbeel, and Sergey Levine. 2018.
+<em>Soft <span>Actor</span>-<span>Critic</span>:
+<span>Off</span>-<span>Policy</span> <span>Maximum</span>
+<span>Entropy</span> <span>Deep</span> <span>Reinforcement</span>
+<span>Learning</span> with a <span>Stochastic</span>
+<span>Actor</span></em>. arXiv. <a
+href="https://doi.org/10.48550/arXiv.1801.01290">https://doi.org/10.48550/arXiv.1801.01290</a>.
 </div>
 <div id="ref-haarnoja_soft_2019" class="csl-entry" role="listitem">
 Haarnoja, Tuomas, Aurick Zhou, Kristian Hartikainen, et al. 2019.
@@ -324,34 +352,28 @@ Mnih, Volodymyr, Adrià Puigdomènech Badia, Mehdi Mirza, et al. 2016.
 <span>Reinforcement</span> <span>Learning</span></em>. arXiv. <a
 href="https://doi.org/10.48550/arXiv.1602.01783">https://doi.org/10.48550/arXiv.1602.01783</a>.
 </div>
-<div id="ref-wang_sample_2017" class="csl-entry" role="listitem">
-Wang, Ziyu, Victor Bapst, Nicolas Heess, et al. 2017. <em>Sample
-<span>Efficient</span> <span>Actor</span>-<span>Critic</span> with
-<span>Experience</span> <span>Replay</span></em>. arXiv. <a
-href="https://doi.org/10.48550/arXiv.1611.01224">https://doi.org/10.48550/arXiv.1611.01224</a>.
+<div id="ref-mnih_human_2015" class="csl-entry" role="listitem">
+Mnih, Volodymyr, Koray Kavukcuoglu, David Silver, et al. 2015.
+<span>"Human-Level Control through Deep Reinforcement Learning."</span>
+In <em>Nature</em>, No. 7540, vol. 518. <a
+href="https://doi.org/10.1038/nature14236">https://doi.org/10.1038/nature14236</a>.
+</div>
+<div id="ref-silver_deterministic_2014" class="csl-entry"
+role="listitem">
+Silver, David, Guy Lever, Nicolas Heess, Thomas Degris, Daan Wierstra,
+and Martin Riedmiller. 2014. <em>Deterministic <span>Policy</span>
+<span>Gradient</span> <span>Algorithms</span></em>.
 </div>
 </div>
-<section id="footnotes" class="footnotes footnotes-end-of-document"
-role="doc-endnotes">
-<hr />
-<ol>
-<li id="fn1"><p><em>Overestimation bias</em>: function-approximation
-Q-learning systematically over-estimates max-action values via Jensen's
-inequality on noisy targets; the bias compounds through Bellman
-bootstrapping. Clipped twin critics (TD3, SAC), Retrace truncation
-(ACER), and decoupled target networks (MPO) each address the same root
-cause.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p><em>Third-party reproductions</em>: numbers marked
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>†</mi><annotation encoding="application/x-tex">\dagger</annotation></semantics></math>
-come from systematic reproductions (Stable-Baselines3, Tianshou, OpenAI
-Baselines) rather than the original paper, and may differ by 10-20% from
-headline numbers due to MuJoCo version, reward-clipping conventions, and
-seed counts.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-</ol>
-</section>
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

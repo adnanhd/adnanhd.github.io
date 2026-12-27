@@ -42,610 +42,278 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-posterior-over-functions">The posterior over functions</a><a href="#the-cost-of-exactness">The cost of exactness</a><a href="#deep-gaussian-processes">Deep Gaussian processes</a><a href="#deep-kernel-learning">Deep kernel learning</a><a href="#infinitely-wide-networks">Infinitely wide networks</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Gaussian Processes and Deep Kernel Learning</h1>
             <div class="blog-meta">GP regression, marginal likelihood, scalable approximations</div>
             <article class="blog-body">
-<p>Gaussian processes occupy a distinctive position in probabilistic
-deep learning. They are <em>non-parametric</em>: the model complexity
-grows with the dataset rather than being fixed by a parameter count.
-They provide <em>exact Bayesian inference</em> for Gaussian regression
-with a conjugate Gaussian prior over functions, avoiding the
-approximations that Bayesian neural networks force onto the posterior.
-<u>And they deliver calibrated predictive variance almost by
-construction: posterior variance grows away from training points,
-shrinks near them, and reflects the interpolating geometry of the
-kernel.</u> The canonical reference <span class="citation"
+<p>A Gaussian process (GP) is a probability distribution over functions.
+Given some measured points, it returns a prediction everywhere else
+together with an error bar that is narrow near the data and grows with
+distance from them. For regression with Gaussian noise all of this is
+exact and takes a few lines of linear algebra. The catch is that the
+computation grows with the cube of the number of points, which stops it
+at roughly 5,000 of them on ordinary hardware. Most of the research
+since has gone into making a GP cheaper, or into giving it some of the
+abilities of a deep network.</p>
+<h2 id="the-posterior-over-functions">The posterior over functions<a class="heading-link" href="#the-posterior-over-functions" aria-label="Link to this section"></a></h2>
+<p>A GP is defined by a kernel
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><msup><mi>x</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">k(x, x&#39;)</annotation></semantics></math>,
+a function that says how strongly the values at two inputs are
+correlated. With the common squared-exponential kernel, nearby inputs
+have similar values and distant ones are unrelated, and a length scale
+sets what counts as near. Any finite set of function values then has a
+joint Gaussian distribution, and conditioning it on the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+observed values
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+gives the prediction at a new input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,</p>
+<p><span class="blog-math" id="eq:gp-posterior"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mi>k</mi><mi>x</mi><mi>⊤</mi></msubsup><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>I</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>y</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>k</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msubsup><mi>k</mi><mi>x</mi><mi>⊤</mi></msubsup><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>I</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msub><mi>k</mi><mi>x</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:gp-posterior}
+m(x) = k_x^\top (K + \sigma^2 I)^{-1} y, \qquad v(x) = k(x, x) - k_x^\top (K + \sigma^2 I)^{-1} k_x.
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+holds the kernel values between all pairs of training inputs,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>x</mi></msub><annotation encoding="application/x-tex">k_x</annotation></semantics></math>
+those between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+and the training inputs, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>
+is the variance of the noise. The mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">m(x)</annotation></semantics></math>
+is a weighted sum of the observations. The variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v(x)</annotation></semantics></math>
+starts from its value without data, and each training point that
+correlates with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+lowers it.</p>
+<p>The kernel has settings of its own, such as the length scale. They
+are chosen by maximising the marginal likelihood, the probability of the
+observed values with the function averaged out. It rewards a good fit
+and penalises a kernel that would have allowed almost any data, so no
+validation set is needed <span class="citation"
 data-cites="rasmussen_williams_2006">(Rasmussen and Williams
-2006)</span> is the standard GP textbook and the reference this part
-builds on.</p>
-<p>The main obstacle to GP deployment at deep-learning scales is the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(N^3)</annotation></semantics></math>
-cost of inverting the
+2006)</span>. The choice of the kernel family is still left to the user,
+and a kernel that suits one dataset may fail on the next.</p>
+<h2 id="the-cost-of-exactness">The cost of exactness<a class="heading-link" href="#the-cost-of-exactness" aria-label="Link to this section"></a></h2>
+<p>Eq. <a href="#eq:gp-posterior">1</a> needs the inverse
+of an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">N \times N</annotation></semantics></math>
-kernel matrix and the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(N^2)</annotation></semantics></math>
-memory cost of storing it<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>. Four scaling strategies have
-dominated the literature. <strong>Inducing-point variational</strong>
-methods, introduced by <span class="citation"
-data-cites="titsias_variational_2009">(Titsias 2009)</span> and scaled
-to stochastic gradients by <span class="citation"
-data-cites="hensman_gaussian_2013">(Hensman et al. 2013)</span>, replace
-the full dataset with a small set of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>≪</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">M \ll N</annotation></semantics></math>
-pseudo-inputs whose values serve as sufficient statistics for the
-posterior, reducing cost to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><msup><mi>M</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(NM^2)</annotation></semantics></math>
-per evaluation and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>M</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(M^3)</annotation></semantics></math>
-for the inducing-point covariance; choosing
+matrix, which takes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^3)</annotation></semantics></math>
+operations and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^2)</annotation></semantics></math>
+memory. <span class="citation"
+data-cites="titsias_variational_2009">Titsias (2009)</span> summarised
+the data by the function values at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
-and the inducing-point locations is itself a tuning problem<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>. <strong>Structured kernel
-interpolation</strong> (the <strong>KISS-GP</strong> line of <span
+chosen inputs, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+much smaller than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
+and brought the cost down to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><msup><mi>M</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(NM^2)</annotation></semantics></math>.
+The positions of these inducing points are fitted along with the kernel.
+<span class="citation" data-cites="hensman_gaussian_2013">Hensman et al.
+(2013)</span> rewrote the objective as a sum over the data, so that it
+can be trained with small batches like a neural network, and GPs became
+usable on far larger datasets. The number of inducing points has to be
+set by hand. Too few of them blur the function, and too many bring the
+old cost back.</p>
+<p>Other methods work on the matrix itself. KISS-GP <span
 class="citation" data-cites="wilson_kissgp_2015">(Wilson and Nickisch
-2015)</span>) exploits Kronecker and Toeplitz structure in the kernel
-matrix when inputs lie on grids (or are interpolated to grids) to reduce
-the inversion to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(N)</annotation></semantics></math>
-or
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(N \log N)</annotation></semantics></math>.
-<strong>Conjugate-gradient</strong> Lanczos methods <span
-class="citation" data-cites="gardner_gpytorch_2018">(Gardner et al.
-2018)</span> avoid the Cholesky decomposition altogether by formulating
-inference as matrix-vector product iteration, which plays well with GPU
-acceleration. <strong>Random Fourier features</strong> <span
-class="citation" data-cites="rahimi_random_2007">(Rahimi and Recht
-2007)</span> take the orthogonal kernel-side route: by Bochner's theorem
-any shift-invariant kernel admits the integral representation
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><msup><mi>x</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mi>ω</mi></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>ω</mi><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><msup><mi>x</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">k(x-x&#39;) = \mathbb{E}_{\omega}[\cos(\omega^\top(x-x&#39;))]</annotation></semantics></math>
-for some spectral density, so averaging
+2015)</span> interpolates the kernel from a regular grid, where the
+matrix has a repeating structure that makes it fast to multiply with.
+GPyTorch <span class="citation"
+data-cites="gardner_gpytorch_2018">(Gardner et al. 2018)</span> avoids
+the inverse and solves the equations by repeated matrix multiplication,
+which suits a GPU. Random Fourier features <span class="citation"
+data-cites="rahimi_random_2007">(Rahimi and Recht 2007)</span> replace
+the kernel by an average over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
-Monte-Carlo samples
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msqrt><mrow><mn>2</mn><mi>/</mi><mi>D</mi></mrow></msqrt><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msubsup><mi>ω</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>x</mi><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">z_i(x) = \sqrt{2/D}\cos(\omega_i^\top x + b_i)</annotation></semantics></math>
-yields an explicit
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>-dimensional
-feature map that reduces kernel ridge regression to a
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>×</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">D \times D</annotation></semantics></math>
-primal system at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><msup><mi>D</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(N D^2)</annotation></semantics></math>
-cost, with a kernel error falling as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">D^{-1/2}</annotation></semantics></math>,
-so that halving it costs four times the features (Figure <a href="#fig:rff-kernel-approximation">1</a>);
-the construction is still the standard scaffolding behind modern
-primal-form GP approximations.</p>
+random cosine waves. The GP then becomes a linear model with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+inputs, and the cost falls to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><msup><mi>D</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(ND^2)</annotation></semantics></math>.
+Figure <a href="#fig:rff-kernel-approximation">1</a>
+shows how good the replacement is. Four waves give a caricature of the
+kernel matrix, 64 give a recognisable one, and the error falls as one
+over the square root of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>,
+so half the error costs four times as many features.</p>
 <figure id="fig:rff-kernel-approximation">
 <img src="figures/rff-kernel-approximation.svg" />
-<figcaption><span class="blog-label">Figure 1.</span> Random Fourier features for the squared-exponential kernel
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\ell=1</annotation></semantics></math>)
-on 41 inputs. (a) Exact kernel matrix; (b, c)
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><msup><mi>Z</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">ZZ^\top</annotation></semantics></math>
-with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">D=4</annotation></semantics></math>
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">D=64</annotation></semantics></math>
-features; (d) root-mean-square and maximum entry error over 40 draws per
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>,
-dashed
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>D</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">D^{-1/2}</annotation></semantics></math>
-reference <span class="citation" data-cites="rahimi_random_2007">(Rahimi
-and Recht 2007)</span>.</figcaption>
+<figcaption><span class="blog-label">Figure 1.</span> Exact kernel matrix, its version from random features, and
+the error against their number</figcaption>
 </figure>
-<p>Expressive kernel design has co-evolved with scalable inference.
-<strong>Deep GPs</strong> <span class="citation"
-data-cites="damianou_deep_2013">(Damianou and Lawrence 2013)</span>
-stack GPs as compositional priors: the output of one GP feeds the input
-of the next, yielding a non-Gaussian prior over functions whose
-inductive bias is richer than any single stationary kernel; the
-practical depth ceiling is shallow because intermediate layers tend to
-collapse to near-deterministic mappings without identity initialization
-or skip-connections<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>, and beyond two or three layers the
-held-out gains shrink<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a>. The original two-layer inference
-used variational expectation-maximization; <span class="citation"
+<h2 id="deep-gaussian-processes">Deep Gaussian processes<a class="heading-link" href="#deep-gaussian-processes" aria-label="Link to this section"></a></h2>
+<p>A standard kernel depends only on the distance between two inputs and
+behaves the same way everywhere. Images and speech need more than that.
+<span class="citation" data-cites="damianou_deep_2013">Damianou and
+Lawrence (2013)</span> stacked GPs as a deep network stacks layers, so
+that the output of one is the input of the next. The result is no longer
+a GP, and its posterior has to be approximated. <span class="citation"
+data-cites="salimbeni_doubly_2017">Salimbeni and Deisenroth
+(2017)</span> made it practical by drawing samples through the layers
+and training on small batches.</p>
+<p>Depth helps less than it does in neural networks. On the UCI protein
+data, the negative log-likelihood on test points falls from 2.83 with a
+single layer and 500 inducing points to 2.75 with three layers and 2.71
+with five <span class="citation"
 data-cites="salimbeni_doubly_2017">(Salimbeni and Deisenroth
-2017)</span> made deep GPs practical via <strong>doubly
-stochastic</strong> sampling from the variational posterior at
-intermediate layers with stochastic gradients (doubly stochastic: over
-minibatches <em>and</em> over layer samples). <strong>Deep kernel
-learning</strong> (DKL) <span class="citation"
-data-cites="wilson_deep_2016 wilson_stochastic_2016">(Wilson et al.
-2016a, 2016b)</span> takes a complementary path: a neural feature
-extractor
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">h_\theta</annotation></semantics></math>
-feeds a fixed-form GP kernel
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mtext mathvariant="normal">base</mtext></msub><annotation encoding="application/x-tex">k_{\text{base}}</annotation></semantics></math>,
-yielding
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mtext mathvariant="normal">DKL</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><msup><mi>x</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>k</mi><mtext mathvariant="normal">base</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>h</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msub><mi>h</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msup><mi>x</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">k_{\text{DKL}}(x, x&#39;) = k_{\text{base}}(h_\theta(x), h_\theta(x&#39;))</annotation></semantics></math>
-trained jointly by maximizing the marginal likelihood. <span
-class="citation" data-cites="ober_promises_2021">(Ober et al.
-2021)</span> documents the failure modes: the feature extractor maps
-training inputs to coincident latent points and predictive variance
-collapses<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>, and the marginal-likelihood signal
-that supposedly regularizes the joint optimization can itself overfit on
-hyperparameters with the deep parameterization<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a>.</p>
-<p>A complementary line attacks the same scaling problem from the
-opposite direction: rather than approximating exact GPs,
-<em>amortise</em> posterior inference itself with a neural function.
-Neural Processes <span class="citation"
-data-cites="garnelo_neural_2018">(Garnelo et al. 2018)</span> take a
-meta-learning view. At training time the model sees many regression
-tasks. For each task it receives a <em>context set</em>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒞</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><msubsup><mo stretchy="false" form="postfix">}</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>n</mi><mi>C</mi></msub></msubsup></mrow><annotation encoding="application/x-tex">\mathcal{C} = \{(x_i, y_i)\}_{i=1}^{n_C}</annotation></semantics></math>
-and a <em>target set</em>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒯</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>x</mi><mo>*</mo></msup><mo>,</mo><msup><mi>y</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{T} = \{(x^*, y^*)\}</annotation></semantics></math>.
-A shared encoder
+2017)</span>. The fourth and fifth layers together add as little as
+0.04. Without care the inner layers also degenerate and pass on an
+almost fixed mapping, so each layer is usually started close to the
+identity.</p>
+<h2 id="deep-kernel-learning">Deep kernel learning<a class="heading-link" href="#deep-kernel-learning" aria-label="Link to this section"></a></h2>
+<p><span class="citation" data-cites="wilson_deep_2016">Wilson et al.
+(2016a)</span> put a network and a kernel into one model. A neural
+network
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
-maps each context pair to a representation
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r_i = h(x_i, y_i)</annotation></semantics></math>,
-which are aggregated into a permutation-invariant summary
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mfrac><mn>1</mn><msub><mi>n</mi><mi>C</mi></msub></mfrac><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>r</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">r = \frac{1}{n_C}\sum_i r_i</annotation></semantics></math>.
-A latent variable
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
-is sampled from a distribution
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z \mid r)</annotation></semantics></math>,
-and a decoder
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>x</mi><mo>*</mo></msup><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">g(x^*, z)</annotation></semantics></math>
-outputs a predictive distribution over
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>y</mi><mo>*</mo></msup><annotation encoding="application/x-tex">y^*</annotation></semantics></math>.
-The objective is an ELBO: the decoder's log-likelihood term rewards
-accurate predictions at target points; the KL term regularises
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi mathvariant="script">𝒞</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z \mid \mathcal{C})</annotation></semantics></math>
-toward
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi mathvariant="script">𝒞</mi><mo>∪</mo><mi mathvariant="script">𝒯</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q(z \mid \mathcal{C} \cup \mathcal{T})</annotation></semantics></math>,
-which is the GP-analogue of the posterior contracting around the full
-data. At test time, inference is a single forward pass through the
-encoder and decoder:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>C</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(n_C)</annotation></semantics></math>
-in the context size, not
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>n</mi><mi>C</mi><mn>3</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(n_C^3)</annotation></semantics></math>.</p>
-<p>The Conditional Neural Process (CNP) variant drops
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
-entirely and conditions the decoder deterministically on the aggregated
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.
-This makes training simpler (no ELBO, direct log-likelihood) but removes
-the ability to sample diverse function realisations from the same
-context; predictive variance comes only from the decoder's output
-distribution, not from uncertainty over
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.</p>
-<p><u>The Neural Process family inherits two GP properties (calibrated
-predictive variance and a function-space prior) and replaces the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><msubsup><mi>n</mi><mi>C</mi><mn>3</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(n_C^3)</annotation></semantics></math>
-kernel inversion with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>C</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(n_C)</annotation></semantics></math>
-amortised inference at the price of an offline meta-training stage.</u>
-The practical cost is distribution shift: the encoder-decoder pair is
-trained on a task distribution, and if the test-time task lies outside
-that distribution (different noise scale, different input domain) the
-amortised approximation degrades. Neural Processes match GP baselines on
-synthetic 1D regression and on CelebA image completion (where
-predictions converge toward ground truth as the context grows from 15 to
-1,024 pixels), but underperform on real-world tabular benchmarks where
-the meta-training distribution does not cover the test distribution. The
-aggregation bottleneck (mean-pooling compresses all context into a
-fixed-size vector) prevents fine-grained interpolation between context
-points, producing smooth but sometimes over-smoothed predictions.
-Attentive variants of the family replace mean-pooling with
-cross-attention from target inputs to context pairs, recovering most of
-the GP-accuracy gap, and are the contemporary baseline for the
-family.</p>
-<p>The final strand in this part is the <em>NNGP-NTK bridge</em>. <span
-class="citation" data-cites="neal_bayesian_1996">(Neal 1996)</span>
-first observed that a one-hidden-layer Bayesian neural network with a
-Gaussian weight prior becomes a GP in the infinite-width limit. <span
-class="citation" data-cites="lee_nngp_2018">(Lee et al. 2018)</span> and
-<span class="citation" data-cites="matthews_gaussian_2018">(Matthews et
-al. 2018)</span> extended this to arbitrarily deep fully connected
-networks with a recursive kernel formula whose two hyperparameters
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msubsup><mi>σ</mi><mi>w</mi><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>σ</mi><mi>b</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\sigma_w^2, \sigma_b^2)</annotation></semantics></math>
-must be tuned to the <strong>edge of chaos</strong> to avoid degenerate
-fixed points<a href="#fn7" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a>. <span class="citation"
-data-cites="novak_bayesian_2019">(Novak et al. 2019)</span> completed
-the picture for convolutional networks; <span class="citation"
-data-cites="yang_tensor_2019">(Yang 2019)</span> established the
-<strong>Tensor Programs</strong> formalism that mechanically derives the
-<strong>NNGP</strong> kernel for <em>any</em> architecture expressible
-as a composition of standard operations; <span class="citation"
-data-cites="hron_transformer_2020">(Hron et al. 2020)</span> applied the
-same machinery to multi-head attention. On the parallel
-optimization-theoretic track, <span class="citation"
-data-cites="jacot_ntk_2018">(Jacot et al. 2018)</span> showed that
-infinite-width networks trained by gradient descent with squared loss
-behave like kernel regression with the <em>Neural Tangent Kernel</em>
-(<strong>NTK</strong>), a cousin of the NNGP kernel that captures the
-linearized training dynamics rather than the Bayesian posterior. <u>The
-NNGP/NTK limits formalize what "Bayesian neural network" and "trained
-neural network" mean in the infinite-width regime</u>, but they pay a
-price: infinite-width Bayesian inference does not learn features, so the
-CIFAR-10 gap to SGD-trained finite-width CNNs persists<a href="#fn8" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>8</sup></a>.
-They connect the GP literature of this part to the statistical-learning
-theory developed in Statistical DL Part
-III.</p>
-<div class="blog-table"><table id="tbl:gp-sota">
-<caption><span class="blog-label">Table 1.</span> GP, NNGP and NTK methods with family, inference, benchmark,
-scores and per-iteration cost. UCI protein test NLL and RMSE are means
-over 20 splits from <span class="citation"
-data-cites="salimbeni_doubly_2017">(Salimbeni and Deisenroth
-2017)</span>, 100 inducing points per layer unless noted;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mo>†</mo></msup><annotation encoding="application/x-tex">^{\dagger}</annotation></semantics></math>
-normalized targets, one split; top-1 (%) in each paper's own protocol;
-n/r not reported.</caption>
+turns the input into features, an ordinary kernel compares the features,
+and the combined kernel is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>x</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">k(h(x), h(x&#39;))</annotation></semantics></math>.
+Network and kernel are trained together on the marginal likelihood. Deep
+kernel learning keeps the closed formulas of the GP and takes its notion
+of similarity from the data. A version for small batches and
+classification <span class="citation"
+data-cites="wilson_stochastic_2016">(Wilson et al. 2016b)</span> reached
+91.0% on CIFAR-10 with a ResNet-20 as feature extractor. The same
+network with an ordinary output layer reached 90.1%.</p>
+<p>The hope was also to inherit the error bars. <span class="citation"
+data-cites="ober_promises_2021">Ober et al. (2021)</span> showed how
+this goes wrong. A flexible network can raise the marginal likelihood by
+moving the training inputs on top of each other in feature space. Their
+values are then perfectly correlated, the kernel explains them with very
+little variance, and the model becomes sure of itself where it has no
+reason to be. The marginal likelihood protects against overfitting when
+a kernel has three or four settings. With thousands of network weights
+among the settings it overfits like any other training loss. Treating
+those weights as uncertain too, with a prior and sampling, repairs the
+problem, but then the simple formulas are gone, and they were the reason
+for choosing a GP.</p>
+<h2 id="infinitely-wide-networks">Infinitely wide networks<a class="heading-link" href="#infinitely-wide-networks" aria-label="Link to this section"></a></h2>
+<p>The connection also runs the other way. <span class="citation"
+data-cites="neal_bayesian_1996">Neal (1996)</span> showed that a network
+with one hidden layer and random Gaussian weights turns into a GP as the
+layer grows infinitely wide. Two groups extended the result to deep
+networks in 2018 <span class="citation"
+data-cites="lee_nngp_2018 matthews_gaussian_2018">(Lee et al. 2018;
+Matthews et al. 2018)</span>, and <span class="citation"
+data-cites="yang_tensor_2019">Yang (2019)</span> gave a recipe that
+derives the kernel, called the neural network GP (NNGP) kernel, for
+nearly any architecture. A related kernel, the neural tangent kernel
+<span class="citation" data-cites="jacot_ntk_2018">(Jacot et al.
+2018)</span>, describes an infinitely wide network during training by
+gradient descent. Deep learning thus supplied GPs with kernels designed
+for images, and no network has to be trained to use them.</p>
+<p>Table <a href="#tbl:gp-images">1</a> shows how far this
+goes. The last column gives the accuracy of the matching network at
+ordinary width, trained by gradient descent, where the paper reports
+one. The papers use different architectures and preprocessing, so only
+this comparison within a row is fair. The kernels of infinitely wide
+networks stay behind their trained counterparts, by 7.7 points for the
+convolutional GP and by 3.7 for the Myrtle kernel <span class="citation"
+data-cites="shankar_neural_2020">(Shankar et al. 2020)</span>, which was
+designed by hand for such images. Deep kernel learning, whose kernel is
+learned, has no such gap.</p>
+<div class="blog-table"><table id="tbl:gp-images">
+<caption><span class="blog-label">Table 1.</span> Accuracy of GP and kernel methods on images, next to the
+matching trained network</caption>
 <thead>
 <tr>
 <th>Method</th>
-<th>Year</th>
-<th>Family</th>
-<th>Loss / inference</th>
-<th>Data</th>
-<th>UCI NLL</th>
-<th>UCI RMSE</th>
-<th>MNIST top-1</th>
-<th>CIFAR-10 top-1</th>
-<th>Cost</th>
+<th>Kernel</th>
+<th>MNIST (%)</th>
+<th>CIFAR-10 (%)</th>
+<th>Network, CIFAR-10 (%)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Full GP <span class="citation"
-data-cites="rasmussen_williams_2006">(Rasmussen and Williams
-2006)</span></td>
-<td>2006</td>
-<td>Full-GP</td>
-<td>ML-II + Cholesky</td>
-<td>UCI (small)</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>N</mi><mn>3</mn></msup><annotation encoding="application/x-tex">N^3</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>VFE / Titsias <span class="citation"
-data-cites="titsias_variational_2009">(Titsias 2009)</span></td>
-<td>2009</td>
-<td>Sparse-GP</td>
-<td>VFE-ELBO</td>
-<td>kin40k, SARCOS</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><msup><mi>M</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">NM^2</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>Hensman SVGP <span class="citation"
-data-cites="hensman_gaussian_2013">(Hensman et al. 2013)</span></td>
-<td>2013</td>
-<td>SVGP</td>
-<td>VI ELBO
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">M=500</annotation></semantics></math>,
-minibatch)</td>
-<td>UCI protein</td>
-<td>2.83</td>
-<td>4.10</td>
-<td>n/r</td>
-<td>n/r</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><msup><mi>M</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">BM^2</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>KISS-GP <span class="citation"
-data-cites="wilson_kissgp_2015">(Wilson and Nickisch 2015)</span></td>
-<td>2015</td>
-<td>KISS-GP</td>
-<td>SKI + LCG
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><msup><mn>10</mn><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">M=10^4</annotation></semantics></math>)</td>
-<td>sound, kernel learning</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>Deep GP 2-L <span class="citation"
-data-cites="damianou_deep_2013">(Damianou and Lawrence 2013)</span></td>
-<td>2013</td>
-<td>Deep-GP</td>
-<td>VEM
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">L=2</annotation></semantics></math>)</td>
-<td>toy, motion capture, digits</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><msup><mi>M</mi><mn>2</mn></msup><mi>L</mi></mrow><annotation encoding="application/x-tex">NM^2 L</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>Salimbeni DSVI Deep GP (3-L) <span class="citation"
+<td>Deep GP, 3 layers <span class="citation"
 data-cites="salimbeni_doubly_2017">(Salimbeni and Deisenroth
 2017)</span></td>
-<td>2017</td>
-<td>Deep-GP</td>
-<td>DSVI ELBO
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">L=3</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">M=100</annotation></semantics></math>)</td>
-<td>UCI protein</td>
-<td>2.75</td>
-<td>3.81</td>
+<td>learned</td>
 <td>98.11</td>
-<td>n/r</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><msup><mi>M</mi><mn>2</mn></msup><mi>L</mi></mrow><annotation encoding="application/x-tex">BM^2 L</annotation></semantics></math></td>
+<td>-</td>
+<td>-</td>
 </tr>
 <tr>
-<td>DSVI Deep GP (5-L) <span class="citation"
-data-cites="salimbeni_doubly_2017">(Salimbeni and Deisenroth
-2017)</span></td>
-<td>2017</td>
-<td>Deep-GP</td>
-<td>DSVI ELBO
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">L=5</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">M=100</annotation></semantics></math>)</td>
-<td>UCI protein</td>
-<td>2.71</td>
-<td>3.72</td>
-<td>n/r</td>
-<td>n/r</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><msup><mi>M</mi><mn>2</mn></msup><mi>L</mi></mrow><annotation encoding="application/x-tex">BM^2 L</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>Dutordoir DGP (skip-init) <span class="citation"
-data-cites="dutordoir_deep_2021">(Dutordoir et al. 2021)</span></td>
-<td>2021</td>
-<td>Deep-GP</td>
-<td>ELBO, NN-initialised</td>
-<td>small UCI</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><msup><mi>M</mi><mn>2</mn></msup><mi>L</mi></mrow><annotation encoding="application/x-tex">BM^2 L</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>DKL <span class="citation"
-data-cites="wilson_deep_2016">(Wilson et al. 2016a)</span></td>
-<td>2016</td>
-<td>DKL</td>
-<td>ML-II (DNN + SM kernel)</td>
-<td>UCI, Olivetti</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><msup><mi>M</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">NM^2</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>SV-DKL <span class="citation"
+<td>Deep kernel, ResNet-20 <span class="citation"
 data-cites="wilson_stochastic_2016">(Wilson et al. 2016b)</span></td>
-<td>2016</td>
-<td>DKL</td>
-<td>SV-ELBO (DCNN + RBF)</td>
-<td>airline, UCI, images</td>
-<td>n/r</td>
-<td>n/r</td>
+<td>learned</td>
 <td>99.20</td>
-<td>91.0, ResNet-20</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><msup><mi>M</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">BM^2</annotation></semantics></math></td>
+<td>91.0</td>
+<td>90.1</td>
 </tr>
 <tr>
-<td>Salimbeni orth. SVGP <span class="citation"
-data-cites="salimbeni_orthogonally_2018">(Salimbeni, Cheng, et al.
-2018)</span></td>
-<td>2018</td>
-<td>Sparse-GP</td>
-<td>orth-decoupled VI
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>γ</mi></msub><mo>=</mo><mn>700</mn></mrow><annotation encoding="application/x-tex">M_\gamma=700</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mi>β</mi></msub><mo>=</mo><mn>300</mn></mrow><annotation encoding="application/x-tex">M_\beta=300</annotation></semantics></math>)</td>
-<td>UCI</td>
-<td>0.9165<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mo>†</mo></msup><annotation encoding="application/x-tex">^{\dagger}</annotation></semantics></math></td>
-<td>0.5972<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mo>†</mo></msup><annotation encoding="application/x-tex">^{\dagger}</annotation></semantics></math></td>
-<td>n/r</td>
-<td>n/r</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><msup><mi>M</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">BM^2</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>Bayesian DKL <span class="citation"
-data-cites="ober_promises_2021">(Ober et al. 2021)</span></td>
-<td>2021</td>
-<td>DKL</td>
-<td>full Bayes (HMC, SGLD)</td>
-<td>toy, UTKFace, CIFAR-10</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>78, SGLD</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>N</mi><mn>3</mn></msup><annotation encoding="application/x-tex">N^3</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>Lee NNGP MLP <span class="citation" data-cites="lee_nngp_2018">(Lee
-et al. 2018)</span></td>
-<td>2018</td>
-<td>NNGP-MLP</td>
-<td>arc-cos K, tuned depth</td>
-<td>MNIST, CIFAR-10</td>
-<td>n/r</td>
-<td>n/r</td>
+<td>NNGP, dense layers <span class="citation"
+data-cites="lee_nngp_2018">(Lee et al. 2018)</span></td>
+<td>fixed</td>
 <td>98.75</td>
 <td>55.66</td>
-<td>kernel only</td>
+<td>-</td>
 </tr>
 <tr>
-<td>Novak CNN-GP (GAP) <span class="citation"
+<td>NNGP, convolution and pooling <span class="citation"
 data-cites="novak_bayesian_2019">(Novak et al. 2019)</span></td>
-<td>2019</td>
-<td>NNGP-CNN</td>
-<td>arc-cos K + GAP</td>
-<td>CIFAR-10</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
+<td>fixed</td>
+<td>-</td>
 <td>77.43</td>
-<td>kernel only</td>
+<td>85.15</td>
 </tr>
 <tr>
-<td>Yang TP NNGP <span class="citation"
-data-cites="yang_tensor_2019">(Yang 2019)</span></td>
-<td>2019</td>
-<td>NNGP-TP</td>
-<td>Tensor Programs K</td>
-<td>Arbitrary</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>kernel only</td>
-</tr>
-<tr>
-<td>Jacot NTK MLP <span class="citation"
-data-cites="jacot_ntk_2018">(Jacot et al. 2018)</span></td>
-<td>2018</td>
-<td>NTK-MLP</td>
-<td>NTK regression (closed)</td>
-<td>toy, MNIST</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>kernel only</td>
+<td>NNGP, attention <span class="citation"
+data-cites="hron_transformer_2020">(Hron et al. 2020)</span></td>
+<td>fixed</td>
+<td>-</td>
+<td>80.72</td>
+<td>-</td>
 </tr>
 <tr>
 <td>Myrtle kernel <span class="citation"
 data-cites="shankar_neural_2020">(Shankar et al. 2020)</span></td>
-<td>2020</td>
-<td>NNGP-CNN</td>
-<td>Myrtle K + ridge</td>
-<td>MNIST, CIFAR-10</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>99.5, Myrtle5</td>
-<td>87.5, Myrtle10</td>
-<td>kernel only</td>
-</tr>
-<tr>
-<td>Hron Transformer NNGP <span class="citation"
-data-cites="hron_transformer_2020">(Hron et al. 2020)</span></td>
-<td>2020</td>
-<td>NNGP-Trans</td>
-<td>attention-NNGP K</td>
-<td>CIFAR-10, IMDb</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>n/r</td>
-<td>80.72</td>
-<td>kernel only</td>
+<td>fixed</td>
+<td>99.5</td>
+<td>87.5</td>
+<td>91.2</td>
 </tr>
 </tbody>
 </table></div>
-<p>The GP literature falls into five families, taken here in
-chronological order (Table <a href="#tbl:gp-sota">1</a>, Figure
-<a href="#fig:gp-family-timeline">2</a>).
-<strong>Exact</strong> GPs (Full-GP, GPyTorch's Cholesky path) deliver
-the gold-standard posterior at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(N^3)</annotation></semantics></math>
-cost<a href="#fn1" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>1</sup></a>, leaving everything else as an
-approximation budget; the kernel-design choice is itself a non-trivial
-inductive-bias commitment that does not transfer between datasets<a href="#fn9" class="footnote-ref" id="fnref10" role="doc-noteref"><sup>9</sup></a>. <strong>Sparse</strong> GPs (VFE /
-Titsias, Hensman <strong>SVGP</strong>, KISS-GP) reduce that cost to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><msup><mi>M</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(NM^2)</annotation></semantics></math>
-or
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(N)</annotation></semantics></math>
-by representing the posterior through
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
-pseudo-inputs or a structured-grid interpolation;
-<strong>natural-gradient</strong> updates <span class="citation"
-data-cites="salimbeni_natural_2018">(Salimbeni, Eleftheriadis, et al.
-2018)</span> and <strong>orthogonally-decoupled</strong>
-parameterizations <span class="citation"
-data-cites="salimbeni_orthogonally_2018">(Salimbeni, Cheng, et al.
-2018)</span> further accelerate convergence. The
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>-budget
-remains hand-tuned<a href="#fn2" class="footnote-ref" id="fnref11" role="doc-noteref"><sup>2</sup></a>, and Hensman's SVGP is what made
-GPs Adam-trainable on GPU minibatches.</p>
-<p><strong>Deep</strong> GPs (Damianou-Lawrence, Salimbeni DSVI,
-Dutordoir skip-init) stack GPs as compositional priors. The SVGP and 3-
-and 5-layer rows of the table tell a single story: on UCI protein test
-NLL falls from 2.83 (one layer,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">M=500</annotation></semantics></math>)
-to 2.75 and 2.71, gains that shrink with depth without reversing<a href="#fn4" class="footnote-ref" id="fnref12" role="doc-noteref"><sup>4</sup></a>. Without identity-init or residual
-connections the intermediate latent collapses to a near-deterministic
-mapping<a href="#fn3" class="footnote-ref" id="fnref13" role="doc-noteref"><sup>3</sup></a>, which is why the identity-mean
-initialisation of DSVI matters. <strong>Self-distillation</strong>-style
-EM (the original VEM in Damianou-Lawrence, where each layer's posterior
-is treated as a teacher signal for the next E-step) was eventually
-superseded by the cleaner stochastic DSVI gradient.</p>
-<p><strong>Deep kernel learning</strong> (Wilson DKL, SV-DKL, Bayesian
-DKL of Ober et al.) puts a neural feature extractor in front of a GP
-kernel. On CIFAR-10 SV-DKL reports its accuracy alongside the same
-backbone trained as a plain CNN, and the gap is about one point (91.0%
-against 90.1% with ResNet-20), so the DKL gain over the deterministic
-baseline is real but small. The trouble is calibration: the feature
-extractor compresses training inputs onto coincident latents and
-predictive variance collapses<a href="#fn5" class="footnote-ref" id="fnref14" role="doc-noteref"><sup>5</sup></a>, and the ML-II
-marginal likelihood used for joint hyperparameter selection can itself
-overfit with a deep parameterization<a href="#fn6" class="footnote-ref" id="fnref15" role="doc-noteref"><sup>6</sup></a>. Ober et al.'s
-Bayesian-DKL diagnoses the pathology and recommends putting a prior on
-the feature-extractor weights, which substantially closes the gap to a
-properly Bayesian alternative at the cost of HMC sampling.</p>
-<figure id="fig:gp-family-timeline">
-<img src="figures/gp-family-timeline.svg" />
-<figcaption><span class="blog-label">Figure 2.</span> Publication years of the methods in Table <a href="#tbl:gp-sota">1</a>, one lane per family; methods
-published in the same year share a marker.</figcaption>
-</figure>
-<p>The <strong>NNGP</strong> / <strong>NTK</strong> family forms a
-parallel branch: the same arc-cosine kernel that drops out of an
-infinite-width ReLU MLP also serves as a strong MNIST baseline (98.75%
-top-1 at depth 1), and Novak's CNN-GAP variant lifts CIFAR-10 to 77.43%
-with no SGD at all. Yang's Tensor-Programs framework mechanically
-derives the NNGP kernel for <em>any</em> standard architecture; Hron
-extends this to multi-head attention. The persistent ceiling is the
-feature-learning gap<a href="#fn8" class="footnote-ref" id="fnref16" role="doc-noteref"><sup>8</sup></a>: the same paper's SGD-trained
-finite CNN with pooling sits 7.7 points above the NNGP-CNN-GAP number,
-which is the usual reason given for preferring practical neural networks
-over their infinite-width Bayesian limits despite the calibration story
-being on the GP side. Tuning
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msubsup><mi>σ</mi><mi>w</mi><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>σ</mi><mi>b</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\sigma_w^2, \sigma_b^2)</annotation></semantics></math>
-onto the <strong>edge of chaos</strong> is required to avoid degenerate
-fixed points<a href="#fn7" class="footnote-ref" id="fnref17" role="doc-noteref"><sup>7</sup></a>, and the resulting kernel inherits
-the <strong>kernel-design</strong> problem in a different costume<a href="#fn9" class="footnote-ref" id="fnref18" role="doc-noteref"><sup>9</sup></a>.</p>
-<p>A diagonal cut across the table separates the
-<strong>closed-form</strong> methods (Full-GP, NNGP, NTK; Gaussian
-likelihood or kernel-only) from the
-<strong>approximate-inference</strong> methods (SVGP, Deep-GP, DKL;
-non-Gaussian likelihoods, deep parameterizations, or both)<a href="#fn10" class="footnote-ref" id="fnref19" role="doc-noteref"><sup>10</sup></a>. Three readings. <u>First, sparse
-methods close most of the cost gap to full GPs without sacrificing the
-calibrated-uncertainty story</u>; the choice between Titsias-VFE,
-Hensman-SVGP, KISS-GP, and natural-gradient SVGP is largely a regime
-question (data shape, batch availability, inducing-point structure).
-Second, deep GPs help modestly and their gains shrink quickly<a
-href="#fn20" class="footnote-ref" id="fnref20"
-role="doc-noteref"><sup>20</sup></a>, so depth in the GP world is
-qualitatively different from depth in the deterministic-network world.
-Third, deep kernel learning is competitive on CIFAR-10 but the original
-papers underreported the variance-collapse pathologies that Ober et
-al.'s Bayesian-DKL diagnoses. The fix, full Bayes over feature-extractor
-weights, restores calibration at the cost of HMC sampling and gives up
-the original DKL argument for using a GP read-out.</p>
-<h2 class="blog-refs-title">References</h2>
+<p>The gap has a simple reason. The kernel of an infinitely wide network
+is settled before the first image is seen, so the model can weigh its
+features but cannot learn new ones. A GP remains the better tool for a
+few thousand measurements, where a suitable kernel is easy to name and
+the error bars matter. For images, the learned features are worth more
+than the exact posterior.</p>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
 <div id="ref-damianou_deep_2013" class="csl-entry" role="listitem">
 Damianou, Andreas C., and Neil D. Lawrence. 2013. <span>"Deep Gaussian
 Processes."</span> <em>AISTATS</em>, 207-15.
 </div>
-<div id="ref-dutordoir_deep_2021" class="csl-entry" role="listitem">
-Dutordoir, Vincent, Nicolas Durrande, and James Hensman. 2021.
-<span>"Deep Neural Networks as Point Estimates for Deep Gaussian
-Processes."</span> <em>NeurIPS</em>.
-</div>
 <div id="ref-gardner_gpytorch_2018" class="csl-entry" role="listitem">
 Gardner, Jacob R., Geoff Pleiss, David Bindel, Kilian Q. Weinberger, and
 Andrew Gordon Wilson. 2018. <span>"GPyTorch: Blackbox Matrix-Matrix
 Gaussian Process Inference with GPU Acceleration."</span>
 <em>NeurIPS</em>.
-</div>
-<div id="ref-garnelo_neural_2018" class="csl-entry" role="listitem">
-Garnelo, Marta, Jonathan Schwarz, Dan Rosenbaum, et al. 2018.
-<span>"Neural Processes."</span> <em>ICML 2018 Theoretical Foundations
-and Applications of Deep Generative Models Workshop</em>. <a
-href="https://arxiv.org/abs/1807.01622">https://arxiv.org/abs/1807.01622</a>.
 </div>
 <div id="ref-hensman_gaussian_2013" class="csl-entry" role="listitem">
 Hensman, James, Nicolo Fusi, and Neil D. Lawrence. 2013. <span>"Gaussian
@@ -695,25 +363,14 @@ href="https://papers.nips.cc/paper/2007/hash/013a006f03dbc5392effeb8f18fda755-Ab
 Rasmussen, Carl Edward, and Christopher K. I. Williams. 2006.
 <em>Gaussian Processes for Machine Learning</em>. MIT Press.
 </div>
-<div id="ref-salimbeni_orthogonally_2018" class="csl-entry"
-role="listitem">
-Salimbeni, Hugh, Ching-An Cheng, Byron Boots, and Marc Deisenroth. 2018.
-<span>"Orthogonally Decoupled Variational Gaussian Processes."</span>
-<em>NeurIPS</em>.
-</div>
 <div id="ref-salimbeni_doubly_2017" class="csl-entry" role="listitem">
 Salimbeni, Hugh, and Marc Peter Deisenroth. 2017. <span>"Doubly
 Stochastic Variational Inference for Deep Gaussian Processes."</span>
 <em>NeurIPS</em>, 4588-99.
 </div>
-<div id="ref-salimbeni_natural_2018" class="csl-entry" role="listitem">
-Salimbeni, Hugh, Stefanos Eleftheriadis, and James Hensman. 2018.
-<span>"Natural Gradients in Practice: Non-Conjugate Variational
-Inference in Gaussian Process Models."</span> <em>AISTATS</em>.
-</div>
 <div id="ref-shankar_neural_2020" class="csl-entry" role="listitem">
 Shankar, Vaishaal, Alex Fang, Wenshuo Guo, et al. 2020. <span>"Neural
-Kernels Without Tangents."</span> <em>ICML</em>. <a
+Kernels without Tangents."</span> <em>ICML</em>. <a
 href="https://arxiv.org/abs/2003.02237">https://arxiv.org/abs/2003.02237</a>.
 </div>
 <div id="ref-titsias_variational_2009" class="csl-entry"
@@ -743,102 +400,15 @@ Recurrent Neural Networks of Any Architecture Are Gaussian
 Processes."</span> <em>NeurIPS</em>.
 </div>
 </div>
-<section id="footnotes" class="footnotes footnotes-end-of-document"
-role="doc-endnotes">
-<hr />
-<ol>
-<li id="fn1"><p><em>Cubic exact-GP cost</em>: the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">N \times N</annotation></semantics></math>
-kernel-matrix inversion is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(N^3)</annotation></semantics></math>
-FLOPs, with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(N^2)</annotation></semantics></math>
-memory for storage; this caps full-GP training at roughly
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>≈</mo><mn>5</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">N \approx 5{,}000</annotation></semantics></math>
-on commodity hardware and motivates the sparse, structured-kernel, and
-matrix-vector-iteration literature.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p><em>Inducing-point budget</em>: too few
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
-loses accuracy near the boundaries; too many
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
-defeats the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><msup><mi>M</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(NM^2)</annotation></semantics></math>
-saving over full-GP
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">𝒪</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{O}(N^3)</annotation></semantics></math>;
-placement (uniform grid, k-means on inputs, or learned by gradient on
-the ELBO) and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
-itself remain hand-tuned per benchmark <span class="citation"
-data-cites="titsias_variational_2009 hensman_gaussian_2013">(Titsias
-2009; Hensman et al. 2013)</span>.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn3"><p><em>Deep-GP pinch-point</em>: the intermediate latent of
-a stacked deep GP collapses to near-deterministic without identity
-initialization or residual / skip-connections, defeating the
-compositional-prior motivation that justified depth in the first place
-<span class="citation"
-data-cites="salimbeni_doubly_2017 dutordoir_deep_2021">(Salimbeni and
-Deisenroth 2017; Dutordoir et al. 2021)</span>.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn4"><p><em>Deep-GP depth saturation</em>: on UCI protein the
-second to fifth layers lower test NLL by 0.10, 0.06, 0.02 and 0.02 nats,
-with no overfitting, while GPU time per step rises from 0.030 s to 0.069
-s <span class="citation" data-cites="salimbeni_doubly_2017">(Salimbeni
-and Deisenroth 2017)</span>.<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn5"><p><em>DKL variance collapse</em>: the feature extractor
-maps training inputs to coincident latent points so that
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mtext mathvariant="normal">base</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>h</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><msub><mi>h</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>→</mo><msub><mi>k</mi><mtext mathvariant="normal">base</mtext></msub><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">k_{\text{base}}(h_\theta(x_i), h_\theta(x_j)) \to k_{\text{base}}(0)</annotation></semantics></math>
-for nearby
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">x_i, x_j</annotation></semantics></math>,
-destroying the calibrated uncertainty that motivated using a GP read-out
-in the first place <span class="citation"
-data-cites="ober_promises_2021">(Ober et al. 2021)</span>.<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn6"><p><em>Marginal-likelihood overfitting</em>: ML-II
-hyperparameter tuning treats the marginal likelihood as a
-model-selection score, but with the deep / DKL parameterization the
-kernel hyperparameters and feature-extractor weights have enough degrees
-of freedom to overfit the held-out fold's marginal likelihood,
-especially in low-data regimes <span class="citation"
-data-cites="ober_promises_2021">(Ober et al. 2021)</span>.<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn7"><p><em>Edge-of-chaos initialisation</em>: NNGP/NTK kernels
-are useless in the ordered regime
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>→</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho \to 1</annotation></semantics></math>,
-all inputs map to the same fixed point) or the chaotic regime
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>→</mo><msub><mi>ρ</mi><mo>*</mo></msub></mrow><annotation encoding="application/x-tex">\rho \to \rho_*</annotation></semantics></math>,
-correlations decorrelate exponentially with depth); only the
-critical-line
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msubsup><mi>σ</mi><mi>w</mi><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>σ</mi><mi>b</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\sigma_w^2, \sigma_b^2)</annotation></semantics></math>
-tuning yields informative deep kernels <span class="citation"
-data-cites="lee_nngp_2018">(Lee et al. 2018)</span>.<a href="#fnref7" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn8"><p><em>NNGP feature-learning gap</em>: infinite-width
-Bayesian inference is kernel regression with a fixed kernel, so it does
-<em>not</em> learn features the way SGD-trained finite-width networks
-do; on CIFAR-10 the CNN-GP with pooling sits 7.72 points below the
-SGD-trained CNN with pooling (77.43% against 85.15%) <span
-class="citation" data-cites="novak_bayesian_2019">(Novak et al.
-2019)</span>, and Myrtle kernels narrow the gap (87.5% against 91.2% for
-the Myrtle10 CNN) only with hand-engineered architecture-specific
-kernels <span class="citation" data-cites="shankar_neural_2020">(Shankar
-et al. 2020)</span>.<a href="#fnref8" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn9"><p><em>Kernel design choice</em>: SE, Matern-3/2,
-Matern-5/2, rational-quadratic, periodic, and spectral-mixture kernels
-each impose different inductive biases (smoothness, bandwidth,
-periodicity, spectral support); these choices are not transferable
-across datasets and constitute a hand-engineered prior whose absence in
-deep-learning practice is part of why DKL is attractive <span
-class="citation" data-cites="rasmussen_williams_2006">(Rasmussen and
-Williams 2006)</span>.<a href="#fnref10" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn10"><p><em>Non-Gaussian-likelihood approximation</em>:
-classification, count regression, and robust regression break the
-conjugate Gaussian-prior + Gaussian-likelihood closed-form posterior,
-forcing a choice between Laplace (mode-fitting bias), expectation
-propagation (heuristic stability), and variational inference
-(mean-seeking bias) with no clean theoretical winner <span
-class="citation" data-cites="rasmussen_williams_2006">(Rasmussen and
-Williams 2006)</span>.<a href="#fnref19" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-</ol>
-</section>
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

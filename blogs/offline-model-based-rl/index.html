@@ -42,177 +42,155 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#actions-outside-the-data">Actions outside the data</a><a href="#cql-and-iql">CQL and IQL</a><a href="#decision-transformer">Decision Transformer</a><a href="#preference-data-and-dpo">Preference data and DPO</a><a href="#learned-models">Learned models</a><a href="#coverage-and-horizon">Coverage and horizon</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Offline and Model-Based RL: CQL, Decision Transformer, DPO, and World Models</h1>
             <div class="blog-meta">Offline RL, sequence models, preference optimization, world models</div>
             <article class="blog-body">
-<p><u>Every method in this chapter is an answer to the same question: if
-the environment is gone, what stands in for it?</u> The policy-gradient foundations chapter
-surveys the methods that still have an environment to query, and the trust-region chapter narrows to how a
-single update is bounded. This chapter takes the methods that give the
-environment up. Two substitutes are on offer and the split organises the
-whole literature: a <strong>fixed dataset</strong>, which the offline
-and preference-based methods learn from without ever collecting another
-transition, and a <strong>learned model</strong>, which the model-based
-methods roll forward in place of the simulator. The two look unrelated
-on the page and fail for one reason, so the table below is sorted by
-substitute and read for the column that matters, which is the last
-one.</p>
-<div class="blog-table"><table id="tbl:offline-model-based-leaderboard">
-<caption><span class="blog-label">Table 1.</span> The methods of this chapter sorted by what replaces the
-environment. The columns are design axes rather than scores, and the
-omission is deliberate: the offline rows are normally reported as D4RL
-scores, the preference rows as win rates against a reference model, and
-the model-based rows as Atari or MuJoCo returns, so a shared number
-column would invite a comparison none of these papers support.
-<em>Constraint</em> names what stops the policy leaving the region its
-substitute is valid on. <em>Critic</em> records whether a learned value
-function is required, which is the cleanest structural divide among the
-offline methods. The final column states where each substitute stops
-being trustworthy, and it is the column this chapter is organised
-around.</caption>
-<thead>
-<tr>
-<th>Method</th>
-<th>Year</th>
-<th>Stands in for the environment</th>
-<th>Constraint on the policy</th>
-<th>Critic</th>
-<th>Where the region ends</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>CQL <span class="citation"
-data-cites="kumar_conservative_2020">(Kumar et al. 2020)</span></td>
-<td>2020</td>
-<td>fixed dataset</td>
-<td>conservative penalty pushing
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
-down off the data support</td>
-<td>yes</td>
-<td>the Bellman target keeps querying actions nobody collected, so on
-narrow or expert-only data the penalty suppresses good actions along
-with unseen ones</td>
-</tr>
-<tr>
-<td>IQL <span class="citation"
-data-cites="kostrikov_offline_2022">(Kostrikov et al. 2022)</span></td>
-<td>2022</td>
-<td>fixed dataset</td>
-<td>expectile regression on in-sample actions only</td>
-<td>yes</td>
-<td>never evaluates an unseen action, so it cannot exceed the best
-behaviour the dataset already contains</td>
-</tr>
-<tr>
-<td>Decision Transformer <span
-class="citation" data-cites="chen_decision_2021">(Chen et al.
-2021)</span></td>
-<td>2021</td>
-<td>fixed dataset</td>
-<td>none; return-conditioned sequence prediction</td>
-<td>no</td>
-<td>no <a href="https://en.wikipedia.org/wiki/Bellman_equation">Bellman</a> backup means no
-stitching, so two mediocre trajectories cannot be recombined into a
-better one</td>
-</tr>
-<tr>
-<td>Trajectory Transformer <span class="citation"
-data-cites="janner_trajectory_2021">(Janner et al. 2021)</span></td>
-<td>2021</td>
-<td>fixed dataset</td>
-<td>beam search over predicted trajectories</td>
-<td>no</td>
-<td>search quality is bounded by the sequence model, and compounding
-error grows with the planning horizon</td>
-</tr>
-<tr>
-<td>RLHF with PPO <span class="citation"
-data-cites="ouyang_training_2022">(Ouyang et al. 2022)</span></td>
-<td>2022</td>
-<td>preference dataset via a learned reward model</td>
-<td>KL penalty against the reference policy</td>
-<td>yes</td>
-<td>the reward model is itself fit on finite preferences and is
-over-optimised where they run out</td>
-</tr>
-<tr>
-<td>DPO <span class="citation"
-data-cites="rafailov_direct_2024">(Rafailov et al. 2023)</span></td>
-<td>2023</td>
-<td>preference dataset directly</td>
-<td>implicit reward as a log-ratio to the reference</td>
-<td>no</td>
-<td>drifts in KL toward regions the preference set never covered, with
-no reward model to price the drift</td>
-</tr>
-<tr>
-<td>World Models <span class="citation"
-data-cites="ha_world_2018">(Ha and Schmidhuber 2018)</span></td>
-<td>2018</td>
-<td>learned model (VAE plus MDN-RNN)</td>
-<td>controller trained inside the rollout</td>
-<td>no</td>
-<td>the VAE bottleneck is fit for reconstruction, so it discards detail
-that is small in pixels and large in reward</td>
-</tr>
-<tr>
-<td>MuZero <span class="citation"
+<p>Reinforcement learning usually works by trial and error, and for many
+problems that is not acceptable. A hospital cannot let an algorithm
+experiment on its patients. What it does have is a record of past
+decisions and their outcomes. Offline reinforcement learning works from
+such a fixed record. Model-based reinforcement learning first learns an
+imitation of the environment and then practises on it. Both replace the
+real environment by something built from data, and both share one
+weakness: the replacement is reliable only where there were data, and it
+gives no warning when the agent leaves that region.</p>
+<h2 id="actions-outside-the-data">Actions outside the data<a class="heading-link" href="#actions-outside-the-data" aria-label="Link to this section"></a></h2>
+<p>Most methods learn a Q-value, the reward to be expected after taking
+an action in a given state. They train it by bootstrapping. The value of
+one step is fitted to the reward that followed plus the estimated value
+of the best action in the next state.</p>
+<p>With a fixed dataset, that best action may be one that nobody ever
+took. The network still returns a number for it, and nothing in the data
+says whether the number is right. An agent in a real environment would
+try the action and be corrected. Offline, the error stays, the policy is
+drawn towards it because it looks attractive, and bootstrapping passes
+it on to earlier states. Ordinary off-policy methods can end up with
+values that are far too high, and no experience ever contradicts
+them.</p>
+<h2 id="cql-and-iql">CQL and IQL<a class="heading-link" href="#cql-and-iql" aria-label="Link to this section"></a></h2>
+<p>Conservative Q-learning (CQL) <span class="citation"
+data-cites="kumar_conservative_2020">(Kumar et al. 2020)</span> makes
+the critic pessimistic. A penalty in the loss pushes down the values of
+the actions the policy favours and pushes up those of the actions in the
+dataset. The estimated value of the policy is then, on average, a lower
+bound on its true value. A mistake now makes an action look worse than
+it is, which keeps the agent close to familiar ground. When the data
+cover only a narrow range of behaviour, good actions are suppressed
+along with the unknown ones.</p>
+<p>Implicit Q-learning (IQL) <span class="citation"
+data-cites="kostrikov_offline_2022">(Kostrikov et al. 2022)</span> never
+asks about an action outside the data. It looks at the actions that were
+taken in similar states and fits a value near the upper end of their
+outcomes. The tool is expectile regression, a version of least squares
+that weighs errors in one direction more than in the other. The policy
+is then trained to imitate the dataset, with more weight on the actions
+that did better than expected.</p>
+<h2 id="decision-transformer">Decision Transformer<a class="heading-link" href="#decision-transformer" aria-label="Link to this section"></a></h2>
+<p>Decision Transformer <span class="citation"
+data-cites="chen_decision_2021">(Chen et al. 2021)</span> has no value
+function at all. It writes each recorded episode as a sequence of
+states, actions and the reward still to come, and trains a Transformer
+to predict the next action. To use it, one states a high reward as the
+goal, and the model produces the actions that would fit an episode with
+that outcome. Training is ordinary supervised learning and therefore
+stable.</p>
+<p>What it gives up is the explicit recombination of episodes. Suppose
+one recorded episode starts well and ends badly, and another does the
+opposite. Bootstrapping can join the two good halves, because the value
+of the state where they meet is shared. A sequence model has no step
+devoted to this. Trajectory Transformer <span class="citation"
+data-cites="janner_trajectory_2021">(Janner et al. 2021)</span> goes a
+little further and predicts the states as well, so it can search through
+possible futures and keep the best few. The errors of its predictions
+add up as the search looks further ahead.</p>
+<p>On the medium HalfCheetah data of D4RL, recordings of a partly
+trained simulated runner, Decision Transformer scores 42.6 and IQL 47.4,
+on a scale where 100 is an expert. Neither comes near the expert, whom
+the data never show.</p>
+<h2 id="preference-data-and-dpo">Preference data and DPO<a class="heading-link" href="#preference-data-and-dpo" aria-label="Link to this section"></a></h2>
+<p>Language models are tuned on a dataset of a similar kind. People see
+two answers to the same prompt and mark the better one. The established
+procedure, reinforcement learning from human feedback <span
+class="citation" data-cites="ouyang_training_2022">(Ouyang et al.
+2022)</span>, fits a reward model to these judgements and then trains
+the language model against it with PPO, a standard policy gradient
+method. A penalty keeps the model near the reference model it started
+from, because the reward model is itself reliable only for answers like
+those it was trained on, and a long optimisation finds its errors.</p>
+<p>Direct preference optimization (DPO) <span class="citation"
+data-cites="rafailov_direct_2024">(Rafailov et al. 2023)</span> showed
+that the detour is unnecessary. With that penalty, the best policy for a
+given reward can be written down in closed form. Solved for the reward,
+the formula expresses it through the policy and the reference model
+alone. Put into the usual statistical model of pairwise choices, it
+gives a loss that trains the language model directly:</p>
+<p><span class="blog-math" id="eq:dpo"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>−</mi><mspace width="0.167em"></mspace><mi mathvariant="double-struck">𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi mathvariant="normal">log</mi><mi>σ</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>β</mi><mi mathvariant="normal">log</mi><mfrac><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>w</mi></msub><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>π</mi><mtext mathvariant="normal">ref</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>w</mi></msub><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>−</mo><mi>β</mi><mi mathvariant="normal">log</mi><mfrac><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>l</mi></msub><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>π</mi><mtext mathvariant="normal">ref</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>l</mi></msub><mo>∣</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:dpo}
+L = -\,\mathbb{E}\left[\log \sigma\!\left(\beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}\right)\right].
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+is the prompt,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>w</mi></msub><annotation encoding="application/x-tex">y_w</annotation></semantics></math>
+the preferred answer,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>l</mi></msub><annotation encoding="application/x-tex">y_l</annotation></semantics></math>
+the rejected one,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mtext mathvariant="normal">ref</mtext></msub><annotation encoding="application/x-tex">\pi_{\text{ref}}</annotation></semantics></math>
+the reference model, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
+the logistic function. The loss in Eq. <a href="#eq:dpo">1</a> falls
+when the preferred answer gains probability, relative to the reference,
+over the rejected one. The constant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>,
+often 0.1, sets how strongly the model is held to the reference. Reward
+model, critic and sampling all disappear from training. The limits of a
+fixed dataset remain, and the model can still drift in directions that
+no pair in the data covers.</p>
+<h2 id="learned-models">Learned models<a class="heading-link" href="#learned-models" aria-label="Link to this section"></a></h2>
+<p>The other replacement for the environment is a network that predicts
+what happens next. The World Models agent of <span class="citation"
+data-cites="ha_world_2018">Ha and Schmidhuber (2018)</span> compresses
+each frame of a game into a short vector, predicts the next vector from
+the last one and the action, and can train a small controller inside
+these predictions. The compression is judged by how well it redraws the
+picture, so a detail that is small on the screen but decisive for the
+reward may be lost.</p>
+<p>MuZero <span class="citation"
 data-cites="schrittwieser_mastering_2020">(Schrittwieser et al.
-2020)</span></td>
-<td>2020</td>
-<td>learned latent model</td>
-<td>MCTS over the learned dynamics</td>
-<td>yes</td>
-<td>the latent predicts reward, value and policy accurately while
-corresponding to nothing inside the simulator</td>
-</tr>
-<tr>
-<td>DreamerV3 <span class="citation"
-data-cites="hafner_mastering_2023">(Hafner et al. 2023)</span></td>
-<td>2023</td>
-<td>learned latent model</td>
-<td>actor-critic trained on imagined rollouts</td>
-<td>yes</td>
-<td>imagination compounds model error with horizon, which is why the
-rollout length is a tuned quantity rather than a free one</td>
-</tr>
-<tr>
-<td>Episodic Planning
-Networks <span class="citation"
-data-cites="ritter_rapid_2021">(Ritter et al. 2021)</span></td>
-<td>2021</td>
-<td>episodic memory of the current task</td>
-<td>attention over stored transitions</td>
-<td>no</td>
-<td>memory is scoped to one task, so nothing transfers once the episode
-boundary is crossed</td>
-</tr>
-</tbody>
-</table></div>
-<p><u>Read down the last column and the two halves of the chapter stop
-looking like two literatures.</u> CQL and World Models are solving the
-same problem in different notation. Both accept a substitute that is
-accurate on the region their data covers, both degrade silently rather
-than loudly outside it, and neither has a mechanism that reports when
-the boundary has been crossed. This is why the offline methods are
-characterised by support and the model-based methods by horizon: support
-is where a dataset stops being informative, horizon is where a model
-stops being accurate, and they are the same failure measured along
-different axes.</p>
-<p>The column that separates the methods structurally is the critic.
-<u>The methods without one are the ones that gave up on improvement over
-their data.</u> Decision Transformer, Trajectory Transformer and DPO all
-replace value estimation with conditional sequence prediction, which
-buys stability and the entire transformer toolchain, and costs the
-ability to do better than what was shown. The methods with a critic keep
-that ability and pay for it with the off-support query that CQL's
-penalty and IQL's expectile are both built to survive. The chapter's comparison table revisits this split with
-the implementation detail attached, and the closing Reward-Is-Enough section asks whether any
-of it is more than instrumental.</p>
-<h2 class="blog-refs-title">References</h2>
+2020)</span> never redraws anything. Its model predicts only what is
+needed for planning, namely the reward, the value of a position and the
+likely next moves, and a tree search over these predictions chooses the
+action. One procedure plays Go, chess, shogi and Atari. DreamerV3 <span
+class="citation" data-cites="hafner_mastering_2023">(Hafner et al.
+2023)</span> uses no search when it acts. It trains an actor and a
+critic on imagined sequences. These are kept short, because each
+predicted step starts from the errors of the one before.</p>
+<h2 id="coverage-and-horizon">Coverage and horizon<a class="heading-link" href="#coverage-and-horizon" aria-label="Link to this section"></a></h2>
+<p>With a dataset, the question is coverage, that is, how much of what
+the agent might want to do was ever recorded. With a model it is the
+horizon, the number of steps for which the predictions stay close to
+reality. Pessimistic values, a penalty that ties the policy to a
+reference, and short imagined sequences are three ways of staying inside
+the region the data describe. None of them tells the agent where that
+region ends, so in a setting where errors are expensive the final policy
+still has to be checked in the real world, carefully and in small
+steps.</p>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
 <div id="ref-chen_decision_2021" class="csl-entry" role="listitem">
@@ -230,7 +208,7 @@ href="https://arxiv.org/abs/1809.01999">https://arxiv.org/abs/1809.01999</a>.
 </div>
 <div id="ref-hafner_mastering_2023" class="csl-entry" role="listitem">
 Hafner, Danijar, Jurgis Pasukonis, Jimmy Ba, and Timothy Lillicrap.
-2023. <em>Mastering <span>Diverse</span> <span>Domains</span> Through
+2023. <em>Mastering <span>Diverse</span> <span>Domains</span> through
 <span>World</span> <span>Models</span></em>. arXiv. <a
 href="http://arxiv.org/abs/2301.04104">http://arxiv.org/abs/2301.04104</a>.
 </div>
@@ -269,13 +247,6 @@ Christopher D. Manning, and Chelsea Finn. 2023. <span>"Direct
 Information Processing Systems (NeurIPS)</em>, July. <a
 href="https://doi.org/10.48550/arXiv.2305.18290">https://doi.org/10.48550/arXiv.2305.18290</a>.
 </div>
-<div id="ref-ritter_rapid_2021" class="csl-entry" role="listitem">
-Ritter, Sam, Ryan Faulkner, Laurent Sartran, Adam Santoro, Matt
-Botvinick, and David Raposo. 2021. <em>Rapid
-<span>Task</span>-<span>Solving</span> in <span>Novel</span>
-<span>Environments</span></em>. arXiv. <a
-href="https://doi.org/10.48550/arXiv.2006.03662">https://doi.org/10.48550/arXiv.2006.03662</a>.
-</div>
 <div id="ref-schrittwieser_mastering_2020" class="csl-entry"
 role="listitem">
 Schrittwieser, Julian, Ioannis Antonoglou, Thomas Hubert, et al. 2020.
@@ -289,6 +260,12 @@ href="https://doi.org/10.1038/s41586-020-03051-4">https://doi.org/10.1038/s41586
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

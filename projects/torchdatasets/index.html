@@ -4,10 +4,26 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="description" content="Extends PyTorch&#x27;s Dataset API with TensorFlow-data-style map transforms and RAM/disk caching." />
+        
         <title>torchdatasets - Adnan Harun Dogan</title>
         <link rel="stylesheet" href="../../assets/css/vendor.css" />
-        <link rel="stylesheet" href="../../assets/css/style.css?v=a03a261c" />
+        <link rel="stylesheet" href="../../assets/css/style.css?v=1d4eaa78" />
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
+        <script>
+            window.MathJax = {
+                tex: { tags: "ams" },
+                startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => {
+                    // for a reader view, which drops what has "menu" in its class name
+                    // and has no numbered row of an equation, only plain ones
+                    document.querySelectorAll("mjx-container").forEach((e) => { e.className = "MathJax"; });
+                    document.querySelectorAll("mlabeledtr").forEach((e) => {
+                        const row = document.createElementNS(e.namespaceURI, "mtr");
+                        row.append(...Array.from(e.children).slice(1), e.children[0]);
+                        e.replaceWith(row);
+                    });
+                }) },
+            };
+        </script>
         <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
     </head>
     <body>
@@ -25,12 +41,13 @@
                 <i class="fas fa-moon"></i>
             </button>
         </nav>
-        <div class="blog-page project-page">
-            <a href="../../blogs/index.html#selected-repos" class="blog-back">&larr; Open source</a>
+        <article class="blog-page project-page">
+            <div class="page-top"><a href="../../blogs/index.html#selected-repos" class="blog-back">&larr; Open source</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#example">Example</a><a href="#features">Features</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>torchdatasets</h1>
             <div class="blog-meta"><div class="work-tags"><span class="tech-badge" style="background:#3776AB"><i class="devicon-python-plain" aria-hidden="true"></i>Python</span><span class="tech-badge" style="background:#EE4C2C"><i class="devicon-pytorch-plain" aria-hidden="true"></i>PyTorch</span></div></div>
             
-            <div class="blog-body"><p>torchdatasets extends PyTorch&#x27;s <code>Dataset</code> and <code>IterableDataset</code> with a functional, cached pipeline in the style of <code>tf.data</code>.</p><h3>Example</h3><pre><code class="language-python">import torchdatasets as td
+            
+            <div class="blog-body"><p>torchdatasets extends PyTorch&#x27;s <code>Dataset</code> and <code>IterableDataset</code> with a functional, cached pipeline in the style of <code>tf.data</code>.</p><h3 id="example">Example<a class="heading-link" href="#example" aria-label="Link to this section"></a></h3><pre><code class="language-python">import torchdatasets as td
 import torchvision
 
 # map a transform onto a dataset, then cache the results
@@ -41,15 +58,15 @@ images = (
     dataset.map(torchvision.transforms.ToTensor())
            .cache(td.modifiers.UpToIndex(1000, td.cachers.Memory()))
            .cache(td.cachers.Pickle(&quot;./cache&quot;))
-)</code></pre><h3>Features</h3><p>Use <code>map</code>, <code>apply</code>, <code>reduce</code> and <code>filter</code> directly on <code>Dataset</code> objects; cache in RAM, on disk, or via a custom cacher (partial caching supported); general maps such as <code>Flatten</code> and <code>Select</code>; and a <code>WrapDataset</code> adapter for torchvision datasets (ImageFolder, MNIST, CIFAR10). A <code>Dataset</code> subclass adds one <code>super().__init__()</code> call. Published on PyPI.</p></div>
+)</code></pre><h3 id="features">Features<a class="heading-link" href="#features" aria-label="Link to this section"></a></h3><p>Use <code>map</code>, <code>apply</code>, <code>reduce</code> and <code>filter</code> directly on <code>Dataset</code> objects; cache in RAM, on disk, or via a custom cacher (partial caching supported); general maps such as <code>Flatten</code> and <code>Select</code>; and a <code>WrapDataset</code> adapter for torchvision datasets (ImageFolder, MNIST, CIFAR10). A <code>Dataset</code> subclass adds one <code>super().__init__()</code> call. Published on PyPI.</p></div>
             <div class="publication-links"><a href="https://github.com/adnanhd/torchdatasets" class="pub-link" target="_blank" rel="noopener noreferrer">GitHub</a></div>
-        </div>
+        </article>
         <footer>
             <p>&copy; 2026 Adnan Harun Doğan. All rights reserved.</p>
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js"></script>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

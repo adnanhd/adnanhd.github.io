@@ -1,0 +1,9 @@
+@misc{dogan2026fwnkffrequencyweightedneuralkalman,
+      title={FW-NKF: Frequency-Weighted Neural Kalman Filters}, 
+      author={Adnan Harun Dogan and Berken Utku Demirel and Christian Holz},
+      year={2026},
+      eprint={2606.02251},
+      archivePrefix={arXiv},
+      primaryClass={cs.RO},
+      url={https://arxiv.org/abs/2606.02251}, 
+}

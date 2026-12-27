@@ -42,74 +42,168 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#old-data-and-a-new-policy">Old data and a new policy</a><a href="#trpo">TRPO</a><a href="#ppo">PPO</a><a href="#implementation-details">Implementation details</a><a href="#dual-clip-ppo-and-grpo">Dual-clip PPO and GRPO</a><a href="#settings">Settings</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Trust-Region Policy Methods: TRPO, PPO, and GRPO</h1>
             <div class="blog-meta">Trust-region and proximal policy optimization</div>
             <article class="blog-body">
-<p><u>The trust-region family is the longest-running active line in
-policy optimization</u>, persisting from Schulman's 2015 KL-constrained
-natural gradient through the clipped surrogate that defines current RLHF
-pipelines. Where the broader RL leaderboard in the policy-gradient foundations chapter
-surveys foundations, off-policy actor-critics, distributed and
-model-based methods together, this chapter narrows to one design axis.
-Each variant enforces or approximates a <strong><a
-href="https://en.wikipedia.org/wiki/Trust_region">trust region</a></strong> on the policy update
-in a different way. TRPO enforces
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi>K</mi><mi>L</mi></mrow></msub><mspace width="-0.167em"></mspace><mo>≤</mo><mspace width="-0.167em"></mspace><mi>δ</mi></mrow><annotation encoding="application/x-tex">D_{KL}\!\le\!\delta</annotation></semantics></math>
-exactly via line-search. PPO-KL adds
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>β</mi><msub><mi>D</mi><mrow><mi>K</mi><mi>L</mi></mrow></msub></mrow><annotation encoding="application/x-tex">-\beta D_{KL}</annotation></semantics></math>
-as a soft penalty with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
-adapted by target-KL feedback. PPO-clip drops the KL apparatus and clips
-the ratio
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>1</mn><mo>−</mo><mi>ϵ</mi><mo>,</mo><mn>1</mn><mo>+</mo><mi>ϵ</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">r_t \in [1-\epsilon, 1+\epsilon]</annotation></semantics></math>,
-an empirically softer trust region whose measured KL routinely exceeds
-the bound
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
-implies. ACKTR substitutes K-FAC for conjugate gradient. GRPO removes
-the critic entirely. The methods below differ on four dimensions covered
-in detail across the chapter: (1) how the KL bound is imposed (hard
-line-search, soft penalty, clipped ratio, or none), (2) the surrogate
-objective form, (3) whether a learned critic is required, and (4) the
-domain (MuJoCo locomotion, Atari, MOBA games, or LLM reasoning) where
-the variant was first deployed.</p>
-<div class="blog-table"><table id="tbl:trust-region-leaderboard">
-<caption><span class="blog-label">Table 1.</span> Trust-region methods covered in this chapter, arranged by how
-the trust region is enforced. KL bound records the enforcement
-mechanism, where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
-is the hard radius for line-search variants,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
-the soft-penalty coefficient and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
-the clip half-width. Surrogate type contrasts the importance-weighted
-advantage form
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mover><mi>A</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">r_t \hat{A}</annotation></semantics></math>),
-its clipped composition, and the dual-clip three-way max. Critic
-indicates whether a learned value head is required. <strong>The last
-column is not a leaderboard and its HalfCheetah figures are illustrative
-placeholders rather than measured results.</strong> The 2015 TRPO paper
-reports Swimmer, Hopper and Walker plus Atari and has no HalfCheetah
-task, the GAE paper reports cart-pole, 3D biped, quadruped and 3D
-humanoid, and no common HalfCheetah-at-1M protocol is shared across the
-four MuJoCo rows, so the five values form a composite that no single
-source supports. Only the DPPO, dual-clip and GRPO entries reproduce
-quantities their own papers state. The per-row citation names the
-method's source paper, never the row's numbers. For an actual
-head-to-head between PPO and TRPO under matched code-level settings, see
-<span class="citation"
-data-cites="engstrom_implementation_2020">(Engstrom et al. 2020)</span>,
-discussed in the implementation-details section.</caption>
+<p>A reinforcement learning agent collects its own training data. After
+one bad update it acts badly, the data it gathers next are bad as well,
+and it may never recover. Trust-region methods prevent this by limiting
+how much the policy may change in one update. TRPO <span
+class="citation" data-cites="schulman_trust_2017">(Schulman et al.
+2015)</span> enforces the limit with a small constrained optimisation
+every time. PPO <span class="citation"
+data-cites="schulman_proximal_2017">(Schulman et al. 2017)</span> gets
+close to the same effect with a clipping rule that fits on one line, and
+GRPO <span class="citation" data-cites="shao_deepseekmath_2024">(Shao et
+al. 2024)</span>, which grew out of PPO, trains language models to solve
+mathematics problems.</p>
+<h2 id="old-data-and-a-new-policy">Old data and a new policy<a class="heading-link" href="#old-data-and-a-new-policy" aria-label="Link to this section"></a></h2>
+<p>An agent gathers a batch of experience with its current policy
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mtext mathvariant="normal">old</mtext></msub><annotation encoding="application/x-tex">\pi_{\text{old}}</annotation></semantics></math>
+and then improves the policy on it. After the first gradient step the
+batch no longer matches. It was collected by the old policy, while the
+one being improved is already a different
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">\pi_\theta</annotation></semantics></math>.
+<a href="https://en.wikipedia.org/wiki/Importance_sampling">Importance sampling</a> corrects for
+this with the ratio</p>
+<p><span class="blog-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>π</mi><mtext mathvariant="normal">old</mtext></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\text{old}}(a_t \mid s_t)},</annotation></semantics></math></span></p>
+<p>which says how much more likely the new policy is to choose the
+action
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>t</mi></msub><annotation encoding="application/x-tex">a_t</annotation></semantics></math>
+that was taken in state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math>.
+The methods below maximise the average of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">r_t \hat{A}_t</annotation></semantics></math>,
+called the surrogate objective. Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><annotation encoding="application/x-tex">\hat{A}_t</annotation></semantics></math>
+is the estimated advantage, the amount by which the action did better
+than what the policy usually does in that state. A second network, the
+critic, supplies the estimate.</p>
+<p>The surrogate can be trusted only while the two policies are similar.
+The batch contains next to nothing about actions the old policy hardly
+ever took, and for exactly those actions the ratio can become huge. How
+far two policies lie apart is usually measured by the <a
+href="https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence">KL divergence</a>, which
+is zero when they agree and grows as they separate.</p>
+<h2 id="trpo">TRPO<a class="heading-link" href="#trpo" aria-label="Link to this section"></a></h2>
+<p>Trust region policy optimization maximises the surrogate under a hard
+condition: the average KL divergence between the old and the new policy
+must stay below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\delta = 0.01</annotation></semantics></math>.
+It finds the direction of the step with the conjugate gradient method,
+about ten iterations that take the curvature of the KL into account
+without ever storing the full curvature matrix. A line search then
+shortens the step until the condition holds and the objective has
+improved.</p>
+<p>The theory behind this says that the policy never gets worse from one
+update to the next. The algorithm that runs in practice replaces several
+of the quantities in the proof by estimates, so the promise holds only
+approximately, but learning does become much steadier. TRPO taught
+simulated robots to swim, hop and walk, and it learned Atari games from
+the screen.</p>
+<p>Its drawback is the machinery. ACKTR <span class="citation"
+data-cites="wu_scalable_2017">(Wu et al. 2017)</span> made the same kind
+of step cheaper by approximating the curvature matrix with small blocks
+that are easy to invert, a technique called K-FAC, so that the conjugate
+gradient iterations are no longer needed.</p>
+<h2 id="ppo">PPO<a class="heading-link" href="#ppo" aria-label="Link to this section"></a></h2>
+<p>Proximal policy optimization drops the curvature altogether. It uses
+ordinary gradient descent and changes the objective so that large steps
+no longer pay:</p>
+<p><span class="blog-math" id="eq:ppo"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>r</mi><mi>t</mi></msub><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">p</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>t</mi></msub><mo>,</mo><mspace width="0.167em"></mspace><mn>1</mn><mo>−</mo><mi>ϵ</mi><mo>,</mo><mspace width="0.167em"></mspace><mn>1</mn><mo>+</mo><mi>ϵ</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:ppo}
+L(\theta) = \mathbb{E}\Big[\min\big(r_t \hat{A}_t,\; \mathrm{clip}(r_t,\, 1-\epsilon,\, 1+\epsilon)\, \hat{A}_t\big)\Big].
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\epsilon = 0.2</annotation></semantics></math>,
+a good action stops earning credit once it has become 20% more likely
+than before, and a bad one once it has become 20% less likely. The
+minimum keeps the more pessimistic of the two terms. If an update moved
+the policy in the wrong direction, the unclipped term counts and the
+gradient can still undo the damage.</p>
+<p>The same paper also tried a softer version of TRPO's condition. It
+subtracts the KL divergence from the objective and adjusts the weight of
+this penalty after every update, so that the divergence stays near a
+target. On simulated robots it did worse than clipping. A distributed
+variant of it <span class="citation"
+data-cites="heess_emergence_2017">(Heess et al. 2017)</span> taught
+simulated bodies to run and jump over rough terrain.</p>
+<h2 id="implementation-details">Implementation details<a class="heading-link" href="#implementation-details" aria-label="Link to this section"></a></h2>
+<p>Clipping does not actually bound the ratio. Outside the allowed range
+the gradient of Eq. <a href="#eq:ppo">1</a> is zero, so nothing
+pushes the policy further, but nothing pulls it back either, and the
+next samples in the batch may carry it on. <span class="citation"
+data-cites="engstrom_implementation_2020">Engstrom et al. (2020)</span>
+measured this in real training runs. The ratio left its range again and
+again, while the KL divergence stayed small.</p>
+<p>They also looked for the source of PPO's good results and found much
+of it outside the objective. Implementations scale the rewards,
+initialise the weights in a particular way and lower the learning rate
+during training, and such choices explain more of PPO's lead over TRPO
+than the clipping does. The falling learning rate and the small number
+of passes over each batch also do much of the work of keeping the policy
+close to the old one. A comparison of two algorithms therefore says
+little unless both were given the same details.</p>
+<h2 id="dual-clip-ppo-and-grpo">Dual-clip PPO and GRPO<a class="heading-link" href="#dual-clip-ppo-and-grpo" aria-label="Link to this section"></a></h2>
+<p>Clipping ran into trouble when PPO was scaled up to the multiplayer
+game Honor of Kings <span class="citation"
+data-cites="ye_mastering_2020">(Ye et al. 2020)</span>. With that many
+machines, much of the data comes from policies quite unlike the current
+one. If the ratio is large and the advantage negative, the minimum in
+Eq. <a href="#eq:ppo">1</a> selects the unclipped product, which can
+fall without limit, so a single sample can dominate the update.
+Dual-clip PPO adds a floor of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mspace width="0.167em"></mspace><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">c\,\hat{A}_t</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">c = 3</annotation></semantics></math>.
+The resulting agent beat professional players in one-on-one matches.</p>
+<p>Language models brought a different problem. PPO had become the usual
+way to train them on human feedback <span class="citation"
+data-cites="ouyang_training_2022">(Ouyang et al. 2022)</span>, but its
+critic is typically a network as large as the language model itself, and
+it must judge half-written answers although only the finished answer
+receives a reward. GRPO, short for group relative policy optimization,
+does without a critic. It samples 64 answers to the same question and
+compares them with each other. An answer's advantage is its reward minus
+the mean of the group, divided by the standard deviation of the
+group.</p>
+<p>The clipping of PPO stays in place. A KL penalty with weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">\beta = 0.04</annotation></semantics></math>
+is added, and it has a different purpose from the limit in TRPO: it ties
+the model to the fixed reference model from which training started, so
+that it does not drift away over many updates. DeepSeekMath 7B, trained
+this way, solves 51.7% of the MATH benchmark and 88.2% of GSM8K.
+DeepSeek-R1 was later trained with GRPO as well.</p>
+<h2 id="settings">Settings<a class="heading-link" href="#settings" aria-label="Link to this section"></a></h2>
+<p>Table <a href="#tbl:trust-region">1</a> lists how each
+method limits the update, with a typical value from its paper. It
+contains no scores, because the papers share no common test. Even TRPO
+and PPO were evaluated on different sets of simulated robots, and the
+last two rows come from different fields altogether.</p>
+<div class="blog-table"><table id="tbl:trust-region">
+<caption><span class="blog-label">Table 1.</span> How each method limits the policy update</caption>
 <thead>
 <tr>
 <th>Method</th>
 <th>Year</th>
-<th>KL bound</th>
-<th>Surrogate type</th>
-<th>Critic</th>
-<th>Domain</th>
-<th>Reported figure (illustrative)</th>
+<th>Limit</th>
+<th>Value</th>
+<th>Tested on</th>
 </tr>
 </thead>
 <tbody>
@@ -117,161 +211,57 @@ discussed in the implementation-details section.</caption>
 <td>TRPO <span class="citation"
 data-cites="schulman_trust_2017">(Schulman et al. 2015)</span></td>
 <td>2015</td>
-<td>hard,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>=0.01
-(CG+line-search)</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mover><mi>A</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">r_t \hat{A}</annotation></semantics></math>
-(constrained max)</td>
-<td>yes (V)</td>
-<td>MuJoCo, Atari</td>
-<td>HalfCheetah ~4500 @ 1M steps</td>
-</tr>
-<tr>
-<td>GAE+TRPO <span class="citation"
-data-cites="schulman_high-dimensional_2018">(Schulman et al.
-2018)</span></td>
-<td>2016</td>
-<td>hard,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>=0.01</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><msup><mover><mi>A</mi><mo accent="true">̂</mo></mover><mrow><mi>G</mi><mi>A</mi><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>λ</mi><mo>=</mo><mn>0.96</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">r_t \hat{A}^{GAE(\lambda=0.96)}</annotation></semantics></math></td>
-<td>yes (V, TR-clipped)</td>
-<td>MuJoCo</td>
-<td>HalfCheetah ~4800 @ 1M steps</td>
+<td>bound on the KL</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\delta = 0.01</annotation></semantics></math></td>
+<td>simulated robots, Atari</td>
 </tr>
 <tr>
 <td>ACKTR <span class="citation" data-cites="wu_scalable_2017">(Wu et
 al. 2017)</span></td>
 <td>2017</td>
-<td>soft,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>=10<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mrow><mi>−</mi><mn>3</mn></mrow></msup><annotation encoding="application/x-tex">^{-3}</annotation></semantics></math>
-(K-FAC)</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mover><mi>A</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">r_t \hat{A}</annotation></semantics></math>,
-K-FAC
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>F</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">F^{-1}</annotation></semantics></math></td>
-<td>yes (V)</td>
-<td>MuJoCo, Atari</td>
-<td>HalfCheetah ~4900 @ 1M steps</td>
+<td>step scaled by the KL</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">\delta = 0.001</annotation></semantics></math></td>
+<td>simulated robots, Atari</td>
 </tr>
 <tr>
-<td>PPO-clip <span class="citation"
+<td>PPO, clipped <span class="citation"
 data-cites="schulman_proximal_2017">(Schulman et al. 2017)</span></td>
 <td>2017</td>
-<td>implicit,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>=0.2
-(clip)</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>t</mi></msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mo>,</mo><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">p</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mover><mi>A</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min(r_t\hat A, \mathrm{clip}(r_t)\hat A)</annotation></semantics></math></td>
-<td>yes (V)</td>
-<td>MuJoCo, Atari</td>
-<td>HalfCheetah ~5800 @ 1M steps</td>
+<td>clipped ratio</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\epsilon = 0.2</annotation></semantics></math></td>
+<td>simulated robots, Atari</td>
 </tr>
 <tr>
-<td>PPO-KL <span class="citation"
+<td>PPO, penalty <span class="citation"
 data-cites="schulman_proximal_2017">(Schulman et al. 2017)</span></td>
 <td>2017</td>
-<td>soft,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
-adaptive (target=0.01)</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>β</mi><msub><mi>D</mi><mrow><mi>K</mi><mi>L</mi></mrow></msub></mrow><annotation encoding="application/x-tex">r_t\hat A - \beta D_{KL}</annotation></semantics></math></td>
-<td>yes (V)</td>
-<td>MuJoCo</td>
-<td>HalfCheetah ~3800 @ 1M steps</td>
-</tr>
-<tr>
-<td>DPPO <span class="citation" data-cites="heess_emergence_2017">(Heess
-et al. 2017)</span></td>
-<td>2017</td>
-<td>soft,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
-asym (1.5/0.67)</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>β</mi><msub><mi>D</mi><mrow><mi>K</mi><mi>L</mi></mrow></msub></mrow><annotation encoding="application/x-tex">r_t\hat A - \beta D_{KL}</annotation></semantics></math>,
-sync-grad</td>
-<td>yes (V)</td>
-<td>MuJoCo terrain</td>
-<td>humanoid 80% asymp. @ 1B steps, 5d/128 workers</td>
+<td>adaptive KL penalty</td>
+<td>target KL 0.01</td>
+<td>simulated robots</td>
 </tr>
 <tr>
 <td>Dual-clip PPO <span class="citation"
 data-cites="ye_mastering_2020">(Ye et al. 2020)</span></td>
 <td>2020</td>
-<td>implicit,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>=0.2,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>=3</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>t</mi></msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mo>,</mo><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">p</mi></mrow><mover><mi>A</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>c</mi><mover><mi>A</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max(\min(r_t\hat A,\mathrm{clip}\hat A), c\hat A)</annotation></semantics></math>
-when
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>A</mi><mo accent="true">̂</mo></mover><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\hat A&lt;0</annotation></semantics></math></td>
-<td>yes (V)</td>
-<td>Honor of Kings (MOBA)</td>
-<td>superhuman 1v1; divergence
-15%<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>3%</td>
+<td>ratio clipped twice</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\epsilon = 0.2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">c = 3</annotation></semantics></math></td>
+<td>Honor of Kings</td>
 </tr>
 <tr>
 <td>GRPO <span class="citation"
 data-cites="shao_deepseekmath_2024">(Shao et al. 2024)</span></td>
 <td>2024</td>
-<td>soft,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>=0.04
-(unbiased est.)</td>
-<td>clip-PPO + group-relative
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>A</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat A</annotation></semantics></math></td>
-<td>none (group baseline)</td>
-<td>LLM math reasoning</td>
-<td>MATH 51.7% / GSM8K 88.2% (DeepSeekMath 7B)</td>
+<td>clipped ratio, KL penalty</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">\beta = 0.04</annotation></semantics></math></td>
+<td>mathematics problems</td>
 </tr>
 </tbody>
 </table></div>
-<p>Reading the table chronologically traces the trust-region trade-off
-curve, with the caveat that the last column is a composite and carries
-no ranking. <u>TRPO 2015 sets the operational ceiling on KL
-enforcement</u> with a hard
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\delta = 0.01</annotation></semantics></math>
-bound enforced by conjugate gradient on the Fisher-vector product plus a
-backtracking line search, giving the monotonic-improvement guarantee at
-the cost of second-order machinery and ~10 CG iterations per update.
-ACKTR keeps the natural-gradient direction but replaces CG with K-FAC's
-block-diagonal Kronecker factorization <span class="citation"
-data-cites="wu_scalable_2017">(Wu et al. 2017)</span>. Its reported
-comparison is against A2C and TRPO on MuJoCo and Atari, on sample
-efficiency per environment step and on added per-update cost over
-first-order SGD. It predates PPO by about a month and reports no
-wall-clock comparison against it, so any PPO-parity claim for ACKTR is a
-later addition rather than a result in the paper. PPO-clip 2017 then
-drops the KL apparatus entirely in favor of a clipped ratio surrogate,
-and the empirical reality (already noted in <span class="citation"
-data-cites="engstrom_implementation_2020">(Engstrom et al. 2020)</span>)
-is that <strong>measured KL routinely exceeds what
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
-would imply</strong>. What actually limits divergence is the small epoch
-count plus learning-rate annealing, with the clip acting as a soft
-attenuator on outlier gradients. PPO-KL is the original paper's
-adaptive-penalty variant. It underperforms the clip on standard MuJoCo
-and is rarely used outside the DPPO terrain-locomotion regime where the
-asymmetric
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
-feedback was load-bearing.</p>
-<p>The 2020+ rows extend the family to two new domains where vanilla
-clipping breaks. Dual-clip PPO addresses an off-policy-PPO failure mode
-at large importance ratios by adding a lower bound
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">c\hat{A}_t</annotation></semantics></math>
-when
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\hat{A}_t &lt; 0</annotation></semantics></math>,
-reducing divergence from roughly 15% to 3% of seeds in the JueWu Honor
-of Kings stack without changing final policy quality. GRPO eliminates
-the critic entirely by sampling
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mspace width="-0.167em"></mspace><mo>=</mo><mspace width="-0.167em"></mspace><mn>64</mn></mrow><annotation encoding="application/x-tex">G\!=\!64</annotation></semantics></math>
-outputs per prompt and using within-group reward normalization as the
-advantage estimate; this halves training memory for LLMs (where
-critic-of-policy-size is prohibitive) and uses an unbiased KL estimator
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mi>/</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>π</mi><mrow><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><mi>/</mi><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\pi_{ref}/\pi_\theta - \log(\pi_{ref}/\pi_\theta) - 1</annotation></semantics></math>
-rather than the log-ratio form, becoming the de facto RLHF backbone for
-reasoning models. <u>The decade-long arc converges on a single
-method</u>, namely clipped or KL-penalized <a
-href="https://en.wikipedia.org/wiki/Importance_sampling">importance-weighted</a> surrogates with
-code-level optimizations <span class="citation"
-data-cites="engstrom_implementation_2020">(Engstrom et al. 2020)</span>
-doing more empirical work than the algorithmic differences, and the
-chapter on implementation
-details covers which optimizations dominate.</p>
-<h2 class="blog-refs-title">References</h2>
+<p>PPO from a well-tested implementation is still the sensible first
+choice for control in a fast simulator. GRPO suits language models whose
+answers can be checked and scored as a whole.</p>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
 <div id="ref-engstrom_implementation_2020" class="csl-entry"
@@ -289,20 +279,17 @@ of <span>Locomotion</span> <span>Behaviours</span> in <span>Rich</span>
 <span>Environments</span></em>. arXiv. <a
 href="https://doi.org/10.48550/arXiv.1707.02286">https://doi.org/10.48550/arXiv.1707.02286</a>.
 </div>
+<div id="ref-ouyang_training_2022" class="csl-entry" role="listitem">
+Ouyang, Long, Jeffrey Wu, Xu Jiang, et al. 2022. <span>"Training
+Language Models to Follow Instructions with Human Feedback."</span>
+<em>Advances in Neural Information Processing Systems (NeurIPS)</em>. <a
+href="https://arxiv.org/abs/2203.02155">https://arxiv.org/abs/2203.02155</a>.
+</div>
 <div id="ref-schulman_trust_2017" class="csl-entry" role="listitem">
 Schulman, John, Sergey Levine, Philipp Moritz, Michael I. Jordan, and
 Pieter Abbeel. 2015. <em>Trust <span>Region</span> <span>Policy</span>
 <span>Optimization</span></em>. arXiv. <a
 href="https://doi.org/10.48550/arXiv.1502.05477">https://doi.org/10.48550/arXiv.1502.05477</a>.
-</div>
-<div id="ref-schulman_high-dimensional_2018" class="csl-entry"
-role="listitem">
-Schulman, John, Philipp Moritz, Sergey Levine, Michael Jordan, and
-Pieter Abbeel. 2018. <em>High-<span>Dimensional</span>
-<span>Continuous</span> <span>Control</span> <span>Using</span>
-<span>Generalized</span> <span>Advantage</span>
-<span>Estimation</span></em>. arXiv. <a
-href="https://doi.org/10.48550/arXiv.1506.02438">https://doi.org/10.48550/arXiv.1506.02438</a>.
 </div>
 <div id="ref-schulman_proximal_2017" class="csl-entry" role="listitem">
 Schulman, John, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg
@@ -336,6 +323,12 @@ href="http://arxiv.org/abs/1912.09729">http://arxiv.org/abs/1912.09729</a>.
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

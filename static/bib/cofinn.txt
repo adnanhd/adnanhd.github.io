@@ -1,0 +1,11 @@
+@article{dogan2026cofinn,
+      title={CoFINN: Conservation Flux Informed Neural Networks for Physics Problems Governed by Conservation Laws}, 
+      author={Adnan Harun Doğan and Mert Deniz and Hande Alemdar and Özgür Uğraş Baran},
+      journal={Scientific Reports},
+      year={in press},
+      doi={10.1038/s41598-026-84415-0},
+      eprint={2607.06587},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2607.06587}, 
+}

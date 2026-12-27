@@ -42,296 +42,181 @@
         <link rel="icon" type="image/jpeg" href="../../assets/img/profile-sm.jpeg" />
     </head>
     <body>
+        <div class="page-layout layout-plain layout-project">
+        <main class="main-content">
+        <nav class="main-nav" aria-label="Page navigation">
+            <div class="nav-links">
+                <a href="../../index.html" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
         <div class="blog-page">
-            <a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a>
+            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-double-descent-curve">The double-descent curve</a><a href="#the-experimental-protocol">The experimental protocol</a><a href="#minimum-norm-interpolation">Minimum-norm interpolation</a><a href="#training-dynamics">Training dynamics</a><a href="#sparse-subnetworks">Sparse subnetworks</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Benign Overfitting and Double Descent</h1>
             <div class="blog-meta">Interpolation without catastrophe and the double-descent curve</div>
             <article class="blog-body">
-<p>The "benign overfitting" research programme crystallized between 2017
-and 2020 around three stubborn empirical facts that uniform-convergence
-theory could not accommodate (Table <a href="#tbl:related-work-landscape">1</a>).
-First, deep networks fit random labels to zero training error while
-still generalizing on the true labels <span class="citation"
-data-cites="zhang_rethinking_2017">(Zhang et al. 2017)</span>. The same
-networks remain fragile to imperceptible adversarial perturbations even
-where they generalize <span class="citation"
-data-cites="szegedy_intriguing_2014">(Szegedy et al. 2014)</span>, so
-whatever inductive bias selects a generalizing interpolator is also
-selecting a non-robust one, and a capacity-only account has no
-vocabulary in which to say that. Section Robustness, Adversarial Examples,
-and Benign Overfitting takes that tension up in detail, and the
-answer there turns out to be a property of the min-norm interpolator
-rather than an accident of training. Second, their test error does not
-increase monotonically with capacity past the interpolation threshold;
-it decreases again, tracing the double-descent curve <span
-class="citation"
-data-cites="belkin_reconciling_2019 nakkiran_double_descent_2020">(Belkin
-et al. 2019; Nakkiran et al. 2020)</span>. Third, the same phenomenology
-is visible in linear regression, kernel regression, and random-feature
-regression, which admit exact asymptotic analysis <span class="citation"
-data-cites="bartlett_benign_2020 mei_montanari_2022 hastie_ridgeless_2022">(Bartlett
-et al. 2020; Mei and Montanari 2022; Hastie et al. 2022)</span>.
-<u>These three facts together ruled out any explanation based purely on
-function-class capacity and forced the field to look at the interaction
-between the data covariance spectrum, the optimizer's implicit bias, and
-the architectural parameterization.</u></p>
-<p>The lineage of the interpolation idea predates deep learning. <span
-class="citation" data-cites="schapire_margin_1998">(Schapire et al.
-1998)</span> already explained why boosting keeps improving test error
-after training error hits zero (the margin story, see Part I). The kernel community observed
-the same behaviour when interpolating RBF kernels with zero
-regularization, documented systematically by <span class="citation"
-data-cites="belkin_kernel_2018">(Belkin et al. 2018)</span>: kernels
-with sufficiently flat spectra can interpolate noisy data and still
-generalize, contradicting the bias-variance orthodoxy that interpolation
-must overfit. <u>What deep learning added was scale: models routinely
-exceed sample size by orders of magnitude, pushing into a regime where
-the classical analyses simply do not apply.</u> <span class="citation"
-data-cites="belkin_reconciling_2019">(Belkin et al. 2019)</span> was the
-synthesis paper that named the phenomenon ("double descent") and drew
-the canonical figure; a U-curve joined to a second descent, with a spike
-at the interpolation threshold.</p>
-<p>The theoretical settlement came from two directions. <span
-class="citation" data-cites="bartlett_benign_2020">(Bartlett et al.
-2020)</span> gave finite-sample risk bounds for the min-norm linear
-interpolator and identified the effective-rank conditions that govern
-when interpolation is benign; <span class="citation"
-data-cites="tsigler_bartlett_2023">(Tsigler and Bartlett 2023)</span>
-extended this to ridge regression with both positive and negative
-regularization. Independently, <span class="citation"
-data-cites="liang_rakhlin_2020">(Liang and Rakhlin 2020)</span> proved a
-matching statement for kernel ridgeless regression in the
-high-dimensional setting, relating the implicit regularization to the
-curvature of the kernel. On the optimization side, <span
-class="citation" data-cites="soudry_implicit_2018">(Soudry et al.
-2018)</span> showed that gradient descent on separable data with
-logistic-type losses converges to the max-margin (L2 SVM) predictor; the
-implicit bias result that provided the missing algorithmic explanation.
-<span class="citation"
-data-cites="gunasekar_implicit_conv_2018">(Gunasekar et al. 2018)</span>
-extended this to convolutional networks (different implicit bias:
-Fourier-sparse, not L2), and <span class="citation"
-data-cites="ji_telgarsky_2019">(Ji and Telgarsky 2019)</span> closed the
-nonseparable case.</p>
-<p>The final piece was the random-features bridge. <span
-class="citation" data-cites="rahimi_recht_2008">(Rahimi and Recht
-2008)</span> introduced random features as a tractable kernel
-approximation; <span class="citation"
-data-cites="mei_montanari_2022">(Mei and Montanari 2022)</span> used the
-random-features model as an analytically solvable proxy for a two-layer
-neural network and derived the precise asymptotic curves that match
-Belkin and Nakkiran's empirical double-descent plots. <span
+<p>A model that reproduces every training label, wrong ones included,
+ought to predict badly. Large models often predict well all the same. In
+one experiment <span class="citation"
+data-cites="nakkiran_double_descent_2020">(Nakkiran et al. 2020)</span>,
+ResNet-18 networks were trained on CIFAR-10 with 15% of the labels
+corrupted, long enough to fit the training set completely. A narrow
+network with about 0.3 million parameters, barely able to do this, made
+about 18% errors on the test set. The full-width one, with about 11
+million, made about 6.5%. The larger network had learned the same wrong
+labels and was hurt much less by them.</p>
+<p>Overfitting that does little damage is called benign. The curve that
+leads to it, with its peak in the middle, is called double descent.</p>
+<h2 id="the-double-descent-curve">The double-descent curve<a class="heading-link" href="#the-double-descent-curve" aria-label="Link to this section"></a></h2>
+<p>Textbooks draw the test error against model size as a U. Small models
+miss the pattern, large ones fit the noise, and the best size lies in
+between. The picture changes when the curve is continued to the right
+<span class="citation" data-cites="belkin_reconciling_2019">(Belkin et
+al. 2019)</span>. At the interpolation threshold, the size at which the
+model can just fit all training data, the test error shoots up. Beyond
+it the error falls again, often below the bottom of the U.</p>
+<p>The peak has a simple cause. At the threshold there is essentially
+one function in the class that passes through all the points, and it has
+to bend violently to reach the noisy ones. A larger class contains many
+functions that fit, some of them much smoother, and training tends to
+find a smooth one.</p>
+<p>There were earlier signs. Boosting kept improving after its training
+error had reached zero, which was explained by growing margins as early
+as 1998 <span class="citation"
+data-cites="schapire_margin_1998">(Schapire et al. 1998)</span>. Kernel
+machines without any regularisation fitted MNIST perfectly and still
+came within 1% of their best regularised version <span class="citation"
+data-cites="belkin_kernel_2018">(Belkin et al. 2018)</span>. The
+clearest one was an experiment with an Inception network of about 1.6
+million parameters on CIFAR-10 <span class="citation"
+data-cites="zhang_rethinking_2017">(Zhang et al. 2017)</span>. It fitted
+the true labels completely and reached 89.1% on the test set. It fitted
+random labels just as completely, and reached the 10% of pure guessing.
+The same architecture and the same training procedure can memorise and
+generalise, so the size of the model alone cannot tell the two cases
+apart.</p>
+<h2 id="the-experimental-protocol">The experimental protocol<a class="heading-link" href="#the-experimental-protocol" aria-label="Link to this section"></a></h2>
+<p>Whether a given experiment shows the second descent depends on
+details that are easy to miss. Most of them act through one quantity,
+the effective model complexity <span class="citation"
+data-cites="nakkiran_double_descent_2020">(Nakkiran et al. 2020)</span>.
+It is the largest number of examples that a training procedure, taken as
+a whole, can fit almost perfectly. The test error peaks where this
+number equals the size of the training set.</p>
+<p>Width is therefore only one way across the peak. Training for more
+epochs raises the effective complexity as well, so the test error of a
+single large network can fall, rise and fall again during one run. Data
+augmentation lowers it and moves the peak towards wider networks. Adding
+data can even hurt for a while, when it brings the threshold up to the
+model at hand.</p>
+<p>Label noise makes the peak visible. With clean labels it is often too
+small to notice, and the 15% of corrupted labels in the experiment above
+were put there on purpose. The runs also lasted 4000 epochs, far longer
+than usual. A short run with early stopping on clean data may show a
+plain, falling curve.</p>
+<h2 id="minimum-norm-interpolation">Minimum-norm interpolation<a class="heading-link" href="#minimum-norm-interpolation" aria-label="Link to this section"></a></h2>
+<p>Linear regression already shows the whole effect, and there it can be
+calculated. Suppose there are more features
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+than examples
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.
+Infinitely many coefficient vectors fit the data exactly, and gradient
+descent started from zero finds the one with the smallest norm,</p>
+<p><span class="blog-math" id="eq:minnorm"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>X</mi><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><mi>X</mi><msup><mi>X</mi><mi>⊤</mi></msup><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>y</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:minnorm}
+\hat{\theta} = X^\top (X X^\top)^{-1} y ,
+\end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+is the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">n \times p</annotation></semantics></math>
+matrix of inputs and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+holds the labels. The solution in Eq. <a href="#eq:minnorm">1</a> can predict well even though
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+is noisy, and the conditions for this are known <span class="citation"
+data-cites="bartlett_benign_2020">(Bartlett et al. 2020)</span>. They
+concern the eigenvalues of the covariance of the inputs. A few large
+ones should carry the signal. Behind them there has to be a long tail of
+small eigenvalues of similar size, with many more directions than there
+are examples. The noise in the labels is then spread over this tail,
+each direction takes a tiny share, and a new input is hardly affected by
+any of them. With a short tail, or one that decays too fast, the noise
+ends up in directions that matter and the overfitting is harmful.</p>
+<p>The result has been extended to ridge regression <span
+class="citation" data-cites="tsigler_bartlett_2023">(Tsigler and
+Bartlett 2023)</span>, even with negative regularisation, which can help
+when the tail already regularises more than enough. A similar statement
+holds for kernel regression in high dimension <span class="citation"
+data-cites="liang_rakhlin_2020">(Liang and Rakhlin 2020)</span>. For
+least squares the complete double-descent curve can be calculated <span
 class="citation" data-cites="hastie_ridgeless_2022">(Hastie et al.
-2022)</span> independently analyzed high-dimensional ridgeless least
-squares and also reproduced double descent. <span class="citation"
-data-cites="advani_saxe_2020">(Advani et al. 2020)</span> had earlier
-given the dynamical picture from statistical physics, explaining double
-descent as an interaction between signal and noise modes during
-training.</p>
-<p>A parallel empirical thread sharpens what <em>role</em>
-overparameterization actually plays. The Lottery Ticket Hypothesis <span
-class="citation" data-cites="frankle_lottery_2019">(Frankle and Carbin
-2019)</span> (ICLR 2019 Best Paper) showed that dense networks contain
-sparse subnetworks ("winning tickets") that, when extracted and
-<em>reset to their original random initialization</em> and retrained in
-isolation, match the dense network's accuracy at roughly 10-20% of the
-original weight count. The construction is iterative magnitude pruning
-(IMP): train the full network to convergence, prune the lowest-magnitude
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>%
-of weights, reset surviving weights to their exact values from before
-any training (not to zero, not to a new random draw; back to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\theta_0</annotation></semantics></math>),
-then retrain the sparse network. Repeating this over multiple rounds
-finds progressively sparser winning tickets. The reset is where IMP
-departs from standard magnitude
-pruning and from pruning in general, which, in the paper's
-description of existing work (Section 5), "typically proceeds by
-training the original network, removing connections, and further
-fine-tuning": there the surviving weights keep their trained values,
-while IMP discards those values and retrains the survivors from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\theta_0</annotation></semantics></math>.</p>
-<p>On small networks the result is striking. Writing
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>m</mi></msub><annotation encoding="application/x-tex">P_m</annotation></semantics></math>
-for the fraction of weights remaining (Section 2 of the paper calls
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>m</mi></msub><annotation encoding="application/x-tex">P_m</annotation></semantics></math>
-the sparsity of the mask, so
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>m</mi></msub><mo>=</mo><mn>25</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">P_m = 25\%</annotation></semantics></math>
-means that 75% of the weights are pruned), Lenet winning tickets reach
-the early-stopping point, the iteration of minimum validation loss, 38%
-earlier than the full network at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>m</mi></msub><mo>=</mo><mn>21</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">P_m = 21\%</annotation></semantics></math>,
-and at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>m</mi></msub><mo>=</mo><mn>13.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">P_m = 13.5\%</annotation></semantics></math>
-their test accuracy at that point exceeds the full network's by more
-than 0.3 percentage points (Section 2, Figure 4a); at iteration 50,000,
-when nearly every network has reached 100% training accuracy, the gain
-is up to 0.35 points (Figure 4b). On CIFAR-10 the largest gain at the
-early-stopping iteration is 3.5 points, for Conv-4 at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>m</mi></msub><mo>=</mo><mn>11.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">P_m = 11.1\%</annotation></semantics></math>,
-against 3.4 points for Conv-2 at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>m</mi></msub><mo>=</mo><mn>4.6</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">P_m = 4.6\%</annotation></semantics></math>
-and 3.3 points for Conv-6 at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>m</mi></msub><mo>=</mo><mn>26.4</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">P_m = 26.4\%</annotation></semantics></math>
-(Section 3, Figure 5).</p>
-<p>The control behind the initialization claim keeps the mask and draws
-a fresh initialization. On Lenet the reinitialized subnetworks learn
-more slowly the more they are pruned, and their test accuracy falls
-below the original network's from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>m</mi></msub><mo>=</mo><mn>21.1</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">P_m = 21.1\%</annotation></semantics></math>,
-while the winning tickets' test accuracy drops below it only from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>m</mi></msub><mo>=</mo><mn>2.9</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">P_m = 2.9\%</annotation></semantics></math>;
-at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>m</mi></msub><mo>=</mo><mn>21</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">P_m = 21\%</annotation></semantics></math>
-the winning ticket reaches minimum validation loss 2.51 times faster
-than its reinitialized copy and is half a percentage point more accurate
-(Section 2, Figure 4a). On Conv-2 and Conv-4 the outcome is less
-one-sided. The reinitialized subnetworks again learn more slowly as
-pruning continues, but their test accuracy at early stopping first holds
-steady and even improves at moderate pruning, which the authors read as
-a sign that the structure of the mask alone may account for part of the
-accuracy gain (Section 3, Figure 5). The learning-speed advantage, and
-the accuracy at heavier pruning, still depend on the original
-initialization.</p>
-<p><u>The core claim is not about expressivity but about initialization
-quality</u>: the dense network's parameter budget functions as a
-<em>search space</em> for discovering an initialization that makes
-sparse training efficient. The winning ticket is not
-sparser-but-equivalent; it trains faster than the full network, which a
-capacity argument cannot explain.</p>
-<p>The scale limitation of the original paper is concrete: IMP fails on
-VGG-19 and ResNet-18 at standard learning rates (0.1), because
-large-network training is sensitive to learning-rate warmup in ways
-small-network training is not. The 2019 paper's own partial remedy is
-linear learning-rate warmup (Section 4): warming VGG-19 up over
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>10000</mn></mrow><annotation encoding="application/x-tex">k = 10000</annotation></semantics></math>
-iterations to learning rate 0.1 yields winning tickets for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>m</mi></msub><mo>≥</mo><mn>1.5</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">P_m \geq 1.5\%</annotation></semantics></math>,
-and ResNet-18 at learning rate 0.03 with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>20000</mn></mrow><annotation encoding="application/x-tex">k = 20000</annotation></semantics></math>
-yields them for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>m</mi></msub><mo>≥</mo><mn>11.8</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">P_m \geq 11.8\%</annotation></semantics></math>,
-but the authors found no hyperparameters that yield winning tickets for
-ResNet-18 at its original learning rate of 0.1, even with warmup.
-Subsequent work <span class="citation"
-data-cites="frankle_linear_2020">(Frankle et al. 2020)</span> addressed
-this by rewinding surviving weights not all the way to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\theta_0</annotation></semantics></math>
-but to a checkpoint taken after a few hundred steps (the "stability
-point"), recovering the winning-ticket property at ImageNet scale. This
-refinement is not in the 2019 paper. The skeptical reading that connects
-Lottery Ticket to double descent: double descent says capacity past
-interpolation helps generalization; Lottery Ticket says the mechanism is
-finding a sparse trainable initialization, not deploying all the
-parameters at inference. <u>This unified reading is not yet a
-theorem</u>, but it is the cleanest framing for why both phenomena
-coexist without contradicting each other.</p>
-<div class="blog-table"><table id="tbl:related-work-landscape">
-<caption><span class="blog-label">Table 1.</span> Over-parameterized models that fit or nearly fit their training
-data, with setting, training and test performance and size. Values
-compiled across papers, not one protocol.</caption>
-<thead>
-<tr>
-<th>Model family</th>
-<th>Setting</th>
-<th>Train acc / err</th>
-<th>Test acc / err</th>
-<th>Parameters</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Inception, CIFAR-10 true labels <span class="citation"
-data-cites="zhang_rethinking_2017">(Zhang et al. 2017)</span></td>
-<td>SGD to convergence, over-parameterized</td>
-<td>100.0 %</td>
-<td>89.1 % test acc</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math>1.6
-M</td>
-</tr>
-<tr>
-<td>Inception, CIFAR-10 random labels <span class="citation"
-data-cites="zhang_rethinking_2017">(Zhang et al. 2017)</span></td>
-<td>Same training setup</td>
-<td>100.0 %</td>
-<td>10 % (chance)</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math>1.6
-M</td>
-</tr>
-<tr>
-<td>AlexNet, ImageNet true labels <span class="citation"
-data-cites="zhang_rethinking_2017">(Zhang et al. 2017)</span></td>
-<td>Standard</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math>100
-% top-5</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math>83
-% top-5</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math>60
-M</td>
-</tr>
-<tr>
-<td>ResNet-18, CIFAR-10 15 % noise <span class="citation"
-data-cites="nakkiran_double_descent_2020">(Nakkiran et al.
-2020)</span></td>
-<td>width
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">k = 64</annotation></semantics></math>,
-4000 epochs</td>
-<td>100 %</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math>6.5
-% test error</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math>11
-M</td>
-</tr>
-<tr>
-<td>ResNet-18, CIFAR-10 15 % noise <span class="citation"
-data-cites="nakkiran_double_descent_2020">(Nakkiran et al.
-2020)</span></td>
-<td>width
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">k = 10</annotation></semantics></math>,
-at the EMC threshold</td>
-<td>100 %</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math>18
-% test error (peak)</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math>0.3
-M</td>
-</tr>
-<tr>
-<td>Standard Transformer, WMT'14 en-fr <span class="citation"
-data-cites="nakkiran_double_descent_2020">(Nakkiran et al.
-2020)</span></td>
-<td>Epoch-wise double descent, 18 layers</td>
-<td>near 0 train loss</td>
-<td>+0.9 BLEU over classical</td>
-<td>base</td>
-</tr>
-<tr>
-<td>Min-norm linear interpolator <span class="citation"
-data-cites="bartlett_benign_2020">(Bartlett et al. 2020)</span></td>
-<td>Gaussian features,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>/</mi><mi>n</mi><mo>→</mo><mi>γ</mi></mrow><annotation encoding="application/x-tex">p/n \to \gamma</annotation></semantics></math></td>
-<td>0 train err</td>
-<td>benign under Theorem 4.3</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≫</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">p \gg n</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>RF regression, two-layer ReLU <span class="citation"
-data-cites="mei_montanari_2022">(Mei and Montanari 2022)</span></td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>N</mi><mo>=</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">n = N = d</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ψ</mi><mn>1</mn></msub><mo>=</mo><msub><mi>ψ</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\psi_1 = \psi_2 = 1</annotation></semantics></math></td>
-<td>0 train err</td>
-<td>double-descent peak</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>d</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">N=d=n</annotation></semantics></math></td>
-</tr>
-<tr>
-<td>Laplace kernel, MNIST/CIFAR-2 <span class="citation"
-data-cites="belkin_kernel_2018">(Belkin et al. 2018)</span></td>
-<td>Ridgeless, zero training error</td>
-<td>0 train err</td>
-<td>within 1 % of regularized</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">𝑲</mi><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathbf{K} \in \mathbb{R}^{n\times n}</annotation></semantics></math></td>
-</tr>
-</tbody>
-</table></div>
-<h2 class="blog-refs-title">References</h2>
+2022)</span>, and also for random features <span class="citation"
+data-cites="rahimi_recht_2008 mei_montanari_2022">(Rahimi and Recht
+2008; Mei and Montanari 2022)</span>, a two-layer network whose first
+layer is random and stays fixed. The error peaks where the number of
+features equals the number of examples, just as the experiments on real
+networks suggest.</p>
+<p>Even where overfitting is harmless on average, it can leave a model
+open to attack. Networks that do well on ordinary images can be fooled
+by changes too small to see <span class="citation"
+data-cites="szegedy_intriguing_2014">(Szegedy et al. 2014)</span>, and
+the linear picture suggests a reason. The label noise is stored in many
+directions that ordinary inputs rarely touch, and an adversary is free
+to push an input along exactly those.</p>
+<h2 id="training-dynamics">Training dynamics<a class="heading-link" href="#training-dynamics" aria-label="Link to this section"></a></h2>
+<p>These results concern one particular interpolator, so it matters
+which one training finds. For a linear classifier on separable data with
+the logistic loss, gradient descent moves towards the solution with the
+largest margin <span class="citation"
+data-cites="soudry_implicit_2018">(Soudry et al. 2018)</span>. Nothing
+in the loss function asks for this, so the preference is called an
+implicit bias. A similar result holds for data that cannot be separated
+<span class="citation" data-cites="ji_telgarsky_2019">(Ji and Telgarsky
+2019)</span>. The architecture changes the preference: a linear network
+made of convolutions is drawn to solutions with few active frequencies
+<span class="citation"
+data-cites="gunasekar_implicit_conv_2018">(Gunasekar et al.
+2018)</span>.</p>
+<p>The learning process can also be followed over time <span
+class="citation" data-cites="advani_saxe_2020">(Advani et al.
+2020)</span>. Directions in which the inputs vary a lot are learned
+quickly, and they tend to contain the signal. Directions with little
+variance are learned slowly, and fitting them mostly means fitting
+noise. Around the interpolation threshold some directions have a
+variance in the sample that is almost zero without being exactly zero.
+The weights along them grow very large if training runs long enough, and
+this is the peak. Well beyond the threshold the remaining variances are
+no longer close to zero, and the problem disappears. The dangerous
+directions are also the last to be learned, which is why early stopping
+hides the peak.</p>
+<h2 id="sparse-subnetworks">Sparse subnetworks<a class="heading-link" href="#sparse-subnetworks" aria-label="Link to this section"></a></h2>
+<p>The extra parameters may also help for another reason. In the
+experiments behind the lottery ticket hypothesis <span class="citation"
+data-cites="frankle_lottery_2019">(Frankle and Carbin 2019)</span>, a
+small network is trained, its smallest weights are removed, the
+surviving ones are set back to their original initial values, and
+training starts again. After several rounds, with roughly 10 to 20% of
+the weights left, the subnetwork still matched the accuracy of the full
+one. With a fresh random initialisation it learned more slowly. On
+MNIST, with 21% of the weights left, the original initialisation reached
+its lowest validation loss 2.51 times faster than the fresh one and was
+half a point more accurate.</p>
+<p>The authors call such subnetworks winning tickets, and their reading
+is that a large network contains many candidates, of which a few happen
+to start well. For larger networks the recipe needed a change. The
+weights have to be set back to their values after a few hundred steps of
+training instead of their initial ones <span class="citation"
+data-cites="frankle_linear_2020">(Frankle et al. 2020)</span>. Nobody
+has proved a connection to double descent, but the two fit together.
+Size helps during training, and much of it can be removed
+afterwards.</p>
+<h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
 <div id="ref-advani_saxe_2020" class="csl-entry" role="listitem">
@@ -347,7 +232,7 @@ National Academy of Sciences</em> 117 (48): 30063-70.
 <div id="ref-belkin_reconciling_2019" class="csl-entry" role="listitem">
 Belkin, Mikhail, Daniel Hsu, Siyuan Ma, and Soumik Mandal. 2019.
 <span>"Reconciling Modern Machine-Learning Practice and the Classical
-Bias-Variance Trade-Off."</span> <em>Proc. National Academy of
+Bias-Variance Trade-off."</span> <em>Proc. National Academy of
 Sciences</em> 116 (32): 15849-54.
 </div>
 <div id="ref-belkin_kernel_2018" class="csl-entry" role="listitem">
@@ -442,6 +327,12 @@ Representations (ICLR)</em>.
 
             </article>
         </div>
+        <footer>
+            <p>&copy; 2026 Adnan Harun Dogan. All rights reserved.</p>
+        </footer>
+        </main>
+        </div>
+        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);
