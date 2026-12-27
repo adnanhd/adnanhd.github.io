@@ -253,6 +253,10 @@ def load_data(local=False):
     set_author_pool((data.get("authors") or {}).get("authors") or {})
     _normalize_publications(data)
     pubs = data.get("publications") or {}
+    for p in pubs.get("papers") or []:  # a Code link with a commit opens the repository at it, everywhere
+        for ln in p.get("links") or []:
+            if ln.get("commit") and "/tree/" not in ln["url"]:
+                ln["url"] = f"{ln['url'].rstrip('/')}/tree/{ln['commit']}"
     pubs["hidden"] = {p["id"] for p in pubs.get("papers") or [] if p.get("local")}
     pubs["papers"], pubs["local_papers"] = split_local(pubs.get("papers") or [], local)
     # the post of a `local: true` paper stays off the public lists and feed
@@ -1029,7 +1033,7 @@ def badge(link):
     host = re.sub(r"^www\.", "", re.sub(r"^https?://([^/]+).*", r"\1", url)) if url.startswith("http") else ""
     github = host == "github.com"
     value = found.group(1) if found else commit[:7] or ("GitHub" if github else host)
-    if commit:
+    if commit and "/tree/" not in url:
         url = f"{url.rstrip('/')}/tree/{commit}"
     icon = '<i class="fab fa-github" aria-hidden="true"></i>' if github else ""
     right = f'<span class="link-badge-value" style="background:{colour}">{esc(value)}</span>' if value else ""

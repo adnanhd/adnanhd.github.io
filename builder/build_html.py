@@ -470,7 +470,7 @@ def render_publication_card(paper):
 
     # Right: title, authors, venue, links
     parts.append('<div class="publication-content">')
-    slug = slugify(paper["title"])
+    slug = paper["id"]
     parts.append(
         f'<div class="publication-title">'
         f'<a href="projects/{slug}/index.html" class="project-link">{esc(paper["title"])}</a>'
@@ -644,7 +644,7 @@ def _plain_title_href(paper):
     """The project page when one is built (selected papers), else the
     paper itself."""
     if paper.get("selected"):
-        return f"projects/{slugify(paper['title'])}/index.html"
+        return f"projects/{paper['id']}/index.html"
     for name in ("arXiv", "DOI", "PDF", "Thesis"):
         for ln in paper.get("links") or []:
             if ln.get("name") == name:

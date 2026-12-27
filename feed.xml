@@ -5,7 +5,7 @@
     <link>https://adnanhd.github.io/?tab=blogs</link>
     <description>Adnan Harun Doğan, Graduate Research &amp; Teaching Assistant at Middle East Technical University. Research on deep learning and computer vision: optimization problems as layers of deep networks, decision-focused learning and neural state estimation.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 15:36:06 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 17:10:19 +0000</lastBuildDate>
     <atom:link href="https://adnanhd.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Visual Tokenizers: From Vector Quantization to Binary Spherical Codes</title>
@@ -27,8 +27,8 @@
     </item>
     <item>
       <title>Frequency-Weighted Neural Kalman Filters</title>
-      <link>https://adnanhd.github.io/projects/frequency-weighted-neural-kalman-filters/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/projects/frequency-weighted-neural-kalman-filters/index.html</guid>
+      <link>https://adnanhd.github.io/projects/fwnkf/index.html</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/projects/fwnkf/index.html</guid>
       <pubDate>Tue, 02 Jun 2026 09:45:00 +0000</pubDate>
       <description>Learned frequency-weighted Kalman filters that denoise the innovation spectrum under spectral supervision. IEEE/ICRA 2026.</description>
       <category>papers</category>
@@ -111,8 +111,8 @@
     </item>
     <item>
       <title>Beyond Subjectivity: Continuous Cybersickness Detection Using EEG</title>
-      <link>https://adnanhd.github.io/projects/beyond-subjectivity-continuous-cybersickness-detection-using-eeg-based-multitaper-spectrum-estimation/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/projects/beyond-subjectivity-continuous-cybersickness-detection-using-eeg-based-multitaper-spectrum-estimation/index.html</guid>
+      <link>https://adnanhd.github.io/projects/cybersickness/index.html</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/projects/cybersickness/index.html</guid>
       <pubDate>Thu, 08 May 2025 10:12:00 +0000</pubDate>
       <description>Continuous cybersickness detection in VR from EEG multitaper spectra. IEEE/TVCG 2025.</description>
       <category>papers</category>
@@ -183,8 +183,8 @@
     </item>
     <item>
       <title>Bucketed Ranking-Based Losses for Efficient Training of Object Detectors</title>
-      <link>https://adnanhd.github.io/projects/bucketed-ranking-based-losses-for-efficient-training-of-object-detectors/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/projects/bucketed-ranking-based-losses-for-efficient-training-of-object-detectors/index.html</guid>
+      <link>https://adnanhd.github.io/projects/bucketed-losses/index.html</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/projects/bucketed-losses/index.html</guid>
       <pubDate>Tue, 01 Oct 2024 11:30:00 +0000</pubDate>
       <description>Bucketed ranking-based losses that speed up ranking-based detector training up to 6x. ECCV 2024.</description>
       <category>papers</category>

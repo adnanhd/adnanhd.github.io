@@ -563,6 +563,15 @@ def _write(slug, *, title, meta, description, back, back_label,
     (out / "index.html").write_text(page)
 
 
+def _redirect(folder, url, rel):
+    """A page at an old address that sends the reader on to REL (URL on the site)."""
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "index.html").write_text(
+        f'<!doctype html>\n<meta charset="utf-8">\n<title>Moved</title>\n'
+        f'<link rel="canonical" href="{url}">\n<meta name="robots" content="noindex">\n'
+        f'<meta http-equiv="refresh" content="0; url={rel}">\n<a href="{rel}">{url}</a>\n')
+
+
 def generate_project_pages(data, motion=""):
     """Write a project page for each selected publication and each work,
     and remove the pages of entries that no longer get one. `motion` is
@@ -594,7 +603,7 @@ def generate_project_pages(data, motion=""):
                 f'<div class="paper-venue">'
                 + " &middot; ".join(x for x in [where, None if submitted else esc(p.get("city") or ""), esc(format_date(p.get("date", "")))] if x)
                 + '</div>' + _lab_html(p, positions, tones))
-        slug = slugify(p["title"])
+        slug = p["id"]
         folder = "local" if p.get("local") else "projects"
         description = _first_sentence(p.get("body")) or venue
         # Under the links come the lead, then the main figure with the
@@ -613,6 +622,9 @@ def generate_project_pages(data, motion=""):
         body += references + _bibtex_html(p.get("bibtex"), f"../../{BIBTEX_DIR}/{p['id']}.txt")
         if not p.get("local"):
             written.add(slug)
+            old = slugify(p["title"])  # the address before pages were named by id
+            _redirect(BASE_DIR / "projects" / old, f"{site}/projects/{slug}/", f"../{slug}/")
+            written.add(old)
         # The page prints the record, so its links carry no BibTeX entry.
         _write(slug, title=p["title"], meta=meta,
                description=description,
