@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#learning-from-a-model">Learning from a model</a><a href="#soft-labels-and-temperature">Soft labels and temperature</a><a href="#dark-knowledge-or-regularisation">Dark knowledge or
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#learning-from-a-model">Learning from a model</a><a href="#soft-labels-and-temperature">Soft labels and temperature</a><a href="#dark-knowledge-or-regularisation">Dark knowledge or
 regularisation</a><a href="#the-right-teacher">The right teacher</a><a href="#features-and-relations">Features and relations</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Knowledge Distillation: Soft Labels, Temperature, and Dark Knowledge</h1>
             <div class="blog-meta">Teacher-student training with temperature-scaled softmax</div>
@@ -66,41 +66,45 @@ regularisation</a><a href="#the-right-teacher">The right teacher</a><a href="#fe
 imitate the outputs of a large one, the teacher. The student usually
 ends up more accurate than if it had learned from the labels alone. The
 method is best known from language models. DistilBERT <span
-class="citation" data-cites="sanh_distilbert_2019">(Sanh et al.
-2019)</span>, TinyBERT <span class="citation"
-data-cites="jiao_tinybert_2020">(Jiao et al. 2020)</span> and MobileBERT
-<span class="citation" data-cites="sun_mobilebert_2020">(Sun et al.
-2020)</span> keep at least 96% of the score of the language model BERT
-on the GLUE benchmark, in models 1.7 to 7.5 times smaller.</p>
+class="citation" data-cites="sanh_distilbert_2019">(<a
+href="#ref-sanh_distilbert_2019" role="doc-biblioref">Sanh et al.
+2019</a>)</span>, TinyBERT <span class="citation"
+data-cites="jiao_tinybert_2020">(<a href="#ref-jiao_tinybert_2020"
+role="doc-biblioref">Jiao et al. 2020</a>)</span> and MobileBERT <span
+class="citation" data-cites="sun_mobilebert_2020">(<a
+href="#ref-sun_mobilebert_2020" role="doc-biblioref">Sun et al.
+2020</a>)</span> keep at least 96% of the score of the language model
+BERT on the GLUE benchmark, in models 1.7 to 7.5 times smaller.</p>
 <p>The odd part is that the teacher knows nothing that is not in the
 training data. It saw the same examples and the same labels. What it
 adds is a richer description of each example.</p>
 <h2 id="learning-from-a-model">Learning from a model<a class="heading-link" href="#learning-from-a-model" aria-label="Link to this section"></a></h2>
-<p><span class="citation" data-cites="bucilua_model_2006">Buciluǎ et al.
-(2006)</span> had the idea first. Their best predictor was a large
-ensemble of decision trees, support vector machines and other models,
-too heavy for the small devices of the time. They trained one small
-neural network on the predictions of the ensemble. It kept on average
-97% of the improvement that the ensemble had brought over the best
-single network, and it was about 1000 times smaller. It needed many
-examples for this, more than had labels. That was no obstacle, because
-the ensemble can label any input, including artificial ones.</p>
-<p><span class="citation" data-cites="ba_deep_2014">Ba and Caruana
-(2014)</span> used the same trick to ask whether deep networks have to
-be deep. On the speech data set TIMIT, a network with one hidden layer
-had an error rate of 23.1% when trained on the labels. Trained on the
-outputs of a deep ensemble, the same network came down to 21.6%, as good
-as a deep network trained on the labels (21.9%). It had been able to
-represent the better solution all along, and the labels had not led it
-there.</p>
+<p><span class="citation" data-cites="bucilua_model_2006"><a href="#ref-bucilua_model_2006" role="doc-biblioref">Buciluǎ et al. (2006)</a></span>
+had the idea first. Their best predictor was a large ensemble of
+decision trees, support vector machines and other models, too heavy for
+the small devices of the time. They trained one small neural network on
+the predictions of the ensemble. It kept on average 97% of the
+improvement that the ensemble had brought over the best single network,
+and it was about 1000 times smaller. It needed many examples for this,
+more than had labels. That was no obstacle, because the ensemble can
+label any input, including artificial ones.</p>
+<p><span class="citation" data-cites="ba_deep_2014"><a
+href="#ref-ba_deep_2014" role="doc-biblioref">Ba and Caruana (2014)</a></span> used the
+same trick to ask whether deep networks have to be deep. On the speech
+data set TIMIT, a network with one hidden layer had an error rate of
+23.1% when trained on the labels. Trained on the outputs of a deep
+ensemble, the same network came down to 21.6%, as good as a deep network
+trained on the labels (21.9%). It had been able to represent the better
+solution all along, and the labels had not led it there.</p>
 <h2 id="soft-labels-and-temperature">Soft labels and temperature<a class="heading-link" href="#soft-labels-and-temperature" aria-label="Link to this section"></a></h2>
 <p>A label is hard: it says that an image shows a 2 and nothing else.
 The output of a trained teacher is soft. It may say that this 2 looks a
 little like a 3 and hardly at all like a 4, and for another 2 it will
 say something else. <span class="citation"
-data-cites="hinton_distilling_2015">Hinton et al. (2015)</span> called
-the information in these small probabilities dark knowledge, and gave
-the method its name and its usual form.</p>
+data-cites="hinton_distilling_2015"><a
+href="#ref-hinton_distilling_2015" role="doc-biblioref">Hinton et al. (2015)</a></span>
+called the information in these small probabilities dark knowledge, and
+gave the method its name and its usual form.</p>
 <p>They had to solve one problem first. A good teacher is nearly
 certain, and the probabilities of the wrong classes are so small that
 they have no effect on the loss. Ba and Caruana had avoided this by
@@ -150,64 +154,76 @@ like any other network.</p>
 regularisation<a class="heading-link" href="#dark-knowledge-or-regularisation" aria-label="Link to this section"></a></h2>
 <p>If the small probabilities carry knowledge, a student that sees them
 better should learn more. <span class="citation"
-data-cites="zhao_decoupled_2022">Zhao et al. (2022)</span> split the
-second term of Eq. <a href="#eq:kd">2</a> into one part about the
-correct class and one part about the order among the wrong ones. In the
-usual loss the second part is multiplied by one minus the teacher's
-confidence, so it nearly disappears exactly where the teacher is sure.
-Given a weight of its own, it adds 1.03 to 3.00 points on CIFAR-100 over
-ordinary distillation, for eleven pairs of teacher and student. <span
-class="citation" data-cites="muller_when_2019">Müller et al.
-(2019)</span> found the same effect from the other side. A teacher
-trained with label smoothing is more accurate, but its students are
-worse, because smoothing erases the similarities between the
-classes.</p>
+data-cites="zhao_decoupled_2022"><a
+href="#ref-zhao_decoupled_2022" role="doc-biblioref">Zhao et al. (2022)</a></span>
+split the second term of Eq. <a href="#eq:kd">2</a> into one part
+about the correct class and one part about the order among the wrong
+ones. In the usual loss the second part is multiplied by one minus the
+teacher's confidence, so it nearly disappears exactly where the teacher
+is sure. Given a weight of its own, it adds 1.03 to 3.00 points on
+CIFAR-100 over ordinary distillation, for eleven pairs of teacher and
+student. <span class="citation" data-cites="muller_when_2019"><a href="#ref-muller_when_2019"
+role="doc-biblioref">Müller et
+al. (2019)</a></span> found the same effect from the
+other side. A teacher trained with label smoothing is more accurate, but
+its students are worse, because smoothing erases the similarities
+between the classes.</p>
 <p>Other experiments point to a simpler effect. Soft targets of any kind
 keep a network from becoming too sure of itself, and this alone improves
-it. <span class="citation" data-cites="yuan_revisiting_2020">Yuan et al.
-(2020)</span> gained up to 0.65 points on ImageNet without a teacher,
-and found that even a weak teacher can improve a strong student. <span
-class="citation" data-cites="stanton_does_2021">Stanton et al.
-(2021)</span> checked how well students copy. A ResNet-20 distilled from
-another ResNet-20 still disagreed with it on 16.7% of the CIFAR-100
-training images after 5000 epochs, and the most faithful students were
-not the most accurate. Both explanations have experiments behind them,
-and how much each effect contributes depends on the teacher, the student
-and the amount of data.</p>
+it. <span class="citation" data-cites="yuan_revisiting_2020"><a href="#ref-yuan_revisiting_2020"
+role="doc-biblioref">Yuan et al. (2020)</a></span> gained up to 0.65 points on
+ImageNet without a teacher, and found that even a weak teacher can
+improve a strong student. <span class="citation"
+data-cites="stanton_does_2021"><a
+href="#ref-stanton_does_2021" role="doc-biblioref">Stanton et al. (2021)</a></span>
+checked how well students copy. A ResNet-20 distilled from another
+ResNet-20 still disagreed with it on 16.7% of the CIFAR-100 training
+images after 5000 epochs, and the most faithful students were not the
+most accurate. Both explanations have experiments behind them, and how
+much each effect contributes depends on the teacher, the student and the
+amount of data.</p>
 <h2 id="the-right-teacher">The right teacher<a class="heading-link" href="#the-right-teacher" aria-label="Link to this section"></a></h2>
 <p>A larger teacher is not always a better one. <span class="citation"
-data-cites="mirzadeh_improved_2020">Mirzadeh et al. (2020)</span> taught
-a CNN with two layers by teachers of 4 to 10 layers. The student first
-improved with the size of the teacher and then got worse, since it could
-no longer follow. A network of middle size, which learns from the
+data-cites="mirzadeh_improved_2020"><a
+href="#ref-mirzadeh_improved_2020" role="doc-biblioref">Mirzadeh et al. (2020)</a></span>
+taught a CNN with two layers by teachers of 4 to 10 layers. The student
+first improved with the size of the teacher and then got worse, since it
+could no longer follow. A network of middle size, which learns from the
 teacher and then teaches the student, helps in such a case. <span
-class="citation" data-cites="busbridge_distillation_2023">Busbridge et
-al. (2025)</span> measured the effect in language models. For a student
-of given compute there is a best size of teacher, and beyond it the
-student suffers.</p>
+class="citation" data-cites="busbridge_distillation_2023"><a href="#ref-busbridge_distillation_2023"
+role="doc-biblioref">Busbridge et
+al. (2025)</a></span> measured the effect in language
+models. For a student of given compute there is a best size of teacher,
+and beyond it the student suffers.</p>
 <p>The teacher need not be larger at all. Born-Again Networks <span
-class="citation" data-cites="furlanello_born-again_2018">(Furlanello et
-al. 2018)</span> train a student with the architecture of its teacher,
-then a third network from the second, and the accuracy still rises. In
-deep mutual learning <span class="citation"
-data-cites="zhang_deep_2018">(Zhang et al. 2018)</span> there is no
-trained teacher. Two networks start from different random weights and
-learn from each other while both are being trained.</p>
+class="citation" data-cites="furlanello_born-again_2018">(<a
+href="#ref-furlanello_born-again_2018" role="doc-biblioref">Furlanello
+et al. 2018</a>)</span> train a student with the architecture of its
+teacher, then a third network from the second, and the accuracy still
+rises. In deep mutual learning <span class="citation"
+data-cites="zhang_deep_2018">(<a href="#ref-zhang_deep_2018"
+role="doc-biblioref">Zhang et al. 2018</a>)</span> there is no trained
+teacher. Two networks start from different random weights and learn from
+each other while both are being trained.</p>
 <h2 id="features-and-relations">Features and relations<a class="heading-link" href="#features-and-relations" aria-label="Link to this section"></a></h2>
 <p>When the student is much smaller than the teacher, the outputs alone
 may say too little, and several methods also match what happens inside.
-FitNets <span class="citation" data-cites="romero_fitnets_2015">(Romero
-et al. 2015)</span> trains a middle layer of the student to predict a
+FitNets <span class="citation" data-cites="romero_fitnets_2015">(<a
+href="#ref-romero_fitnets_2015" role="doc-biblioref">Romero et al.
+2015</a>)</span> trains a middle layer of the student to predict a
 middle layer of the teacher. Attention transfer <span class="citation"
-data-cites="zagoruyko_attention_2017">(Zagoruyko and Komodakis
-2017)</span> compares only maps of where the two networks respond. These
-methods need a choice of layers that correspond, which is hard across
-different architectures. RKD <span class="citation"
-data-cites="park_relational_2019">(Park et al. 2019)</span> avoids it by
-comparing relations, the distances and angles between examples. CRD
-<span class="citation" data-cites="tian_contrastive_2020-1">(Tian et al.
-2020)</span> asks the student to pick out the teacher's features of the
-same image among those of many others.</p>
+data-cites="zagoruyko_attention_2017">(<a
+href="#ref-zagoruyko_attention_2017" role="doc-biblioref">Zagoruyko and
+Komodakis 2017</a>)</span> compares only maps of where the two networks
+respond. These methods need a choice of layers that correspond, which is
+hard across different architectures. RKD <span class="citation"
+data-cites="park_relational_2019">(<a href="#ref-park_relational_2019"
+role="doc-biblioref">Park et al. 2019</a>)</span> avoids it by comparing
+relations, the distances and angles between examples. CRD <span
+class="citation" data-cites="tian_contrastive_2020-1">(<a
+href="#ref-tian_contrastive_2020-1" role="doc-biblioref">Tian et al.
+2020</a>)</span> asks the student to pick out the teacher's features of
+the same image among those of many others.</p>
 <p>Language models make the choice easy, because their layers all look
 alike. DistilBERT has the width of BERT and half its layers, and it
 starts from copies of every second layer. Starting from random weights
@@ -232,10 +248,10 @@ teacher.</p>
 </thead>
 <tbody>
 <tr>
-<td>AT <span class="citation"
-data-cites="zagoruyko_attention_2017">(Zagoruyko and Komodakis
-2017)</span><a href="#fn1" class="footnote-ref" id="fnref1"
-role="doc-noteref"><sup>1</sup></a></td>
+<td>AT <span class="citation" data-cites="zagoruyko_attention_2017">(<a
+href="#ref-zagoruyko_attention_2017" role="doc-biblioref">Zagoruyko and
+Komodakis 2017</a>)</span><a href="#fn1" class="footnote-ref"
+id="fnref1" role="doc-noteref"><sup>1</sup></a></td>
 <td>attention maps</td>
 <td>WRN-16-2</td>
 <td>75.61</td>
@@ -243,8 +259,9 @@ role="doc-noteref"><sup>1</sup></a></td>
 <td>+0.8</td>
 </tr>
 <tr>
-<td>RKD <span class="citation" data-cites="park_relational_2019">(Park
-et al. 2019)</span></td>
+<td>RKD <span class="citation" data-cites="park_relational_2019">(<a
+href="#ref-park_relational_2019" role="doc-biblioref">Park et al.
+2019</a>)</span></td>
 <td>distances, angles</td>
 <td>VGG11</td>
 <td>77.76</td>
@@ -252,8 +269,9 @@ et al. 2019)</span></td>
 <td>+1.7</td>
 </tr>
 <tr>
-<td>CRD <span class="citation"
-data-cites="tian_contrastive_2020-1">(Tian et al. 2020)</span></td>
+<td>CRD <span class="citation" data-cites="tian_contrastive_2020-1">(<a
+href="#ref-tian_contrastive_2020-1" role="doc-biblioref">Tian et al.
+2020</a>)</span></td>
 <td>contrastive features</td>
 <td>WRN-40-1</td>
 <td>75.61</td>
@@ -261,8 +279,9 @@ data-cites="tian_contrastive_2020-1">(Tian et al. 2020)</span></td>
 <td>+2.2</td>
 </tr>
 <tr>
-<td>DKD <span class="citation" data-cites="zhao_decoupled_2022">(Zhao et
-al. 2022)</span></td>
+<td>DKD <span class="citation" data-cites="zhao_decoupled_2022">(<a
+href="#ref-zhao_decoupled_2022" role="doc-biblioref">Zhao et al.
+2022</a>)</span></td>
 <td>outputs, split</td>
 <td>WRN-40-1</td>
 <td>75.61</td>
@@ -271,8 +290,9 @@ al. 2022)</span></td>
 </tr>
 <tr>
 <td>Born-Again <span class="citation"
-data-cites="furlanello_born-again_2018">(Furlanello et al.
-2018)</span></td>
+data-cites="furlanello_born-again_2018">(<a
+href="#ref-furlanello_born-again_2018" role="doc-biblioref">Furlanello
+et al. 2018</a>)</span></td>
 <td>outputs</td>
 <td>DenseNet-80-80</td>
 <td>82.84</td>
@@ -280,8 +300,9 @@ data-cites="furlanello_born-again_2018">(Furlanello et al.
 <td>+1.7</td>
 </tr>
 <tr>
-<td>DML <span class="citation" data-cites="zhang_deep_2018">(Zhang et
-al. 2018)</span></td>
+<td>DML <span class="citation" data-cites="zhang_deep_2018">(<a
+href="#ref-zhang_deep_2018" role="doc-biblioref">Zhang et al.
+2018</a>)</span></td>
 <td>outputs of a peer</td>
 <td>ResNet-32</td>
 <td>-</td>
@@ -289,8 +310,9 @@ al. 2018)</span></td>
 <td>+2.2</td>
 </tr>
 <tr>
-<td>ONE <span class="citation" data-cites="lan_knowledge_2018">(Lan et
-al. 2018)</span></td>
+<td>ONE <span class="citation" data-cites="lan_knowledge_2018">(<a
+href="#ref-lan_knowledge_2018" role="doc-biblioref">Lan et al.
+2018</a>)</span></td>
 <td>outputs of branches</td>
 <td>ResNet-32</td>
 <td>-</td>
@@ -299,7 +321,9 @@ al. 2018)</span></td>
 </tr>
 <tr>
 <td>PS-KD <span class="citation"
-data-cites="kim_self-knowledge_2021">(Kim et al. 2021)</span></td>
+data-cites="kim_self-knowledge_2021">(<a
+href="#ref-kim_self-knowledge_2021" role="doc-biblioref">Kim et al.
+2021</a>)</span></td>
 <td>own past outputs</td>
 <td>PreAct ResNet-18</td>
 <td>-</td>
@@ -442,7 +466,7 @@ role="doc-endnotes">
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

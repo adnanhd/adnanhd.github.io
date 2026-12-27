@@ -5,12 +5,12 @@
     <link>https://adnanhd.github.io/?tab=blogs</link>
     <description>Adnan Harun Doğan, Graduate Research &amp; Teaching Assistant at Middle East Technical University. Research on deep learning and computer vision: optimization problems as layers of deep networks, decision-focused learning and neural state estimation.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 17:10:19 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 06 Oct 2026 14:30:00 +0000</lastBuildDate>
     <atom:link href="https://adnanhd.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Visual Tokenizers: From Vector Quantization to Binary Spherical Codes</title>
-      <link>https://adnanhd.github.io/blogs/visual-tokenizers/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/visual-tokenizers/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/visual-tokenizers/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/visual-tokenizers/</guid>
       <pubDate>Tue, 06 Oct 2026 14:30:00 +0000</pubDate>
       <description>The encoder-quantizer-decoder pipeline for discretizing images and video, and how the quantizer moved from a learned codebook to a parameter-free sign to a sign on the unit sphere.</description>
       <category>deep-generative-models</category>
@@ -18,8 +18,8 @@
     </item>
     <item>
       <title>World Models and Latent Imagination: PlaNet, Dreamer, and DreamerV2</title>
-      <link>https://adnanhd.github.io/blogs/world-models-latent-imagination/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/world-models-latent-imagination/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/world-models-latent-imagination/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/world-models-latent-imagination/</guid>
       <pubDate>Wed, 23 Sep 2026 21:35:00 +0000</pubDate>
       <description>The recurrent state-space model, planning in latent space with PlaNet, learning behaviours by latent imagination with Dreamer, and discrete world models with DreamerV2.</description>
       <category>world-models</category>
@@ -27,8 +27,8 @@
     </item>
     <item>
       <title>Frequency-Weighted Neural Kalman Filters</title>
-      <link>https://adnanhd.github.io/projects/fwnkf/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/projects/fwnkf/index.html</guid>
+      <link>https://adnanhd.github.io/projects/fwnkf/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/projects/fwnkf/</guid>
       <pubDate>Tue, 02 Jun 2026 09:45:00 +0000</pubDate>
       <description>Learned frequency-weighted Kalman filters that denoise the innovation spectrum under spectral supervision. IEEE/ICRA 2026.</description>
       <category>papers</category>
@@ -36,16 +36,16 @@
     </item>
     <item>
       <title>paper-reproductions</title>
-      <link>https://adnanhd.github.io/projects/paper-reproductions/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/projects/paper-reproductions/index.html</guid>
+      <link>https://adnanhd.github.io/projects/paper-reproductions/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/projects/paper-reproductions/</guid>
       <pubDate>Tue, 19 May 2026 13:58:00 +0000</pubDate>
       <description>A monorepo of from-scratch PyTorch reproductions of machine learning papers.</description>
       <category>training-infrastructure</category>
     </item>
     <item>
       <title>Offline and Model-Based RL: CQL, Decision Transformer, DPO, and World Models</title>
-      <link>https://adnanhd.github.io/blogs/offline-model-based-rl/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/offline-model-based-rl/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/offline-model-based-rl/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/offline-model-based-rl/</guid>
       <pubDate>Mon, 20 Apr 2026 10:38:00 +0000</pubDate>
       <description>Conservative Q-learning, the decision transformer, direct preference optimization, and world-model agents.</description>
       <category>offline-rl</category>
@@ -53,32 +53,32 @@
     </item>
     <item>
       <title>Actor-Critic and Distributed RL: DDPG, TD3, SAC, and Beyond</title>
-      <link>https://adnanhd.github.io/blogs/actor-critic-distributed/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/actor-critic-distributed/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/actor-critic-distributed/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/actor-critic-distributed/</guid>
       <pubDate>Sat, 21 Mar 2026 16:40:00 +0000</pubDate>
       <description>Deep deterministic policy gradients, twin delayed DDPG, soft actor-critic, and distributed reinforcement learning.</description>
       <category>actor-critic</category>
     </item>
     <item>
       <title>Sparse Inertial Motion Capture: IMU Models, Orientation, and Sensor Fusion</title>
-      <link>https://adnanhd.github.io/blogs/inertial-motion-capture/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/inertial-motion-capture/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/inertial-motion-capture/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/inertial-motion-capture/</guid>
       <pubDate>Thu, 19 Feb 2026 18:26:00 +0000</pubDate>
       <description>IMU measurement models, orientation estimation, sparse sensor configurations, and coordinate-frame handling.</description>
       <category>inertial-motion-capture</category>
     </item>
     <item>
       <title>Trust-Region Policy Methods: TRPO, PPO, and GRPO</title>
-      <link>https://adnanhd.github.io/blogs/trust-region-methods/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/trust-region-methods/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/trust-region-methods/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/trust-region-methods/</guid>
       <pubDate>Fri, 06 Feb 2026 14:58:00 +0000</pubDate>
       <description>Trust region policy optimization, proximal policy optimization, group relative policy optimization, and why implementation details matter.</description>
       <category>policy-gradient</category>
     </item>
     <item>
       <title>torchestrator</title>
-      <link>https://adnanhd.github.io/projects/torchestrator/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/projects/torchestrator/index.html</guid>
+      <link>https://adnanhd.github.io/projects/torchestrator/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/projects/torchestrator/</guid>
       <pubDate>Thu, 05 Feb 2026 21:10:00 +0000</pubDate>
       <description>A Dockerfile-like declarative runner for PyTorch training pipelines: torchfile DSL, registry roster, content-addressed run hub.</description>
       <category>training-infrastructure</category>
@@ -86,24 +86,24 @@
     </item>
     <item>
       <title>Policy Gradients: REINFORCE, Baselines, and Generalized Advantage Estimation</title>
-      <link>https://adnanhd.github.io/blogs/policy-gradient-foundations/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/policy-gradient-foundations/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/policy-gradient-foundations/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/policy-gradient-foundations/</guid>
       <pubDate>Fri, 09 Jan 2026 18:34:00 +0000</pubDate>
       <description>The policy gradient theorem, REINFORCE, baseline subtraction and advantage functions, and generalized advantage estimation.</description>
       <category>policy-gradient</category>
     </item>
     <item>
       <title>Quantization-Aware Training: Scales, Granularity, and Calibration</title>
-      <link>https://adnanhd.github.io/blogs/quantization-aware-training/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/quantization-aware-training/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/quantization-aware-training/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/quantization-aware-training/</guid>
       <pubDate>Fri, 14 Nov 2025 18:22:00 +0000</pubDate>
       <description>Uniform affine quantization, symmetric versus asymmetric schemes, per-tensor versus per-channel granularity, and calibration.</description>
       <category>quantization</category>
     </item>
     <item>
       <title>Bayesian Optimization with Gaussian Process Surrogates</title>
-      <link>https://adnanhd.github.io/blogs/bayesian-optimization/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/bayesian-optimization/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/bayesian-optimization/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/bayesian-optimization/</guid>
       <pubDate>Fri, 20 Jun 2025 09:19:00 +0000</pubDate>
       <description>Gaussian process surrogates, posterior inference, covariance functions, and hyperparameter learning for black-box optimization.</description>
       <category>bayesian-optimization</category>
@@ -111,80 +111,80 @@
     </item>
     <item>
       <title>Beyond Subjectivity: Continuous Cybersickness Detection Using EEG</title>
-      <link>https://adnanhd.github.io/projects/cybersickness/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/projects/cybersickness/index.html</guid>
+      <link>https://adnanhd.github.io/projects/cybersickness/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/projects/cybersickness/</guid>
       <pubDate>Thu, 08 May 2025 10:12:00 +0000</pubDate>
       <description>Continuous cybersickness detection in VR from EEG multitaper spectra. IEEE/TVCG 2025.</description>
       <category>papers</category>
     </item>
     <item>
       <title>Gaussian Processes and Deep Kernel Learning</title>
-      <link>https://adnanhd.github.io/blogs/gaussian-processes-deep-kernels/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/gaussian-processes-deep-kernels/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/gaussian-processes-deep-kernels/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/gaussian-processes-deep-kernels/</guid>
       <pubDate>Fri, 25 Apr 2025 21:36:00 +0000</pubDate>
       <description>The GP prior, posterior mean and variance, marginal likelihood, computational costs, and deep kernel learning.</description>
       <category>gaussian-processes</category>
     </item>
     <item>
       <title>Uncertainty Quantification: Predictive Variance, MC Dropout, and Deep Ensembles</title>
-      <link>https://adnanhd.github.io/blogs/uncertainty-quantification/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/uncertainty-quantification/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/uncertainty-quantification/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/uncertainty-quantification/</guid>
       <pubDate>Wed, 16 Apr 2025 11:56:00 +0000</pubDate>
       <description>The predictive variance decomposition, heteroscedastic heads with MC dropout, prior networks, and deep ensembles.</description>
       <category>uncertainty-quantification</category>
     </item>
     <item>
       <title>Posterior Approximation: Variational Inference from Mean-Field to Cold Posteriors</title>
-      <link>https://adnanhd.github.io/blogs/posterior-approximation/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/posterior-approximation/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/posterior-approximation/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/posterior-approximation/</guid>
       <pubDate>Thu, 27 Mar 2025 15:25:00 +0000</pubDate>
       <description>Variational inference and the ELBO, stochastic VI, mean-field Gaussian BNNs, tight bounds, and the cold posterior effect.</description>
       <category>bayesian-neural-networks</category>
     </item>
     <item>
       <title>Bayesian Neural Networks: Evidence, HMC, and Function-Space Bayes</title>
-      <link>https://adnanhd.github.io/blogs/bayesian-neural-networks/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/bayesian-neural-networks/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/bayesian-neural-networks/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/bayesian-neural-networks/</guid>
       <pubDate>Tue, 25 Feb 2025 15:45:00 +0000</pubDate>
       <description>The Bayesian program for neural networks, evidence and Occam factors, HMC, the NNGP limit, and mode-averaging ensembles.</description>
       <category>bayesian-neural-networks</category>
     </item>
     <item>
       <title>Probabilistic Deep Learning Foundations: Tractability versus Generality</title>
-      <link>https://adnanhd.github.io/blogs/probabilistic-dl-foundations/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/probabilistic-dl-foundations/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/probabilistic-dl-foundations/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/probabilistic-dl-foundations/</guid>
       <pubDate>Fri, 10 Jan 2025 16:38:00 +0000</pubDate>
       <description>Exact inference under structural constraints, why neural generality breeds intractability, and approximation as a necessity.</description>
       <category>probabilistic-ml</category>
     </item>
     <item>
       <title>Neural Scaling Laws: Kaplan, Chinchilla, and Compute-Optimal Training</title>
-      <link>https://adnanhd.github.io/blogs/scaling-laws/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/scaling-laws/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/scaling-laws/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/scaling-laws/</guid>
       <pubDate>Wed, 11 Dec 2024 15:32:00 +0000</pubDate>
       <description>Kaplan scaling laws, Chinchilla compute-optimal training, and the earlier empirical scaling literature.</description>
       <category>scaling-laws</category>
     </item>
     <item>
       <title>Benign Overfitting and Double Descent</title>
-      <link>https://adnanhd.github.io/blogs/benign-overfitting-double-descent/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/benign-overfitting-double-descent/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/benign-overfitting-double-descent/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/benign-overfitting-double-descent/</guid>
       <pubDate>Tue, 26 Nov 2024 19:54:00 +0000</pubDate>
       <description>The double-descent curve, deep double descent, experimental protocol nuances, and the dynamical picture of benign overfitting.</description>
       <category>double-descent</category>
     </item>
     <item>
       <title>The Neural Tangent Kernel and Infinite-Width Networks</title>
-      <link>https://adnanhd.github.io/blogs/ntk-infinite-width/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/ntk-infinite-width/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/ntk-infinite-width/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/ntk-infinite-width/</guid>
       <pubDate>Thu, 10 Oct 2024 19:27:00 +0000</pubDate>
       <description>The NTK definition and parameterization, the gradient-flow ODE, the convergence theorem, and where the kernel picture breaks.</description>
       <category>neural-tangent-kernel</category>
     </item>
     <item>
       <title>Bucketed Ranking-Based Losses for Efficient Training of Object Detectors</title>
-      <link>https://adnanhd.github.io/projects/bucketed-losses/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/projects/bucketed-losses/index.html</guid>
+      <link>https://adnanhd.github.io/projects/bucketed-losses/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/projects/bucketed-losses/</guid>
       <pubDate>Tue, 01 Oct 2024 11:30:00 +0000</pubDate>
       <description>Bucketed ranking-based losses that speed up ranking-based detector training up to 6x. ECCV 2024.</description>
       <category>papers</category>
@@ -192,64 +192,64 @@
     </item>
     <item>
       <title>Differentiating Through Constrained Optimization: Implicit Layers and Convex Programs</title>
-      <link>https://adnanhd.github.io/blogs/constrained-optimization-learning/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/constrained-optimization-learning/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/constrained-optimization-learning/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/constrained-optimization-learning/</guid>
       <pubDate>Thu, 26 Sep 2024 09:52:00 +0000</pubDate>
       <description>Implicit differentiation of optimality conditions, perturbation methods, differentiable convex layers, and input convex networks.</description>
       <category>constrained-optimization</category>
     </item>
     <item>
       <title>PAC-Bayes Generalization Bounds: From McAllester to Nonvacuous Bounds</title>
-      <link>https://adnanhd.github.io/blogs/pac-bayes-generalization/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/pac-bayes-generalization/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/pac-bayes-generalization/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/pac-bayes-generalization/</guid>
       <pubDate>Tue, 06 Aug 2024 16:13:00 +0000</pubDate>
       <description>The McAllester bound, deterministic versus stochastic classifiers, refinements, and nonvacuous bounds for deep networks.</description>
       <category>pac-bayes</category>
     </item>
     <item>
       <title>registry-pattern</title>
-      <link>https://adnanhd.github.io/projects/registry-pattern/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/projects/registry-pattern/index.html</guid>
+      <link>https://adnanhd.github.io/projects/registry-pattern/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/projects/registry-pattern/</guid>
       <pubDate>Mon, 01 Jul 2024 00:02:00 +0000</pubDate>
       <description>Name-based type and function registries with a recursive build/serialize factory for Python projects.</description>
       <category>design-patterns</category>
     </item>
     <item>
       <title>Vision-Language Models: CLIP, ALIGN, and SigLIP</title>
-      <link>https://adnanhd.github.io/blogs/vision-language-models/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/vision-language-models/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/vision-language-models/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/vision-language-models/</guid>
       <pubDate>Thu, 06 Jun 2024 22:59:00 +0000</pubDate>
       <description>Contrastive language-image pretraining, zero-shot transfer, scaling with noisy pairs, and sigmoid-loss variants.</description>
       <category>vision-language-models</category>
     </item>
     <item>
       <title>Self-Supervised Representation Learning: Instance Discrimination and InfoNCE</title>
-      <link>https://adnanhd.github.io/blogs/self-supervised-learning/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/self-supervised-learning/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/self-supervised-learning/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/self-supervised-learning/</guid>
       <pubDate>Sat, 18 May 2024 15:47:00 +0000</pubDate>
       <description>Instance discrimination, the InfoNCE loss, alignment and uniformity, and the augmentation pipeline behind contrastive pretraining.</description>
       <category>self-supervised-learning</category>
     </item>
     <item>
       <title>Knowledge Distillation: Soft Labels, Temperature, and Dark Knowledge</title>
-      <link>https://adnanhd.github.io/blogs/knowledge-distillation/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/knowledge-distillation/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/knowledge-distillation/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/knowledge-distillation/</guid>
       <pubDate>Tue, 02 Apr 2024 19:49:00 +0000</pubDate>
       <description>Hard versus soft labels, temperature-scaled softmax, the distillation objective, and what dark knowledge actually transfers.</description>
       <category>knowledge-distillation</category>
     </item>
     <item>
       <title>Optimal Transport: From Exact Linear Programs to Sinkhorn and Neural Potentials</title>
-      <link>https://adnanhd.github.io/blogs/optimal-transport/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/optimal-transport/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/optimal-transport/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/optimal-transport/</guid>
       <pubDate>Sun, 04 Feb 2024 11:48:00 +0000</pubDate>
       <description>Exact LP formulations, entropic regularization and Sinkhorn, sliced OT, and unbalanced / Gromov-Wasserstein extensions.</description>
       <category>optimal-transport</category>
     </item>
     <item>
       <title>Detection and Segmentation Transformers: DETR and Its Descendants</title>
-      <link>https://adnanhd.github.io/blogs/detection-segmentation-transformers/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/detection-segmentation-transformers/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/detection-segmentation-transformers/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/detection-segmentation-transformers/</guid>
       <pubDate>Fri, 08 Dec 2023 20:30:00 +0000</pubDate>
       <description>End-to-end detection with DETR, bipartite matching and the set prediction loss, deformable attention, and segmentation transformers.</description>
       <category>object-detection</category>
@@ -258,64 +258,64 @@
     </item>
     <item>
       <title>Diffusion Models and DiT: Noise Schedules, DDIM, and Scalable Transformers</title>
-      <link>https://adnanhd.github.io/blogs/diffusion-transformers/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/diffusion-transformers/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/diffusion-transformers/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/diffusion-transformers/</guid>
       <pubDate>Fri, 06 Oct 2023 12:40:00 +0000</pubDate>
       <description>Forward and reverse diffusion, noise schedules, DDIM sampling, the score-based view, and scalable diffusion transformers.</description>
       <category>diffusion-models</category>
     </item>
     <item>
       <title>Vision Transformers: ViT, Self-Attention, and the CNN Comparison</title>
-      <link>https://adnanhd.github.io/blogs/vision-transformers/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/vision-transformers/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/vision-transformers/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/vision-transformers/</guid>
       <pubDate>Sun, 10 Sep 2023 17:14:00 +0000</pubDate>
       <description>The ViT architecture, multi-head self-attention, position encodings, and how vision transformers compare with CNNs.</description>
       <category>vision-transformers</category>
     </item>
     <item>
       <title>Autoregressive Image Generation: PixelRNN, PixelCNN, and VQ-VAE</title>
-      <link>https://adnanhd.github.io/blogs/autoregressive-models/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/autoregressive-models/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/autoregressive-models/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/autoregressive-models/</guid>
       <pubDate>Mon, 17 Jul 2023 15:40:00 +0000</pubDate>
       <description>PixelRNN, masked convolutions in PixelCNN, conditional generation, and vector-quantized latent spaces.</description>
       <category>deep-generative-models</category>
     </item>
     <item>
       <title>CNN Object Detection: From LeNet and AlexNet to Modern Detector Backbones</title>
-      <link>https://adnanhd.github.io/blogs/cnn-object-detection/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/cnn-object-detection/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/cnn-object-detection/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/cnn-object-detection/</guid>
       <pubDate>Fri, 02 Jun 2023 22:30:00 +0000</pubDate>
       <description>LeNet, AlexNet, VGG, ResNet, Inception, and the CNN object detection lineage built on them.</description>
       <category>object-detection</category>
     </item>
     <item>
       <title>Variational Autoencoders: The ELBO and the Reparameterization Trick</title>
-      <link>https://adnanhd.github.io/blogs/deep-generative-models/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/deep-generative-models/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/deep-generative-models/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/deep-generative-models/</guid>
       <pubDate>Wed, 19 Apr 2023 22:35:00 +0000</pubDate>
       <description>The VAE framework, the evidence lower bound, the reparameterization trick, and importance weighted autoencoders.</description>
       <category>deep-generative-models</category>
     </item>
     <item>
       <title>Classical Statistical Learning: ERM, Capacity Control, and Uniform Convergence</title>
-      <link>https://adnanhd.github.io/blogs/statistical-learning-foundations/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/blogs/statistical-learning-foundations/index.html</guid>
+      <link>https://adnanhd.github.io/blogs/statistical-learning-foundations/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/blogs/statistical-learning-foundations/</guid>
       <pubDate>Mon, 13 Mar 2023 10:02:00 +0000</pubDate>
       <description>Empirical risk minimization, maximum likelihood as M-estimation, capacity control, and the classical uniform-convergence toolkit.</description>
       <category>statistical-learning</category>
     </item>
     <item>
       <title>observer-pattern</title>
-      <link>https://adnanhd.github.io/projects/observer-pattern/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/projects/observer-pattern/index.html</guid>
+      <link>https://adnanhd.github.io/projects/observer-pattern/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/projects/observer-pattern/</guid>
       <pubDate>Tue, 24 Jan 2023 21:33:00 +0000</pubDate>
       <description>Observable/Eventful event model with topic-keyed message queues, competing consumers, and queue-RPC.</description>
       <category>design-patterns</category>
     </item>
     <item>
       <title>torchdatasets</title>
-      <link>https://adnanhd.github.io/projects/torchdatasets/index.html</link>
-      <guid isPermaLink="true">https://adnanhd.github.io/projects/torchdatasets/index.html</guid>
+      <link>https://adnanhd.github.io/projects/torchdatasets/</link>
+      <guid isPermaLink="true">https://adnanhd.github.io/projects/torchdatasets/</guid>
       <pubDate>Mon, 16 Sep 2019 02:52:00 +0000</pubDate>
       <description>PyTorch Dataset and IterableDataset extensions with a composable transform pipeline.</description>
       <category>datasets</category>

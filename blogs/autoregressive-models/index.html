@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-chain-rule">The chain rule</a><a href="#pixelrnn-and-pixelcnn">PixelRNN and PixelCNN</a><a href="#vq-vae">VQ-VAE</a><a href="#transformers-on-image-tokens">Transformers on image tokens</a><a href="#other-orders-of-generation">Other orders of generation</a><a href="#results">Results</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-chain-rule">The chain rule</a><a href="#pixelrnn-and-pixelcnn">PixelRNN and PixelCNN</a><a href="#vq-vae">VQ-VAE</a><a href="#transformers-on-image-tokens">Transformers on image tokens</a><a href="#other-orders-of-generation">Other orders of generation</a><a href="#results">Results</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Autoregressive Image Generation: PixelRNN, PixelCNN, and VQ-VAE</h1>
             <div class="blog-meta">Pixel-level autoregression and discrete latent codes</div>
             <article class="blog-body">
@@ -91,23 +91,26 @@ usually reported in bits per dimension, the average number of bits
 needed to store one colour value with the help of the model, and lower
 is better.</p>
 <h2 id="pixelrnn-and-pixelcnn">PixelRNN and PixelCNN<a class="heading-link" href="#pixelrnn-and-pixelcnn" aria-label="Link to this section"></a></h2>
-<p>PixelRNN <span class="citation" data-cites="oord_pixel_2016">(Oord,
-Kalchbrenner, and Kavukcuoglu 2016)</span> computes the conditionals
-with a recurrent network that carries its state across the image. It
-reached 3.00 bits per dimension on CIFAR-10. The state has to be updated
-pixel after pixel, which makes training slow as well as sampling.</p>
+<p>PixelRNN <span class="citation" data-cites="oord_pixel_2016">(<a
+href="#ref-oord_pixel_2016" role="doc-biblioref">Oord, Kalchbrenner, and
+Kavukcuoglu 2016</a>)</span> computes the conditionals with a recurrent
+network that carries its state across the image. It reached 3.00 bits
+per dimension on CIFAR-10. The state has to be updated pixel after
+pixel, which makes training slow as well as sampling.</p>
 <p>PixelCNN <span class="citation"
-data-cites="oord_conditional_2016">(Oord, Kalchbrenner, Vinyals, et al.
-2016)</span> uses convolutions in which part of each kernel is set to
-zero, so that the prediction for a pixel never sees the pixel itself or
-any later one. During training all pixels are known, and such a masked
-network predicts all of them in a single pass. Its 3.03 bits per
+data-cites="oord_conditional_2016">(<a href="#ref-oord_conditional_2016"
+role="doc-biblioref">Oord, Kalchbrenner, Vinyals, et al.
+2016</a>)</span> uses convolutions in which part of each kernel is set
+to zero, so that the prediction for a pixel never sees the pixel itself
+or any later one. During training all pixels are known, and such a
+masked network predicts all of them in a single pass. Its 3.03 bits per
 dimension are almost as good as the recurrent network. It can also be
 given a class label or another description as a further input, and then
 draws images of that kind. Both models choose among 256 values with a
 softmax, which treats 127 and 128 as unrelated. PixelCNN++ <span
-class="citation" data-cites="salimans_pixelcnn_2017">(Salimans et al.
-2017)</span> predicts a mixture of logistic distributions over the
+class="citation" data-cites="salimans_pixelcnn_2017">(<a
+href="#ref-salimans_pixelcnn_2017" role="doc-biblioref">Salimans et al.
+2017</a>)</span> predicts a mixture of logistic distributions over the
 intensity scale, where neighbouring values get similar probabilities,
 and improves the result to 2.92.</p>
 <p>Two problems remained. Sampling still takes one step per value,
@@ -115,8 +118,9 @@ because a pixel cannot be drawn before the pixels it depends on exist.
 And the likelihood counts every value equally, so the model spends most
 of its capacity on fine texture that a viewer hardly notices.</p>
 <h2 id="vq-vae">VQ-VAE<a class="heading-link" href="#vq-vae" aria-label="Link to this section"></a></h2>
-<p>VQ-VAE <span class="citation" data-cites="oord_neural_2018">(Oord et
-al. 2017)</span> compresses the image first. An encoder turns it into a
+<p>VQ-VAE <span class="citation" data-cites="oord_neural_2018">(<a
+href="#ref-oord_neural_2018" role="doc-biblioref">Oord et al.
+2017</a>)</span> compresses the image first. An encoder turns it into a
 small grid of vectors, and each vector is replaced by the nearest entry
 of a learned table, the codebook. A decoder rebuilds the image from the
 chosen entries. What is left between encoder and decoder is a grid of
@@ -129,30 +133,38 @@ if nothing had happened in between. Two more loss terms move the
 codebook entries towards the encoder outputs and keep the encoder
 outputs close to the codebook.</p>
 <p>VQ-VAE-2 <span class="citation"
-data-cites="razavi_generating_2019">(Razavi et al. 2019)</span> uses two
-grids, a coarse one for the layout and a finer one for detail. That was
-enough to generate ImageNet images at 256 by 256 pixels. RQ-VAE <span
-class="citation" data-cites="lee_autoregressive_2022">(Lee et al.
-2022)</span> describes each position by several codes in a row, each
+data-cites="razavi_generating_2019">(<a
+href="#ref-razavi_generating_2019" role="doc-biblioref">Razavi et al.
+2019</a>)</span> uses two grids, a coarse one for the layout and a finer
+one for detail. That was enough to generate ImageNet images at 256 by
+256 pixels. RQ-VAE <span class="citation"
+data-cites="lee_autoregressive_2022">(<a
+href="#ref-lee_autoregressive_2022" role="doc-biblioref">Lee et al.
+2022</a>)</span> describes each position by several codes in a row, each
 correcting the error that the previous ones have left, so the grid can
 be smaller still.</p>
 <h2 id="transformers-on-image-tokens">Transformers on image tokens<a class="heading-link" href="#transformers-on-image-tokens" aria-label="Link to this section"></a></h2>
 <p>Once an image is a sequence of integers, a GPT-style Transformer can
 be trained on it without further changes. iGPT <span class="citation"
-data-cites="chen_generative_2020">(Chen et al. 2020)</span> tried this
-on the pixels themselves, with the colours reduced to a palette of 512.
-DALL-E <span class="citation" data-cites="ramesh_zero-shot_2021">(Ramesh
-et al. 2021)</span> put the caption in front of the image tokens, so
-that a 12-billion-parameter Transformer learned to continue a text with
-a picture. Make-A-Scene <span class="citation"
-data-cites="gafni_make--scene_2022">(Gafni et al. 2022)</span> adds the
-layout of the scene as a further input, and Parti <span class="citation"
-data-cites="yu_scaling_2022">(Yu et al. 2022)</span> grew the idea to 20
-billion parameters. LlamaGen <span class="citation"
-data-cites="sun_autoregressive_2024">(Sun et al. 2024)</span> took the
-architecture of the Llama language models as it is and showed that
-raster order, with a good tokenizer and enough parameters, remains
-competitive on ImageNet.</p>
+data-cites="chen_generative_2020">(<a href="#ref-chen_generative_2020"
+role="doc-biblioref">Chen et al. 2020</a>)</span> tried this on the
+pixels themselves, with the colours reduced to a palette of 512. DALL-E
+<span class="citation" data-cites="ramesh_zero-shot_2021">(<a
+href="#ref-ramesh_zero-shot_2021" role="doc-biblioref">Ramesh et al.
+2021</a>)</span> put the caption in front of the image tokens, so that a
+12-billion-parameter Transformer learned to continue a text with a
+picture. Make-A-Scene <span class="citation"
+data-cites="gafni_make--scene_2022">(<a
+href="#ref-gafni_make--scene_2022" role="doc-biblioref">Gafni et al.
+2022</a>)</span> adds the layout of the scene as a further input, and
+Parti <span class="citation" data-cites="yu_scaling_2022">(<a
+href="#ref-yu_scaling_2022" role="doc-biblioref">Yu et al.
+2022</a>)</span> grew the idea to 20 billion parameters. LlamaGen <span
+class="citation" data-cites="sun_autoregressive_2024">(<a
+href="#ref-sun_autoregressive_2024" role="doc-biblioref">Sun et al.
+2024</a>)</span> took the architecture of the Llama language models as
+it is and showed that raster order, with a good tokenizer and enough
+parameters, remains competitive on ImageNet.</p>
 <p>All of these still need one pass per token. For a typical grid of 16
 by 16 tokens that means 256 passes.</p>
 <h2 id="other-orders-of-generation">Other orders of generation<a class="heading-link" href="#other-orders-of-generation" aria-label="Link to this section"></a></h2>
@@ -165,27 +177,32 @@ generation</figcaption>
 and raster order is an odd one for a picture. Figure <a href="#fig:ar-causal-masking">1</a> shows it next to
 two alternatives. On the left, token 9 sees the blue tokens before it
 and none of the grey ones.</p>
-<p>MaskGIT <span class="citation" data-cites="chang_maskgit_2022">(Chang
-et al. 2022)</span> gives up the fixed order. It is trained to fill in
+<p>MaskGIT <span class="citation" data-cites="chang_maskgit_2022">(<a
+href="#ref-chang_maskgit_2022" role="doc-biblioref">Chang et al.
+2022</a>)</span> gives up the fixed order. It is trained to fill in
 tokens that have been hidden at random. Generation starts with all 256
 tokens hidden. At each step the network predicts every hidden token, the
 predictions it is most sure of are kept, and the rest are hidden again.
 The right panel shows how many are kept. Only a few are fixed in the
 first steps, while the network knows little about the image, and most
 are fixed in the last ones. Eight steps are enough. Muse <span
-class="citation" data-cites="chang_muse_2023">(Chang et al. 2023)</span>
-applies the method to text prompts and needs 1.3 seconds per image.</p>
-<p>VAR <span class="citation" data-cites="tian_visual_2024">(Tian et al.
-2024)</span> goes from coarse to fine. It predicts a tiny version of the
-image first, then a larger one given the tiny one, and so on up to full
-resolution. The middle panel shows which tokens may see each other for
-scales of 1, 4 and 16 tokens. All tokens of one scale are predicted
+class="citation" data-cites="chang_muse_2023">(<a
+href="#ref-chang_muse_2023" role="doc-biblioref">Chang et al.
+2023</a>)</span> applies the method to text prompts and needs 1.3
+seconds per image.</p>
+<p>VAR <span class="citation" data-cites="tian_visual_2024">(<a
+href="#ref-tian_visual_2024" role="doc-biblioref">Tian et al.
+2024</a>)</span> goes from coarse to fine. It predicts a tiny version of
+the image first, then a larger one given the tiny one, and so on up to
+full resolution. The middle panel shows which tokens may see each other
+for scales of 1, 4 and 16 tokens. All tokens of one scale are predicted
 together, and each scale sees every coarser one, so an image takes one
 pass per scale. Infinity <span class="citation"
-data-cites="han_infinity_2025">(Han et al. 2025)</span> brings this
-order to text prompts and describes each token by 32 binary digits
-instead of an index into a codebook. It generates an image of 1024 by
-1024 pixels in 0.8 seconds.</p>
+data-cites="han_infinity_2025">(<a href="#ref-han_infinity_2025"
+role="doc-biblioref">Han et al. 2025</a>)</span> brings this order to
+text prompts and describes each token by 32 binary digits instead of an
+index into a codebook. It generates an image of 1024 by 1024 pixels in
+0.8 seconds.</p>
 <h2 id="results">Results<a class="heading-link" href="#results" aria-label="Link to this section"></a></h2>
 <p>Table <a href="#tbl:ar-results">1</a> gives the Frechet
 Inception Distance (FID), which compares the statistics of generated and
@@ -212,7 +229,9 @@ generators</caption>
 <tbody>
 <tr>
 <td>VQ-VAE-2 <span class="citation"
-data-cites="razavi_generating_2019">(Razavi et al. 2019)</span></td>
+data-cites="razavi_generating_2019">(<a
+href="#ref-razavi_generating_2019" role="doc-biblioref">Razavi et al.
+2019</a>)</span></td>
 <td>-</td>
 <td>two grids</td>
 <td>raster</td>
@@ -220,8 +239,9 @@ data-cites="razavi_generating_2019">(Razavi et al. 2019)</span></td>
 <td>31.11</td>
 </tr>
 <tr>
-<td>MaskGIT <span class="citation"
-data-cites="chang_maskgit_2022">(Chang et al. 2022)</span></td>
+<td>MaskGIT <span class="citation" data-cites="chang_maskgit_2022">(<a
+href="#ref-chang_maskgit_2022" role="doc-biblioref">Chang et al.
+2022</a>)</span></td>
 <td>227M</td>
 <td>1024</td>
 <td>masked</td>
@@ -230,7 +250,9 @@ data-cites="chang_maskgit_2022">(Chang et al. 2022)</span></td>
 </tr>
 <tr>
 <td>LlamaGen-3B <span class="citation"
-data-cites="sun_autoregressive_2024">(Sun et al. 2024)</span></td>
+data-cites="sun_autoregressive_2024">(<a
+href="#ref-sun_autoregressive_2024" role="doc-biblioref">Sun et al.
+2024</a>)</span></td>
 <td>3.1B</td>
 <td>16384</td>
 <td>raster</td>
@@ -238,8 +260,9 @@ data-cites="sun_autoregressive_2024">(Sun et al. 2024)</span></td>
 <td>2.18</td>
 </tr>
 <tr>
-<td>VAR-d30 <span class="citation" data-cites="tian_visual_2024">(Tian
-et al. 2024)</span></td>
+<td>VAR-d30 <span class="citation" data-cites="tian_visual_2024">(<a
+href="#ref-tian_visual_2024" role="doc-biblioref">Tian et al.
+2024</a>)</span></td>
 <td>2.0B</td>
 <td>multi-scale</td>
 <td>next scale</td>
@@ -248,7 +271,9 @@ et al. 2024)</span></td>
 </tr>
 <tr>
 <td>Make-A-Scene <span class="citation"
-data-cites="gafni_make--scene_2022">(Gafni et al. 2022)</span></td>
+data-cites="gafni_make--scene_2022">(<a
+href="#ref-gafni_make--scene_2022" role="doc-biblioref">Gafni et al.
+2022</a>)</span></td>
 <td>4B</td>
 <td>three codebooks</td>
 <td>raster</td>
@@ -256,8 +281,9 @@ data-cites="gafni_make--scene_2022">(Gafni et al. 2022)</span></td>
 <td>11.84</td>
 </tr>
 <tr>
-<td>Muse <span class="citation" data-cites="chang_muse_2023">(Chang et
-al. 2023)</span></td>
+<td>Muse <span class="citation" data-cites="chang_muse_2023">(<a
+href="#ref-chang_muse_2023" role="doc-biblioref">Chang et al.
+2023</a>)</span></td>
 <td>3B</td>
 <td>8192</td>
 <td>masked</td>
@@ -265,8 +291,9 @@ al. 2023)</span></td>
 <td>7.88</td>
 </tr>
 <tr>
-<td>Parti <span class="citation" data-cites="yu_scaling_2022">(Yu et al.
-2022)</span></td>
+<td>Parti <span class="citation" data-cites="yu_scaling_2022">(<a
+href="#ref-yu_scaling_2022" role="doc-biblioref">Yu et al.
+2022</a>)</span></td>
 <td>20B</td>
 <td>8192</td>
 <td>raster</td>
@@ -404,7 +431,7 @@ href="https://doi.org/10.48550/arXiv.2206.10789">https://doi.org/10.48550/arXiv.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

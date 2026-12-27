@@ -15,7 +15,7 @@ from pathlib import Path
 
 from .build_config import BASE_DIR
 from .build_html import _timeline_exp_event, home_config, position_colors, render_tags
-from .build_utils import BIBTEX_DIR, badge, contents_html, esc, file_hash, format_date, link_headings, slugify, versioned, web_links
+from .build_utils import link_whole_citations, BIBTEX_DIR, badge, contents_html, esc, file_hash, format_date, link_headings, slugify, versioned, web_links
 
 PROJECT_SHELL = """<!doctype html>
 <html lang="en" data-root="../../"{motion}>
@@ -493,7 +493,7 @@ def _cite(html, bib):
             input="\n\n".join("[" + m + "]" for m in marks), capture_output=True, text=True, check=True)
     if "not found" in run.stderr:
         raise ValueError(run.stderr.strip())
-    cites = re.findall(r'<p>(<span class="citation".*?</span>)</p>', run.stdout, re.S)
+    cites = re.findall(r'<p>(<span class="citation".*?</span>)</p>', link_whole_citations(run.stdout), re.S)
     if len(cites) != len(marks) or '<div id="refs"' not in run.stdout:
         raise ValueError("pandoc did not resolve the page's citations")
     said = iter(cites)

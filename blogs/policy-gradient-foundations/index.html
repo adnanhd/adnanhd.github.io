@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-policy-gradient-theorem">The policy gradient theorem</a><a href="#baselines-and-advantages">Baselines and advantages</a><a href="#temporal-difference-learning">Temporal-difference learning</a><a href="#generalized-advantage-estimation">Generalized advantage
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-policy-gradient-theorem">The policy gradient theorem</a><a href="#baselines-and-advantages">Baselines and advantages</a><a href="#temporal-difference-learning">Temporal-difference learning</a><a href="#generalized-advantage-estimation">Generalized advantage
 estimation</a><a href="#the-length-of-a-step">The length of a step</a><a href="#random-seeds">Random seeds</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Policy Gradients: REINFORCE, Baselines, and Generalized Advantage Estimation</h1>
             <div class="blog-meta">Policy gradient theorem, REINFORCE, variance reduction, GAE</div>
@@ -69,8 +69,9 @@ know how the world reacts to its actions, because the rules of the
 environment drop out of the gradient. The weak point is noise. The
 estimate is correct on average, yet a single episode can point almost
 anywhere, and much of the work since REINFORCE <span class="citation"
-data-cites="williams_simple_1992">(Williams 1992)</span> has gone into
-getting the same gradient with less of it.</p>
+data-cites="williams_simple_1992">(<a href="#ref-williams_simple_1992"
+role="doc-biblioref">Williams 1992</a>)</span> has gone into getting the
+same gradient with less of it.</p>
 <h2 id="the-policy-gradient-theorem">The policy gradient theorem<a class="heading-link" href="#the-policy-gradient-theorem" aria-label="Link to this section"></a></h2>
 <p>Write
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pi_\theta(a \mid s)</annotation></semantics></math>
@@ -104,8 +105,8 @@ learn from episodes alone.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\Psi_t</annotation></semantics></math>
 the reward that was actually collected from step
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
-on. <span class="citation" data-cites="sutton_policy_1999">Sutton et al.
-(1999)</span> proved the more general form, in which
+on. <span class="citation" data-cites="sutton_policy_1999"><a href="#ref-sutton_policy_1999" role="doc-biblioref">Sutton et al. (1999)</a></span>
+proved the more general form, in which
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Ψ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\Psi_t</annotation></semantics></math>
 is the reward to be expected after action
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>t</mi></msub><annotation encoding="application/x-tex">a_t</annotation></semantics></math>,
@@ -141,24 +142,28 @@ pair an actor-critic method. A critic with errors makes a poorer
 baseline, but it leaves the average of the gradient where it was.</p>
 <h2 id="temporal-difference-learning">Temporal-difference learning<a class="heading-link" href="#temporal-difference-learning" aria-label="Link to this section"></a></h2>
 <p>A critic can also save the agent from waiting. Temporal-difference
-learning <span class="citation"
-data-cites="sutton_learning_1988">(Sutton 1988)</span> does not need the
-end of an episode to correct a prediction. It compares the value of one
-state with the reward that follows plus the value of the next state, and
-the gap between them is the error</p>
+learning <span class="citation" data-cites="sutton_learning_1988">(<a
+href="#ref-sutton_learning_1988" role="doc-biblioref">Sutton
+1988</a>)</span> does not need the end of an episode to correct a
+prediction. It compares the value of one state with the reward that
+follows plus the value of the next state, and the gap between them is
+the error</p>
 <p><span class="blog-math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi>t</mi></msub><mo>=</mo><msub><mi>r</mi><mi>t</mi></msub><mo>+</mo><mi>γ</mi><mi>V</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t),</annotation></semantics></math></span></p>
 <p>where the discount
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>,
 slightly below one, makes later rewards count less. TD-Gammon <span
-class="citation" data-cites="tesauro_temporal_1995">(Tesauro
-1995)</span> showed early how far this can go. A network with a single
-hidden layer, trained on about 1.5 million games against itself, learned
-to play backgammon at the level of the world's best. Q-learning <span
-class="citation" data-cites="watkins_q-learning_1992">(Watkins and Dayan
-1992)</span> applies the same idea to the values of actions and needs no
-separate policy at all, which is the route that later led to DQN <span
-class="citation" data-cites="mnih_human_2015">(Mnih et al.
-2015)</span>.</p>
+class="citation" data-cites="tesauro_temporal_1995">(<a
+href="#ref-tesauro_temporal_1995" role="doc-biblioref">Tesauro
+1995</a>)</span> showed early how far this can go. A network with a
+single hidden layer, trained on about 1.5 million games against itself,
+learned to play backgammon at the level of the world's best. Q-learning
+<span class="citation" data-cites="watkins_q-learning_1992">(<a
+href="#ref-watkins_q-learning_1992" role="doc-biblioref">Watkins and
+Dayan 1992</a>)</span> applies the same idea to the values of actions
+and needs no separate policy at all, which is the route that later led
+to DQN <span class="citation" data-cites="mnih_human_2015">(<a
+href="#ref-mnih_human_2015" role="doc-biblioref">Mnih et al.
+2015</a>)</span>.</p>
 <p>For a policy gradient,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\delta_t</annotation></semantics></math>
 is useful because it is itself an estimate of the advantage. If the
@@ -173,8 +178,9 @@ estimation<a class="heading-link" href="#generalized-advantage-estimation" aria-
 is quiet and inherits the critic's mistakes. Between them lie estimates
 that look two steps ahead, or ten, before they hand over to the critic.
 Generalized advantage estimation (GAE) <span class="citation"
-data-cites="schulman_high-dimensional_2018">(Schulman et al.
-2018)</span> blends all of them into one sum:</p>
+data-cites="schulman_high-dimensional_2018">(<a
+href="#ref-schulman_high-dimensional_2018" role="doc-biblioref">Schulman
+et al. 2018</a>)</span> blends all of them into one sum:</p>
 <p><span class="blog-math" id="eq:gae"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>l</mi><mo>≥</mo><mn>0</mn></mrow></munder><mo stretchy="false" form="prefix">(</mo><mi>γ</mi><mi>λ</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>l</mi></msup><mspace width="0.167em"></mspace><msub><mi>δ</mi><mrow><mi>t</mi><mo>+</mo><mi>l</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:gae}
 \hat{A}_t = \sum_{l \ge 0} (\gamma\lambda)^l\, \delta_{t+l}.
 \end{equation}</annotation></semantics></math><span class="blog-eq-num">(2)</span></span></p>
@@ -196,39 +202,48 @@ for instance, the weight halves about every eleven steps.</p>
 with two and with four legs to walk, with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
 around 0.96. PPO <span class="citation"
-data-cites="schulman_proximal_2017">(Schulman et al. 2017)</span> later
-adopted 0.95. Eq. <a href="#eq:gae">2</a> costs almost nothing to
-compute, since one pass backwards over the collected steps is enough,
-and it has become a standard component of policy gradient code.</p>
+data-cites="schulman_proximal_2017">(<a
+href="#ref-schulman_proximal_2017" role="doc-biblioref">Schulman et al.
+2017</a>)</span> later adopted 0.95. Eq. <a href="#eq:gae">2</a>
+costs almost nothing to compute, since one pass backwards over the
+collected steps is enough, and it has become a standard component of
+policy gradient code.</p>
 <h2 id="the-length-of-a-step">The length of a step<a class="heading-link" href="#the-length-of-a-step" aria-label="Link to this section"></a></h2>
 <p>Even a quiet gradient does not say how far to go. The same change of
 the weights can leave one policy almost untouched and turn another into
 something very different. Kakade's natural gradient <span
-class="citation" data-cites="kakade_natural_2001">(Kakade 2001)</span>
-therefore measures a step by how much it changes the probabilities of
-the actions, and he tried it on Tetris, among other problems. The
-natural actor-critic <span class="citation"
-data-cites="peters_natural_2008">(Peters and Schaal 2008)</span> joined
-it with a temporal-difference critic for use on robots. TRPO <span
-class="citation" data-cites="schulman_trust_2017">(Schulman et al.
-2015)</span> turned the idea into a fixed limit on the change per
+class="citation" data-cites="kakade_natural_2001">(<a
+href="#ref-kakade_natural_2001" role="doc-biblioref">Kakade
+2001</a>)</span> therefore measures a step by how much it changes the
+probabilities of the actions, and he tried it on Tetris, among other
+problems. The natural actor-critic <span class="citation"
+data-cites="peters_natural_2008">(<a href="#ref-peters_natural_2008"
+role="doc-biblioref">Peters and Schaal 2008</a>)</span> joined it with a
+temporal-difference critic for use on robots. TRPO <span
+class="citation" data-cites="schulman_trust_2017">(<a
+href="#ref-schulman_trust_2017" role="doc-biblioref">Schulman et al.
+2015</a>)</span> turned the idea into a fixed limit on the change per
 update, and PPO replaced the limit with a simple clipping rule.</p>
 <p>All these methods share one expense. The gradient in Eq. <a href="#eq:pg">1</a> is an average over what the current policy does,
 so a batch of experience is out of date after a few updates and has to
 be thrown away. Methods that can reuse old experience, such as DDPG
-<span class="citation" data-cites="lillicrap_continuous_2019">(Lillicrap
-et al. 2019)</span> and SAC <span class="citation"
-data-cites="haarnoja_soft_2018">(Haarnoja et al. 2018)</span>, were
-developed largely for this reason.</p>
+<span class="citation" data-cites="lillicrap_continuous_2019">(<a
+href="#ref-lillicrap_continuous_2019" role="doc-biblioref">Lillicrap et
+al. 2019</a>)</span> and SAC <span class="citation"
+data-cites="haarnoja_soft_2018">(<a href="#ref-haarnoja_soft_2018"
+role="doc-biblioref">Haarnoja et al. 2018</a>)</span>, were developed
+largely for this reason.</p>
 <h2 id="random-seeds">Random seeds<a class="heading-link" href="#random-seeds" aria-label="Link to this section"></a></h2>
 <p>The noise does not end with training. <span class="citation"
-data-cites="henderson_deep_2018">Henderson et al. (2018)</span> showed
-that the random seed, the version of the environment and the scaling of
-the reward move the final score enough to change which algorithm comes
-out first. <span class="citation"
-data-cites="agarwal_precipice_2021">Agarwal et al. (2021)</span> looked
-at how such scores are reported. With the usual handful of runs per
-task, a small lead in the median score may well be chance. They
+data-cites="henderson_deep_2018"><a
+href="#ref-henderson_deep_2018" role="doc-biblioref">Henderson et al. (2018)</a></span>
+showed that the random seed, the version of the environment and the
+scaling of the reward move the final score enough to change which
+algorithm comes out first. <span class="citation"
+data-cites="agarwal_precipice_2021"><a
+href="#ref-agarwal_precipice_2021" role="doc-biblioref">Agarwal et al. (2021)</a></span>
+looked at how such scores are reported. With the usual handful of runs
+per task, a small lead in the median score may well be chance. They
 recommend the interquartile mean, the average of the middle half of all
 runs, together with a confidence interval. Two policy gradient methods
 that lie a few hundred points apart on one simulated robot are best read
@@ -344,7 +359,7 @@ href="https://doi.org/10.1007/BF00992696">https://doi.org/10.1007/BF00992696</a>
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

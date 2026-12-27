@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#vector-quantization">Vector quantization</a><a href="#sharper-reconstructions">Sharper reconstructions</a><a href="#codebook-size">Codebook size</a><a href="#lookup-free-quantization">Lookup-free quantization</a><a href="#binary-spherical-quantization">Binary spherical
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#vector-quantization">Vector quantization</a><a href="#sharper-reconstructions">Sharper reconstructions</a><a href="#codebook-size">Codebook size</a><a href="#lookup-free-quantization">Lookup-free quantization</a><a href="#binary-spherical-quantization">Binary spherical
 quantization</a><a href="#reconstruction-and-generation">Reconstruction and
 generation</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Visual Tokenizers: From Vector Quantization to Binary Spherical Codes</h1>
@@ -73,8 +73,9 @@ also the part that has changed the most. It began as a search through a
 learned table of vectors. In recent tokenizers the table is gone, and
 each code is a short list of plus and minus signs.</p>
 <h2 id="vector-quantization">Vector quantization<a class="heading-link" href="#vector-quantization" aria-label="Link to this section"></a></h2>
-<p>VQ-VAE <span class="citation" data-cites="oord_neural_2018">(Oord et
-al. 2017)</span> keeps a codebook, a table of
+<p>VQ-VAE <span class="citation" data-cites="oord_neural_2018">(<a
+href="#ref-oord_neural_2018" role="doc-biblioref">Oord et al.
+2017</a>)</span> keeps a codebook, a table of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 learned vectors. For each encoder output
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
@@ -86,8 +87,9 @@ token.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
 almost never changes which entry is nearest, and when it does, the
 output jumps. VQ-VAE therefore uses the straight-through estimator <span
-class="citation" data-cites="bengio_estimating_2013">(Bengio et al.
-2013)</span>. In the forward pass the decoder receives the codebook
+class="citation" data-cites="bengio_estimating_2013">(<a
+href="#ref-bengio_estimating_2013" role="doc-biblioref">Bengio et al.
+2013</a>)</span>. In the forward pass the decoder receives the codebook
 entry, and in the backward pass the gradient is handed to the encoder as
 if the quantizer had returned
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
@@ -107,31 +109,35 @@ called the commitment loss, holds the encoder output near its entry, and
 sets how firmly.</p>
 <h2 id="sharper-reconstructions">Sharper reconstructions<a class="heading-link" href="#sharper-reconstructions" aria-label="Link to this section"></a></h2>
 <p>A squared error on pixels gives blurry images. VQGAN <span
-class="citation" data-cites="esser_taming_2021">(Esser et al.
-2021)</span> left the quantizer as it was and added two losses. The
+class="citation" data-cites="esser_taming_2021">(<a
+href="#ref-esser_taming_2021" role="doc-biblioref">Esser et al.
+2021</a>)</span> left the quantizer as it was and added two losses. The
 perceptual loss compares the two images in the feature space of a
 pretrained network, and the adversarial loss comes from a discriminator
 that tries to tell them apart. Most later tokenizers are trained this
 way.</p>
 <p>The tokenizer of DALL-E <span class="citation"
-data-cites="ramesh_zero-shot_2021">(Ramesh et al. 2021)</span> took
-another route. During training it softens the choice of a code. The
-Gumbel-softmax <span class="citation"
-data-cites="jang_gumbel-softmax_2017">(Jang et al. 2017)</span> replaces
-it by a random weighted mixture of all the entries, which does have a
-gradient. The encoder is then trained as in a variational autoencoder,
-with a term that compares its choices with a uniform distribution over
-the 8192 codes. The weight of this term was raised to 6.6 to keep the
-whole codebook in use. After training the softening is dropped, and the
-token is the code with the highest score.</p>
+data-cites="ramesh_zero-shot_2021">(<a href="#ref-ramesh_zero-shot_2021"
+role="doc-biblioref">Ramesh et al. 2021</a>)</span> took another route.
+During training it softens the choice of a code. The Gumbel-softmax
+<span class="citation" data-cites="jang_gumbel-softmax_2017">(<a
+href="#ref-jang_gumbel-softmax_2017" role="doc-biblioref">Jang et al.
+2017</a>)</span> replaces it by a random weighted mixture of all the
+entries, which does have a gradient. The encoder is then trained as in a
+variational autoencoder, with a term that compares its choices with a
+uniform distribution over the 8192 codes. The weight of this term was
+raised to 6.6 to keep the whole codebook in use. After training the
+softening is dropped, and the token is the code with the highest
+score.</p>
 <h2 id="codebook-size">Codebook size<a class="heading-link" href="#codebook-size" aria-label="Link to this section"></a></h2>
 <p>A larger codebook describes each patch more precisely, so the
 reconstruction keeps improving as
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 grows. The images that a generative model produces from the tokens
 improve only up to a point. With a still larger codebook they get worse
-<span class="citation" data-cites="yu_language_2024">(Yu et al.
-2024)</span>.</p>
+<span class="citation" data-cites="yu_language_2024">(<a
+href="#ref-yu_language_2024" role="doc-biblioref">Yu et al.
+2024</a>)</span>.</p>
 <p>Part of the reason lies in how a codebook learns. Only the entry that
 is chosen gets updated. An entry that happens to lie far from all
 encoder outputs is never chosen, never moves, and stays unused for the
@@ -140,8 +146,9 @@ like this, and the parameters they take are wasted. The generative model
 on top has to choose among more and more codes at every position, and it
 sees each of them less often.</p>
 <h2 id="lookup-free-quantization">Lookup-free quantization<a class="heading-link" href="#lookup-free-quantization" aria-label="Link to this section"></a></h2>
-<p>MAGVIT-v2 <span class="citation" data-cites="yu_language_2024">(Yu et
-al. 2024)</span> gives up the table. The encoder returns
+<p>MAGVIT-v2 <span class="citation" data-cites="yu_language_2024">(<a
+href="#ref-yu_language_2024" role="doc-biblioref">Yu et al.
+2024</a>)</span> gives up the table. The encoder returns
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
 numbers for each position, and the quantizer keeps only their signs.
 Every pattern of
@@ -173,9 +180,10 @@ and that distance has no limit.</p>
 <h2 id="binary-spherical-quantization">Binary spherical
 quantization<a class="heading-link" href="#binary-spherical-quantization" aria-label="Link to this section"></a></h2>
 <p>Binary spherical quantization (BSQ) <span class="citation"
-data-cites="zhao_image_2025">(Zhao et al. 2025)</span> adds one step
-before the sign. The vector is first scaled to length one, which puts it
-on the unit sphere. The signs are then divided by
+data-cites="zhao_image_2025">(<a href="#ref-zhao_image_2025"
+role="doc-biblioref">Zhao et al. 2025</a>)</span> adds one step before
+the sign. The vector is first scaled to length one, which puts it on the
+unit sphere. The signs are then divided by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>L</mi></msqrt><annotation encoding="application/x-tex">\sqrt{L}</annotation></semantics></math>,
 so that the code has length one as well. The
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>L</mi></msup><annotation encoding="application/x-tex">2^L</annotation></semantics></math>
@@ -193,8 +201,9 @@ computed on the scaled vector.</p>
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mn>32</mn></msup><annotation encoding="application/x-tex">2^{32}</annotation></semantics></math>
 rows could hardly be stored, let alone trained. Infinity <span
-class="citation" data-cites="han_infinity_2025">(Han et al.
-2025)</span>, which generates images from text prompts, works with
+class="citation" data-cites="han_infinity_2025">(<a
+href="#ref-han_infinity_2025" role="doc-biblioref">Han et al.
+2025</a>)</span>, which generates images from text prompts, works with
 tokens of 32 signs each.</p>
 <h2 id="reconstruction-and-generation">Reconstruction and
 generation<a class="heading-link" href="#reconstruction-and-generation" aria-label="Link to this section"></a></h2>
@@ -273,7 +282,7 @@ href="https://arxiv.org/abs/2406.07548">https://arxiv.org/abs/2406.07548</a>.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

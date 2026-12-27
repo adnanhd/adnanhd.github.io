@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#old-data-and-a-new-policy">Old data and a new policy</a><a href="#trpo">TRPO</a><a href="#ppo">PPO</a><a href="#implementation-details">Implementation details</a><a href="#dual-clip-ppo-and-grpo">Dual-clip PPO and GRPO</a><a href="#settings">Settings</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#old-data-and-a-new-policy">Old data and a new policy</a><a href="#trpo">TRPO</a><a href="#ppo">PPO</a><a href="#implementation-details">Implementation details</a><a href="#dual-clip-ppo-and-grpo">Dual-clip PPO and GRPO</a><a href="#settings">Settings</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Trust-Region Policy Methods: TRPO, PPO, and GRPO</h1>
             <div class="blog-meta">Trust-region and proximal policy optimization</div>
             <article class="blog-body">
@@ -65,13 +65,17 @@
 one bad update it acts badly, the data it gathers next are bad as well,
 and it may never recover. Trust-region methods prevent this by limiting
 how much the policy may change in one update. TRPO <span
-class="citation" data-cites="schulman_trust_2017">(Schulman et al.
-2015)</span> enforces the limit with a small constrained optimisation
-every time. PPO <span class="citation"
-data-cites="schulman_proximal_2017">(Schulman et al. 2017)</span> gets
-close to the same effect with a clipping rule that fits on one line, and
-GRPO <span class="citation" data-cites="shao_deepseekmath_2024">(Shao et
-al. 2024)</span>, which grew out of PPO, trains language models to solve
+class="citation" data-cites="schulman_trust_2017">(<a
+href="#ref-schulman_trust_2017" role="doc-biblioref">Schulman et al.
+2015</a>)</span> enforces the limit with a small constrained
+optimisation every time. PPO <span class="citation"
+data-cites="schulman_proximal_2017">(<a
+href="#ref-schulman_proximal_2017" role="doc-biblioref">Schulman et al.
+2017</a>)</span> gets close to the same effect with a clipping rule that
+fits on one line, and GRPO <span class="citation"
+data-cites="shao_deepseekmath_2024">(<a
+href="#ref-shao_deepseekmath_2024" role="doc-biblioref">Shao et al.
+2024</a>)</span>, which grew out of PPO, trains language models to solve
 mathematics problems.</p>
 <h2 id="old-data-and-a-new-policy">Old data and a new policy<a class="heading-link" href="#old-data-and-a-new-policy" aria-label="Link to this section"></a></h2>
 <p>An agent gathers a batch of experience with its current policy
@@ -118,8 +122,9 @@ approximately, but learning does become much steadier. TRPO taught
 simulated robots to swim, hop and walk, and it learned Atari games from
 the screen.</p>
 <p>Its drawback is the machinery. ACKTR <span class="citation"
-data-cites="wu_scalable_2017">(Wu et al. 2017)</span> made the same kind
-of step cheaper by approximating the curvature matrix with small blocks
+data-cites="wu_scalable_2017">(<a href="#ref-wu_scalable_2017"
+role="doc-biblioref">Wu et al. 2017</a>)</span> made the same kind of
+step cheaper by approximating the curvature matrix with small blocks
 that are easy to invert, a technique called K-FAC, so that the conjugate
 gradient iterations are no longer needed.</p>
 <h2 id="ppo">PPO<a class="heading-link" href="#ppo" aria-label="Link to this section"></a></h2>
@@ -141,16 +146,19 @@ subtracts the KL divergence from the objective and adjusts the weight of
 this penalty after every update, so that the divergence stays near a
 target. On simulated robots it did worse than clipping. A distributed
 variant of it <span class="citation"
-data-cites="heess_emergence_2017">(Heess et al. 2017)</span> taught
-simulated bodies to run and jump over rough terrain.</p>
+data-cites="heess_emergence_2017">(<a href="#ref-heess_emergence_2017"
+role="doc-biblioref">Heess et al. 2017</a>)</span> taught simulated
+bodies to run and jump over rough terrain.</p>
 <h2 id="implementation-details">Implementation details<a class="heading-link" href="#implementation-details" aria-label="Link to this section"></a></h2>
 <p>Clipping does not actually bound the ratio. Outside the allowed range
 the gradient of Eq. <a href="#eq:ppo">1</a> is zero, so nothing
 pushes the policy further, but nothing pulls it back either, and the
 next samples in the batch may carry it on. <span class="citation"
-data-cites="engstrom_implementation_2020">Engstrom et al. (2020)</span>
-measured this in real training runs. The ratio left its range again and
-again, while the KL divergence stayed small.</p>
+data-cites="engstrom_implementation_2020"><a
+href="#ref-engstrom_implementation_2020"
+role="doc-biblioref">Engstrom et al. (2020)</a></span> measured this in real training
+runs. The ratio left its range again and again, while the KL divergence
+stayed small.</p>
 <p>They also looked for the source of PPO's good results and found much
 of it outside the objective. Implementations scale the rewards,
 initialise the weights in a particular way and lower the learning rate
@@ -162,7 +170,8 @@ little unless both were given the same details.</p>
 <h2 id="dual-clip-ppo-and-grpo">Dual-clip PPO and GRPO<a class="heading-link" href="#dual-clip-ppo-and-grpo" aria-label="Link to this section"></a></h2>
 <p>Clipping ran into trouble when PPO was scaled up to the multiplayer
 game Honor of Kings <span class="citation"
-data-cites="ye_mastering_2020">(Ye et al. 2020)</span>. With that many
+data-cites="ye_mastering_2020">(<a href="#ref-ye_mastering_2020"
+role="doc-biblioref">Ye et al. 2020</a>)</span>. With that many
 machines, much of the data comes from policies quite unlike the current
 one. If the ratio is large and the advantage negative, the minimum in
 Eq. <a href="#eq:ppo">1</a> selects the unclipped product, which can
@@ -174,14 +183,14 @@ with
 The resulting agent beat professional players in one-on-one matches.</p>
 <p>Language models brought a different problem. PPO had become the usual
 way to train them on human feedback <span class="citation"
-data-cites="ouyang_training_2022">(Ouyang et al. 2022)</span>, but its
-critic is typically a network as large as the language model itself, and
-it must judge half-written answers although only the finished answer
-receives a reward. GRPO, short for group relative policy optimization,
-does without a critic. It samples 64 answers to the same question and
-compares them with each other. An answer's advantage is its reward minus
-the mean of the group, divided by the standard deviation of the
-group.</p>
+data-cites="ouyang_training_2022">(<a href="#ref-ouyang_training_2022"
+role="doc-biblioref">Ouyang et al. 2022</a>)</span>, but its critic is
+typically a network as large as the language model itself, and it must
+judge half-written answers although only the finished answer receives a
+reward. GRPO, short for group relative policy optimization, does without
+a critic. It samples 64 answers to the same question and compares them
+with each other. An answer's advantage is its reward minus the mean of
+the group, divided by the standard deviation of the group.</p>
 <p>The clipping of PPO stays in place. A KL penalty with weight
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">\beta = 0.04</annotation></semantics></math>
 is added, and it has a different purpose from the limit in TRPO: it ties
@@ -208,16 +217,18 @@ last two rows come from different fields altogether.</p>
 </thead>
 <tbody>
 <tr>
-<td>TRPO <span class="citation"
-data-cites="schulman_trust_2017">(Schulman et al. 2015)</span></td>
+<td>TRPO <span class="citation" data-cites="schulman_trust_2017">(<a
+href="#ref-schulman_trust_2017" role="doc-biblioref">Schulman et al.
+2015</a>)</span></td>
 <td>2015</td>
 <td>bound on the KL</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\delta = 0.01</annotation></semantics></math></td>
 <td>simulated robots, Atari</td>
 </tr>
 <tr>
-<td>ACKTR <span class="citation" data-cites="wu_scalable_2017">(Wu et
-al. 2017)</span></td>
+<td>ACKTR <span class="citation" data-cites="wu_scalable_2017">(<a
+href="#ref-wu_scalable_2017" role="doc-biblioref">Wu et al.
+2017</a>)</span></td>
 <td>2017</td>
 <td>step scaled by the KL</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">\delta = 0.001</annotation></semantics></math></td>
@@ -225,7 +236,9 @@ al. 2017)</span></td>
 </tr>
 <tr>
 <td>PPO, clipped <span class="citation"
-data-cites="schulman_proximal_2017">(Schulman et al. 2017)</span></td>
+data-cites="schulman_proximal_2017">(<a
+href="#ref-schulman_proximal_2017" role="doc-biblioref">Schulman et al.
+2017</a>)</span></td>
 <td>2017</td>
 <td>clipped ratio</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\epsilon = 0.2</annotation></semantics></math></td>
@@ -233,7 +246,9 @@ data-cites="schulman_proximal_2017">(Schulman et al. 2017)</span></td>
 </tr>
 <tr>
 <td>PPO, penalty <span class="citation"
-data-cites="schulman_proximal_2017">(Schulman et al. 2017)</span></td>
+data-cites="schulman_proximal_2017">(<a
+href="#ref-schulman_proximal_2017" role="doc-biblioref">Schulman et al.
+2017</a>)</span></td>
 <td>2017</td>
 <td>adaptive KL penalty</td>
 <td>target KL 0.01</td>
@@ -241,7 +256,8 @@ data-cites="schulman_proximal_2017">(Schulman et al. 2017)</span></td>
 </tr>
 <tr>
 <td>Dual-clip PPO <span class="citation"
-data-cites="ye_mastering_2020">(Ye et al. 2020)</span></td>
+data-cites="ye_mastering_2020">(<a href="#ref-ye_mastering_2020"
+role="doc-biblioref">Ye et al. 2020</a>)</span></td>
 <td>2020</td>
 <td>ratio clipped twice</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\epsilon = 0.2</annotation></semantics></math>,
@@ -249,8 +265,9 @@ data-cites="ye_mastering_2020">(Ye et al. 2020)</span></td>
 <td>Honor of Kings</td>
 </tr>
 <tr>
-<td>GRPO <span class="citation"
-data-cites="shao_deepseekmath_2024">(Shao et al. 2024)</span></td>
+<td>GRPO <span class="citation" data-cites="shao_deepseekmath_2024">(<a
+href="#ref-shao_deepseekmath_2024" role="doc-biblioref">Shao et al.
+2024</a>)</span></td>
 <td>2024</td>
 <td>clipped ratio, KL penalty</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0.04</mn></mrow><annotation encoding="application/x-tex">\beta = 0.04</annotation></semantics></math></td>
@@ -328,7 +345,7 @@ href="http://arxiv.org/abs/1912.09729">http://arxiv.org/abs/1912.09729</a>.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

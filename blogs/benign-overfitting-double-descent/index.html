@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,28 +57,30 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-double-descent-curve">The double-descent curve</a><a href="#the-experimental-protocol">The experimental protocol</a><a href="#minimum-norm-interpolation">Minimum-norm interpolation</a><a href="#training-dynamics">Training dynamics</a><a href="#sparse-subnetworks">Sparse subnetworks</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-double-descent-curve">The double-descent curve</a><a href="#the-experimental-protocol">The experimental protocol</a><a href="#minimum-norm-interpolation">Minimum-norm interpolation</a><a href="#training-dynamics">Training dynamics</a><a href="#sparse-subnetworks">Sparse subnetworks</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Benign Overfitting and Double Descent</h1>
             <div class="blog-meta">Interpolation without catastrophe and the double-descent curve</div>
             <article class="blog-body">
 <p>A model that reproduces every training label, wrong ones included,
 ought to predict badly. Large models often predict well all the same. In
 one experiment <span class="citation"
-data-cites="nakkiran_double_descent_2020">(Nakkiran et al. 2020)</span>,
-ResNet-18 networks were trained on CIFAR-10 with 15% of the labels
-corrupted, long enough to fit the training set completely. A narrow
-network with about 0.3 million parameters, barely able to do this, made
-about 18% errors on the test set. The full-width one, with about 11
-million, made about 6.5%. The larger network had learned the same wrong
-labels and was hurt much less by them.</p>
+data-cites="nakkiran_double_descent_2020">(<a
+href="#ref-nakkiran_double_descent_2020" role="doc-biblioref">Nakkiran
+et al. 2020</a>)</span>, ResNet-18 networks were trained on CIFAR-10
+with 15% of the labels corrupted, long enough to fit the training set
+completely. A narrow network with about 0.3 million parameters, barely
+able to do this, made about 18% errors on the test set. The full-width
+one, with about 11 million, made about 6.5%. The larger network had
+learned the same wrong labels and was hurt much less by them.</p>
 <p>Overfitting that does little damage is called benign. The curve that
 leads to it, with its peak in the middle, is called double descent.</p>
 <h2 id="the-double-descent-curve">The double-descent curve<a class="heading-link" href="#the-double-descent-curve" aria-label="Link to this section"></a></h2>
 <p>Textbooks draw the test error against model size as a U. Small models
 miss the pattern, large ones fit the noise, and the best size lies in
 between. The picture changes when the curve is continued to the right
-<span class="citation" data-cites="belkin_reconciling_2019">(Belkin et
-al. 2019)</span>. At the interpolation threshold, the size at which the
+<span class="citation" data-cites="belkin_reconciling_2019">(<a
+href="#ref-belkin_reconciling_2019" role="doc-biblioref">Belkin et al.
+2019</a>)</span>. At the interpolation threshold, the size at which the
 model can just fit all training data, the test error shoots up. Beyond
 it the error falls again, often below the bottom of the U.</p>
 <p>The peak has a simple cause. At the threshold there is essentially
@@ -88,27 +90,30 @@ functions that fit, some of them much smoother, and training tends to
 find a smooth one.</p>
 <p>There were earlier signs. Boosting kept improving after its training
 error had reached zero, which was explained by growing margins as early
-as 1998 <span class="citation"
-data-cites="schapire_margin_1998">(Schapire et al. 1998)</span>. Kernel
-machines without any regularisation fitted MNIST perfectly and still
-came within 1% of their best regularised version <span class="citation"
-data-cites="belkin_kernel_2018">(Belkin et al. 2018)</span>. The
-clearest one was an experiment with an Inception network of about 1.6
-million parameters on CIFAR-10 <span class="citation"
-data-cites="zhang_rethinking_2017">(Zhang et al. 2017)</span>. It fitted
-the true labels completely and reached 89.1% on the test set. It fitted
-random labels just as completely, and reached the 10% of pure guessing.
-The same architecture and the same training procedure can memorise and
-generalise, so the size of the model alone cannot tell the two cases
-apart.</p>
+as 1998 <span class="citation" data-cites="schapire_margin_1998">(<a
+href="#ref-schapire_margin_1998" role="doc-biblioref">Schapire et al.
+1998</a>)</span>. Kernel machines without any regularisation fitted
+MNIST perfectly and still came within 1% of their best regularised
+version <span class="citation" data-cites="belkin_kernel_2018">(<a
+href="#ref-belkin_kernel_2018" role="doc-biblioref">Belkin et al.
+2018</a>)</span>. The clearest one was an experiment with an Inception
+network of about 1.6 million parameters on CIFAR-10 <span
+class="citation" data-cites="zhang_rethinking_2017">(<a
+href="#ref-zhang_rethinking_2017" role="doc-biblioref">Zhang et al.
+2017</a>)</span>. It fitted the true labels completely and reached 89.1%
+on the test set. It fitted random labels just as completely, and reached
+the 10% of pure guessing. The same architecture and the same training
+procedure can memorise and generalise, so the size of the model alone
+cannot tell the two cases apart.</p>
 <h2 id="the-experimental-protocol">The experimental protocol<a class="heading-link" href="#the-experimental-protocol" aria-label="Link to this section"></a></h2>
 <p>Whether a given experiment shows the second descent depends on
 details that are easy to miss. Most of them act through one quantity,
 the effective model complexity <span class="citation"
-data-cites="nakkiran_double_descent_2020">(Nakkiran et al. 2020)</span>.
-It is the largest number of examples that a training procedure, taken as
-a whole, can fit almost perfectly. The test error peaks where this
-number equals the size of the training set.</p>
+data-cites="nakkiran_double_descent_2020">(<a
+href="#ref-nakkiran_double_descent_2020" role="doc-biblioref">Nakkiran
+et al. 2020</a>)</span>. It is the largest number of examples that a
+training procedure, taken as a whole, can fit almost perfectly. The test
+error peaks where this number equals the size of the training set.</p>
 <p>Width is therefore only one way across the peak. Training for more
 epochs raises the effective complexity as well, so the test error of a
 single large network can fall, rise and fall again during one run. Data
@@ -140,52 +145,64 @@ matrix of inputs and
 holds the labels. The solution in Eq. <a href="#eq:minnorm">1</a> can predict well even though
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
 is noisy, and the conditions for this are known <span class="citation"
-data-cites="bartlett_benign_2020">(Bartlett et al. 2020)</span>. They
-concern the eigenvalues of the covariance of the inputs. A few large
-ones should carry the signal. Behind them there has to be a long tail of
-small eigenvalues of similar size, with many more directions than there
-are examples. The noise in the labels is then spread over this tail,
-each direction takes a tiny share, and a new input is hardly affected by
-any of them. With a short tail, or one that decays too fast, the noise
-ends up in directions that matter and the overfitting is harmful.</p>
+data-cites="bartlett_benign_2020">(<a href="#ref-bartlett_benign_2020"
+role="doc-biblioref">Bartlett et al. 2020</a>)</span>. They concern the
+eigenvalues of the covariance of the inputs. A few large ones should
+carry the signal. Behind them there has to be a long tail of small
+eigenvalues of similar size, with many more directions than there are
+examples. The noise in the labels is then spread over this tail, each
+direction takes a tiny share, and a new input is hardly affected by any
+of them. With a short tail, or one that decays too fast, the noise ends
+up in directions that matter and the overfitting is harmful.</p>
 <p>The result has been extended to ridge regression <span
-class="citation" data-cites="tsigler_bartlett_2023">(Tsigler and
-Bartlett 2023)</span>, even with negative regularisation, which can help
-when the tail already regularises more than enough. A similar statement
-holds for kernel regression in high dimension <span class="citation"
-data-cites="liang_rakhlin_2020">(Liang and Rakhlin 2020)</span>. For
-least squares the complete double-descent curve can be calculated <span
-class="citation" data-cites="hastie_ridgeless_2022">(Hastie et al.
-2022)</span>, and also for random features <span class="citation"
-data-cites="rahimi_recht_2008 mei_montanari_2022">(Rahimi and Recht
-2008; Mei and Montanari 2022)</span>, a two-layer network whose first
-layer is random and stays fixed. The error peaks where the number of
-features equals the number of examples, just as the experiments on real
-networks suggest.</p>
+class="citation" data-cites="tsigler_bartlett_2023">(<a
+href="#ref-tsigler_bartlett_2023" role="doc-biblioref">Tsigler and
+Bartlett 2023</a>)</span>, even with negative regularisation, which can
+help when the tail already regularises more than enough. A similar
+statement holds for kernel regression in high dimension <span
+class="citation" data-cites="liang_rakhlin_2020">(<a
+href="#ref-liang_rakhlin_2020" role="doc-biblioref">Liang and Rakhlin
+2020</a>)</span>. For least squares the complete double-descent curve
+can be calculated <span class="citation"
+data-cites="hastie_ridgeless_2022">(<a href="#ref-hastie_ridgeless_2022"
+role="doc-biblioref">Hastie et al. 2022</a>)</span>, and also for random
+features <span class="citation"
+data-cites="rahimi_recht_2008 mei_montanari_2022">(<a
+href="#ref-rahimi_recht_2008" role="doc-biblioref">Rahimi and Recht
+2008</a>; <a href="#ref-mei_montanari_2022" role="doc-biblioref">Mei and
+Montanari 2022</a>)</span>, a two-layer network whose first layer is
+random and stays fixed. The error peaks where the number of features
+equals the number of examples, just as the experiments on real networks
+suggest.</p>
 <p>Even where overfitting is harmless on average, it can leave a model
 open to attack. Networks that do well on ordinary images can be fooled
 by changes too small to see <span class="citation"
-data-cites="szegedy_intriguing_2014">(Szegedy et al. 2014)</span>, and
-the linear picture suggests a reason. The label noise is stored in many
-directions that ordinary inputs rarely touch, and an adversary is free
-to push an input along exactly those.</p>
+data-cites="szegedy_intriguing_2014">(<a
+href="#ref-szegedy_intriguing_2014" role="doc-biblioref">Szegedy et al.
+2014</a>)</span>, and the linear picture suggests a reason. The label
+noise is stored in many directions that ordinary inputs rarely touch,
+and an adversary is free to push an input along exactly those.</p>
 <h2 id="training-dynamics">Training dynamics<a class="heading-link" href="#training-dynamics" aria-label="Link to this section"></a></h2>
 <p>These results concern one particular interpolator, so it matters
 which one training finds. For a linear classifier on separable data with
 the logistic loss, gradient descent moves towards the solution with the
 largest margin <span class="citation"
-data-cites="soudry_implicit_2018">(Soudry et al. 2018)</span>. Nothing
-in the loss function asks for this, so the preference is called an
-implicit bias. A similar result holds for data that cannot be separated
-<span class="citation" data-cites="ji_telgarsky_2019">(Ji and Telgarsky
-2019)</span>. The architecture changes the preference: a linear network
-made of convolutions is drawn to solutions with few active frequencies
-<span class="citation"
-data-cites="gunasekar_implicit_conv_2018">(Gunasekar et al.
-2018)</span>.</p>
+data-cites="soudry_implicit_2018">(<a href="#ref-soudry_implicit_2018"
+role="doc-biblioref">Soudry et al. 2018</a>)</span>. Nothing in the loss
+function asks for this, so the preference is called an implicit bias. A
+similar result holds for data that cannot be separated <span
+class="citation" data-cites="ji_telgarsky_2019">(<a
+href="#ref-ji_telgarsky_2019" role="doc-biblioref">Ji and Telgarsky
+2019</a>)</span>. The architecture changes the preference: a linear
+network made of convolutions is drawn to solutions with few active
+frequencies <span class="citation"
+data-cites="gunasekar_implicit_conv_2018">(<a
+href="#ref-gunasekar_implicit_conv_2018" role="doc-biblioref">Gunasekar
+et al. 2018</a>)</span>.</p>
 <p>The learning process can also be followed over time <span
-class="citation" data-cites="advani_saxe_2020">(Advani et al.
-2020)</span>. Directions in which the inputs vary a lot are learned
+class="citation" data-cites="advani_saxe_2020">(<a
+href="#ref-advani_saxe_2020" role="doc-biblioref">Advani et al.
+2020</a>)</span>. Directions in which the inputs vary a lot are learned
 quickly, and they tend to contain the signal. Directions with little
 variance are learned slowly, and fitting them mostly means fitting
 noise. Around the interpolation threshold some directions have a
@@ -198,24 +215,25 @@ hides the peak.</p>
 <h2 id="sparse-subnetworks">Sparse subnetworks<a class="heading-link" href="#sparse-subnetworks" aria-label="Link to this section"></a></h2>
 <p>The extra parameters may also help for another reason. In the
 experiments behind the lottery ticket hypothesis <span class="citation"
-data-cites="frankle_lottery_2019">(Frankle and Carbin 2019)</span>, a
-small network is trained, its smallest weights are removed, the
-surviving ones are set back to their original initial values, and
-training starts again. After several rounds, with roughly 10 to 20% of
-the weights left, the subnetwork still matched the accuracy of the full
-one. With a fresh random initialisation it learned more slowly. On
-MNIST, with 21% of the weights left, the original initialisation reached
-its lowest validation loss 2.51 times faster than the fresh one and was
-half a point more accurate.</p>
+data-cites="frankle_lottery_2019">(<a href="#ref-frankle_lottery_2019"
+role="doc-biblioref">Frankle and Carbin 2019</a>)</span>, a small
+network is trained, its smallest weights are removed, the surviving ones
+are set back to their original initial values, and training starts
+again. After several rounds, with roughly 10 to 20% of the weights left,
+the subnetwork still matched the accuracy of the full one. With a fresh
+random initialisation it learned more slowly. On MNIST, with 21% of the
+weights left, the original initialisation reached its lowest validation
+loss 2.51 times faster than the fresh one and was half a point more
+accurate.</p>
 <p>The authors call such subnetworks winning tickets, and their reading
 is that a large network contains many candidates, of which a few happen
 to start well. For larger networks the recipe needed a change. The
 weights have to be set back to their values after a few hundred steps of
 training instead of their initial ones <span class="citation"
-data-cites="frankle_linear_2020">(Frankle et al. 2020)</span>. Nobody
-has proved a connection to double descent, but the two fit together.
-Size helps during training, and much of it can be removed
-afterwards.</p>
+data-cites="frankle_linear_2020">(<a href="#ref-frankle_linear_2020"
+role="doc-biblioref">Frankle et al. 2020</a>)</span>. Nobody has proved
+a connection to double descent, but the two fit together. Size helps
+during training, and much of it can be removed afterwards.</p>
 <h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
@@ -332,7 +350,7 @@ Representations (ICLR)</em>.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#derivatives-of-optimality-conditions">Derivatives of optimality
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#derivatives-of-optimality-conditions">Derivatives of optimality
 conditions</a><a href="#optimisation-as-a-layer">Optimisation as a layer</a><a href="#training-as-the-inner-problem">Training as the inner
 problem</a><a href="#discrete-decisions">Discrete decisions</a><a href="#losses-for-decisions">Losses for decisions</a><a href="#networks-in-place-of-the-solver">Networks in place of the
 solver</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
@@ -98,122 +98,144 @@ theorem gives</p>
 \frac{\partial z}{\partial \theta} = - \left( \frac{\partial F}{\partial z} \right)^{-1} \frac{\partial F}{\partial \theta} .
 \end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
 <p>So the whole backward pass is one linear system. <span
-class="citation" data-cites="domke_implicit_2010">Domke (2010)</span>
+class="citation" data-cites="domke_implicit_2010"><a
+href="#ref-domke_implicit_2010" role="doc-biblioref">Domke (2010)</a></span>
 used implicit gradients in 2010 to train graphical models, and <span
-class="citation" data-cites="barratt_differentiability_2019">Barratt
-(2019)</span> set out the conditions under which Eq. <a href="#eq:implicit">1</a> holds for convex programs. The main
-one is that the matrix
+class="citation" data-cites="barratt_differentiability_2019"><a
+href="#ref-barratt_differentiability_2019"
+role="doc-biblioref">Barratt (2019)</a></span> set out the conditions under which
+Eq. <a href="#eq:implicit">1</a> holds for convex programs. The
+main one is that the matrix
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mi>F</mi><mi>/</mi><mi>∂</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">\partial F / \partial z</annotation></semantics></math>
 is invertible. This fails exactly where a constraint changes from slack
 to tight. Close to such a point the matrix is badly conditioned and the
 gradient noisy, and the common remedy is to add a small multiple of the
 identity.</p>
 <h2 id="optimisation-as-a-layer">Optimisation as a layer<a class="heading-link" href="#optimisation-as-a-layer" aria-label="Link to this section"></a></h2>
-<p>OptNet <span class="citation" data-cites="amos_optnet_2021">(Amos and
-Kolter 2017)</span> put this into a neural network. Its layer is a
+<p>OptNet <span class="citation" data-cites="amos_optnet_2021">(<a
+href="#ref-amos_optnet_2021" role="doc-biblioref">Amos and Kolter
+2017</a>)</span> put this into a neural network. Its layer is a
 quadratic program, that is, a problem with a quadratic objective and
 linear constraints, and its coefficients are the output of the layer
 before. The forward pass solves the program and the backward pass solves
 Eq. <a href="#eq:implicit">1</a>. CvxpyLayers <span
-class="citation" data-cites="agrawal_differentiable_2019">(Agrawal et
-al. 2019)</span> did the same for any convex problem that can be written
-in the modelling language CVXPY, so a user states the problem almost as
-on paper and gets a differentiable layer. In control, <span
-class="citation" data-cites="amos_differentiable_2019">Amos et al.
-(2018)</span> differentiated through a controller that plans a few steps
-ahead, and learned its cost and dynamics by imitating an expert.</p>
+class="citation" data-cites="agrawal_differentiable_2019">(<a
+href="#ref-agrawal_differentiable_2019" role="doc-biblioref">Agrawal et
+al. 2019</a>)</span> did the same for any convex problem that can be
+written in the modelling language CVXPY, so a user states the problem
+almost as on paper and gets a differentiable layer. In control, <span
+class="citation" data-cites="amos_differentiable_2019"><a
+href="#ref-amos_differentiable_2019"
+role="doc-biblioref">Amos et al. (2018)</a></span> differentiated through a
+controller that plans a few steps ahead, and learned its cost and
+dynamics by imitating an expert.</p>
 <p>Such a layer returns a feasible answer by construction, since a
 solver produced it. It is also slow. Every training step solves an
 optimisation problem, and the linear system alone can cost up to the
 cube of the number of variables. BPQP <span class="citation"
-data-cites="pan_bpqp_2024">(Pan et al. 2024)</span> uses the structure
-of the KKT matrix to make the backward pass cheaper. A general layer
-still misses the shortcuts that a dedicated solver has for, say, network
+data-cites="pan_bpqp_2024">(<a href="#ref-pan_bpqp_2024"
+role="doc-biblioref">Pan et al. 2024</a>)</span> uses the structure of
+the KKT matrix to make the backward pass cheaper. A general layer still
+misses the shortcuts that a dedicated solver has for, say, network
 flows.</p>
-<p><span class="citation" data-cites="amos_input_2017">Amos et al.
-(2017)</span> started from the other end and made the network itself
-convex. If the weights between the layers are non-negative and the
-activations are convex and increasing, the output is a convex function
-of the input. Such an input convex network can serve as a learned
-objective, and finding its minimum is an ordinary convex problem.</p>
+<p><span class="citation" data-cites="amos_input_2017"><a
+href="#ref-amos_input_2017" role="doc-biblioref">Amos et al. (2017)</a></span>
+started from the other end and made the network itself convex. If the
+weights between the layers are non-negative and the activations are
+convex and increasing, the output is a convex function of the input.
+Such an input convex network can serve as a learned objective, and
+finding its minimum is an ordinary convex problem.</p>
 <h2 id="training-as-the-inner-problem">Training as the inner
 problem<a class="heading-link" href="#training-as-the-inner-problem" aria-label="Link to this section"></a></h2>
 <p>Tuning hyperparameters has the same shape. The inner problem fits the
 weights on the training set, and the outer one adjusts the
 hyperparameters so that the validation loss falls. <span
-class="citation" data-cites="franceschi_bilevel_2018">Franceschi et al.
-(2018)</span> differentiated through every step of the inner optimiser.
-This follows the actual computation exactly, but all the intermediate
-weights must be stored, so memory grows with the number of steps. <span
-class="citation" data-cites="lorraine_optimizing_2019">Lorraine et al.
-(2020)</span> applied the implicit formula at the end of training and
-replaced the inverse by the first terms of its Neumann series. The
-gradient is now approximate, and it works for millions of
-hyperparameters.</p>
+class="citation" data-cites="franceschi_bilevel_2018"><a href="#ref-franceschi_bilevel_2018"
+role="doc-biblioref">Franceschi et al. (2018)</a></span> differentiated through every step
+of the inner optimiser. This follows the actual computation exactly, but
+all the intermediate weights must be stored, so memory grows with the
+number of steps. <span class="citation"
+data-cites="lorraine_optimizing_2019"><a
+href="#ref-lorraine_optimizing_2019"
+role="doc-biblioref">Lorraine et al. (2020)</a></span> applied the implicit formula at
+the end of training and replaced the inverse by the first terms of its
+Neumann series. The gradient is now approximate, and it works for
+millions of hyperparameters.</p>
 <p>In meta-learning, <span class="citation"
-data-cites="lee_meta-learning_2019">Lee et al. (2019)</span> made the
-inner problem small enough to be solved properly. Only a linear
+data-cites="lee_meta-learning_2019"><a
+href="#ref-lee_meta-learning_2019" role="doc-biblioref">Lee et al. (2019)</a></span>
+made the inner problem small enough to be solved properly. Only a linear
 classifier on top of shared features is fitted to each task. That
 problem is convex, and the gradient with respect to the features follows
 from its optimality conditions.</p>
 <h2 id="discrete-decisions">Discrete decisions<a class="heading-link" href="#discrete-decisions" aria-label="Link to this section"></a></h2>
 <p>Shortest paths, tours and assignments have no useful derivative to
 begin with. <span class="citation"
-data-cites="vlastelica_differentiation_2020">Vlastelica et al.
-(2020)</span> treat the solver as a black box and call it twice, once
-with the predicted costs and once with costs shifted along the gradient
-that arrives from the loss. The difference between the two solutions
-serves as the gradient. Any solver will do, although a shift that is too
-small leaves the solution as it was and returns zero.</p>
-<p><span class="citation" data-cites="berthet_learning_2020">Berthet et
-al. (2020)</span> add random noise to the costs and average the
-solutions. The average moves smoothly when the costs do. Fenchel-Young
-losses <span class="citation"
-data-cites="blondel_fenchel-young_2020">(Blondel et al. 2020)</span>
-belong to this kind of smoothed problem, and their gradient is simply
-the smoothed prediction minus the true solution. Other methods smooth
-the algorithm itself. <span class="citation"
-data-cites="mensch_differentiable-dp_2018">Mensch and Blondel
-(2018)</span> soften the maximum inside dynamic programming, and SATNet
-<span class="citation" data-cites="wang_satnet_2019">(Wang et al.
-2019)</span> replaces a logical satisfiability problem by a semidefinite
-program, which is continuous. All of them compute the gradient of a
-problem slightly different from the real one. The gap between the two
-does not close as the predictor improves, and a good relaxed solution
-can become infeasible when it is rounded to integers.</p>
+data-cites="vlastelica_differentiation_2020"><a
+href="#ref-vlastelica_differentiation_2020"
+role="doc-biblioref">Vlastelica et al. (2020)</a></span> treat the solver as a black box
+and call it twice, once with the predicted costs and once with costs
+shifted along the gradient that arrives from the loss. The difference
+between the two solutions serves as the gradient. Any solver will do,
+although a shift that is too small leaves the solution as it was and
+returns zero.</p>
+<p><span class="citation" data-cites="berthet_learning_2020"><a href="#ref-berthet_learning_2020"
+role="doc-biblioref">Berthet et
+al. (2020)</a></span> add random noise to the costs and
+average the solutions. The average moves smoothly when the costs do.
+Fenchel-Young losses <span class="citation"
+data-cites="blondel_fenchel-young_2020">(<a
+href="#ref-blondel_fenchel-young_2020" role="doc-biblioref">Blondel et
+al. 2020</a>)</span> belong to this kind of smoothed problem, and their
+gradient is simply the smoothed prediction minus the true solution.
+Other methods smooth the algorithm itself. <span class="citation"
+data-cites="mensch_differentiable-dp_2018"><a
+href="#ref-mensch_differentiable-dp_2018"
+role="doc-biblioref">Mensch and Blondel (2018)</a></span> soften the maximum inside dynamic
+programming, and SATNet <span class="citation"
+data-cites="wang_satnet_2019">(<a href="#ref-wang_satnet_2019"
+role="doc-biblioref">Wang et al. 2019</a>)</span> replaces a logical
+satisfiability problem by a semidefinite program, which is continuous.
+All of them compute the gradient of a problem slightly different from
+the real one. The gap between the two does not close as the predictor
+improves, and a good relaxed solution can become infeasible when it is
+rounded to integers.</p>
 <h2 id="losses-for-decisions">Losses for decisions<a class="heading-link" href="#losses-for-decisions" aria-label="Link to this section"></a></h2>
 <p>The solver can also stay outside the gradient. What matters in the
 end is the regret, the extra cost of the decision made from predicted
 costs compared with the best decision under the true ones. Regret jumps
 just as the solution does. <span class="citation"
-data-cites="elmachtoub_smart_2020">Elmachtoub and Grigas (2022)</span>
+data-cites="elmachtoub_smart_2020"><a
+href="#ref-elmachtoub_smart_2020" role="doc-biblioref">Elmachtoub and Grigas (2022)</a></span>
 derived a convex upper bound for it, called SPO+, whose gradient needs
 one call to the solver for each training example and no derivative of
 it. The bound is consistent, so under mild conditions its minimiser also
 minimises the expected regret. With limited data and a simple model the
 two can differ, and some regret remains.</p>
-<p>CaVE <span class="citation" data-cites="tang_cave_2024">(Tang and
-Khalil 2024)</span> uses geometry instead. Each corner of the feasible
-set is optimal for a whole cone of cost vectors, and any prediction
-inside the cone of the true solution leads to the right decision. The
-training loss therefore pulls the predicted costs into that cone. It was
-made for problems with binary variables, and leaves those variables
-binary.</p>
+<p>CaVE <span class="citation" data-cites="tang_cave_2024">(<a
+href="#ref-tang_cave_2024" role="doc-biblioref">Tang and Khalil
+2024</a>)</span> uses geometry instead. Each corner of the feasible set
+is optimal for a whole cone of cost vectors, and any prediction inside
+the cone of the true solution leads to the right decision. The training
+loss therefore pulls the predicted costs into that cone. It was made for
+problems with binary variables, and leaves those variables binary.</p>
 <h2 id="networks-in-place-of-the-solver">Networks in place of the
 solver<a class="heading-link" href="#networks-in-place-of-the-solver" aria-label="Link to this section"></a></h2>
 <p>The last step is to drop the solver during training. <span
-class="citation" data-cites="klamkin_dual_2025">Klamkin et al.
-(2025)</span> train a network on the dual of a linear program. A final
-layer completes its output so that it always satisfies the dual
-constraints, and every dual feasible point gives a valid bound on the
-optimum. So the answer may be loose, but it is never wrong as a bound.
-On large linear programs the authors report gaps below 1% and a speedup
-of several orders of magnitude over a commercial solver. Networks that
-imitate solved examples <span class="citation"
-data-cites="kotary_learning_2021">(Kotary et al. 2021)</span> or build a
-tour city by city with attention <span class="citation"
-data-cites="kool_attention_2019">(Kool et al. 2019)</span> are fast too,
-but they give no such bound.</p>
+class="citation" data-cites="klamkin_dual_2025"><a
+href="#ref-klamkin_dual_2025" role="doc-biblioref">Klamkin et al. (2025)</a></span>
+train a network on the dual of a linear program. A final layer completes
+its output so that it always satisfies the dual constraints, and every
+dual feasible point gives a valid bound on the optimum. So the answer
+may be loose, but it is never wrong as a bound. On large linear programs
+the authors report gaps below 1% and a speedup of several orders of
+magnitude over a commercial solver. Networks that imitate solved
+examples <span class="citation" data-cites="kotary_learning_2021">(<a
+href="#ref-kotary_learning_2021" role="doc-biblioref">Kotary et al.
+2021</a>)</span> or build a tour city by city with attention <span
+class="citation" data-cites="kool_attention_2019">(<a
+href="#ref-kool_attention_2019" role="doc-biblioref">Kool et al.
+2019</a>)</span> are fast too, but they give no such bound.</p>
 <p>Figure <a href="#fig:col-family-timeline">1</a>
 shows when each family appeared. Most of them are from 2017 to 2021, and
 networks for the dual are the newest.</p>
@@ -402,7 +424,7 @@ href="http://arxiv.org/abs/1905.12149">http://arxiv.org/abs/1905.12149</a>.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

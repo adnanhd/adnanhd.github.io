@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#wide-networks-before-training">Wide networks before
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#wide-networks-before-training">Wide networks before
 training</a><a href="#the-tangent-kernel">The tangent kernel</a><a href="#exact-kernels-and-trained-networks">Exact kernels and trained
 networks</a><a href="#lazy-and-rich-training">Lazy and rich training</a><a href="#limits-of-the-kernel-picture">Limits of the kernel picture</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>The Neural Tangent Kernel and Infinite-Width Networks</h1>
@@ -67,33 +67,39 @@ networks</a><a href="#lazy-and-rich-training">Lazy and rich training</a><a href=
 right way, and its training becomes simple. Each weight hardly moves,
 yet the output changes as much as needed, and the network behaves like a
 linear model with a fixed kernel. This is a theorem <span
-class="citation" data-cites="jacot_ntk_2018">(Jacot et al. 2018)</span>,
-and the kernel is called the neural tangent kernel (NTK). In this limit
-the result of training can be computed without training anything. For
-convolutional networks the best such computation gives 77.43% on
-CIFAR-10, and the best trained network of the same kind reaches 83.75%
-<span class="citation" data-cites="arora_exact_2019">(Arora et al.
-2019)</span>. What lies between the two numbers is mostly the features
-that a real network learns and a fixed kernel cannot.</p>
+class="citation" data-cites="jacot_ntk_2018">(<a
+href="#ref-jacot_ntk_2018" role="doc-biblioref">Jacot et al.
+2018</a>)</span>, and the kernel is called the neural tangent kernel
+(NTK). In this limit the result of training can be computed without
+training anything. For convolutional networks the best such computation
+gives 77.43% on CIFAR-10, and the best trained network of the same kind
+reaches 83.75% <span class="citation" data-cites="arora_exact_2019">(<a
+href="#ref-arora_exact_2019" role="doc-biblioref">Arora et al.
+2019</a>)</span>. What lies between the two numbers is mostly the
+features that a real network learns and a fixed kernel cannot.</p>
 <h2 id="wide-networks-before-training">Wide networks before
 training<a class="heading-link" href="#wide-networks-before-training" aria-label="Link to this section"></a></h2>
 <p>The first result about infinite width concerns a network with one
 hidden layer and random weights <span class="citation"
-data-cites="neal_priors_1996">(Neal 1996)</span>. Each output is a sum
-over many independent hidden units, so by the central limit theorem it
+data-cites="neal_priors_1996">(<a href="#ref-neal_priors_1996"
+role="doc-biblioref">Neal 1996</a>)</span>. Each output is a sum over
+many independent hidden units, so by the central limit theorem it
 becomes Gaussian as the layer grows, and the whole random function
 becomes a Gaussian process. Its covariance follows from the activation
 function and the variance of the weights. Two groups extended this to
 deep networks <span class="citation"
-data-cites="lee_nngp_2018 matthews_gaussian_2018">(Lee et al. 2018;
-Matthews et al. 2018)</span>, where the covariance is computed layer by
-layer. At width 50 the outputs are still visibly not Gaussian. At width
-5000 no difference can be seen.</p>
+data-cites="lee_nngp_2018 matthews_gaussian_2018">(<a
+href="#ref-lee_nngp_2018" role="doc-biblioref">Lee et al. 2018</a>; <a
+href="#ref-matthews_gaussian_2018" role="doc-biblioref">Matthews et al.
+2018</a>)</span>, where the covariance is computed layer by layer. At
+width 50 the outputs are still visibly not Gaussian. At width 5000 no
+difference can be seen.</p>
 <p>A Gaussian process can make predictions directly, by conditioning on
 the training data. With the kernel of a deep fully connected network
 this gives 1.21% test error on MNIST and 44.3% on CIFAR-10, with no
 gradient step at all <span class="citation"
-data-cites="lee_nngp_2018">(Lee et al. 2018)</span>. In terms of the
+data-cites="lee_nngp_2018">(<a href="#ref-lee_nngp_2018"
+role="doc-biblioref">Lee et al. 2018</a>)</span>. In terms of the
 network, this corresponds to Bayesian inference over random weights. It
 does not describe gradient descent.</p>
 <h2 id="the-tangent-kernel">The tangent kernel<a class="heading-link" href="#the-tangent-kernel" aria-label="Link to this section"></a></h2>
@@ -143,18 +149,20 @@ regression with
 The agreement holds along the whole trajectory, with a discrepancy that
 shrinks like
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{n}</annotation></semantics></math>
-<span class="citation" data-cites="lee_wide_2019">(Lee et al.
-2019)</span>.</p>
+<span class="citation" data-cites="lee_wide_2019">(<a
+href="#ref-lee_wide_2019" role="doc-biblioref">Lee et al.
+2019</a>)</span>.</p>
 <h2 id="exact-kernels-and-trained-networks">Exact kernels and trained
 networks<a class="heading-link" href="#exact-kernels-and-trained-networks" aria-label="Link to this section"></a></h2>
 <p>Whether practical networks behave this way is a question for
 experiments. The kernel of an infinitely wide convolutional network can
 be computed exactly, and it has been compared on the full CIFAR-10 data
 set with trained networks of the same architecture <span
-class="citation" data-cites="arora_exact_2019">(Arora et al.
-2019)</span>. Table <a href="#tbl:ntk-gap">1</a> gives some of
-the pairs. CNN-V ends in an ordinary fully connected layer and CNN-GAP
-in global average pooling. None of the CIFAR-10 runs uses data
+class="citation" data-cites="arora_exact_2019">(<a
+href="#ref-arora_exact_2019" role="doc-biblioref">Arora et al.
+2019</a>)</span>. Table <a href="#tbl:ntk-gap">1</a> gives some
+of the pairs. CNN-V ends in an ordinary fully connected layer and
+CNN-GAP in global average pooling. None of the CIFAR-10 runs uses data
 augmentation.</p>
 <div class="blog-table"><table id="tbl:ntk-gap">
 <caption><span class="blog-label">Table 1.</span> Test accuracy of the infinite-width kernel and of the trained
@@ -171,7 +179,8 @@ network</caption>
 <tbody>
 <tr>
 <td>CNN-V, depth 11 <span class="citation"
-data-cites="arora_exact_2019">(Arora et al. 2019)</span></td>
+data-cites="arora_exact_2019">(<a href="#ref-arora_exact_2019"
+role="doc-biblioref">Arora et al. 2019</a>)</span></td>
 <td>CIFAR-10</td>
 <td>65.90</td>
 <td>69.48</td>
@@ -179,7 +188,8 @@ data-cites="arora_exact_2019">(Arora et al. 2019)</span></td>
 </tr>
 <tr>
 <td>CNN-V, depth 21 <span class="citation"
-data-cites="arora_exact_2019">(Arora et al. 2019)</span></td>
+data-cites="arora_exact_2019">(<a href="#ref-arora_exact_2019"
+role="doc-biblioref">Arora et al. 2019</a>)</span></td>
 <td>CIFAR-10</td>
 <td>64.09</td>
 <td>75.57</td>
@@ -187,7 +197,8 @@ data-cites="arora_exact_2019">(Arora et al. 2019)</span></td>
 </tr>
 <tr>
 <td>CNN-GAP, depth 6 <span class="citation"
-data-cites="arora_exact_2019">(Arora et al. 2019)</span></td>
+data-cites="arora_exact_2019">(<a href="#ref-arora_exact_2019"
+role="doc-biblioref">Arora et al. 2019</a>)</span></td>
 <td>CIFAR-10</td>
 <td>76.73</td>
 <td>83.75</td>
@@ -195,23 +206,26 @@ data-cites="arora_exact_2019">(Arora et al. 2019)</span></td>
 </tr>
 <tr>
 <td>CNN-GAP, depth 21 <span class="citation"
-data-cites="arora_exact_2019">(Arora et al. 2019)</span></td>
+data-cites="arora_exact_2019">(<a href="#ref-arora_exact_2019"
+role="doc-biblioref">Arora et al. 2019</a>)</span></td>
 <td>CIFAR-10</td>
 <td>77.08</td>
 <td>83.30</td>
 <td>6.2</td>
 </tr>
 <tr>
-<td>Graph network <span class="citation" data-cites="du_graph_2019">(Du
-et al. 2019)</span></td>
+<td>Graph network <span class="citation" data-cites="du_graph_2019">(<a
+href="#ref-du_graph_2019" role="doc-biblioref">Du et al.
+2019</a>)</span></td>
 <td>MUTAG</td>
 <td>90.0</td>
 <td>89.4</td>
 <td>-0.6</td>
 </tr>
 <tr>
-<td>Graph network <span class="citation" data-cites="du_graph_2019">(Du
-et al. 2019)</span></td>
+<td>Graph network <span class="citation" data-cites="du_graph_2019">(<a
+href="#ref-du_graph_2019" role="doc-biblioref">Du et al.
+2019</a>)</span></td>
 <td>COLLAB</td>
 <td>83.6</td>
 <td>80.2</td>
@@ -224,16 +238,18 @@ depth makes the gap wider. Between 11 and 21 layers the trained network
 gains six points, while its kernel loses almost two. Graph
 classification shows the opposite picture. There the kernel of a
 message-passing network <span class="citation"
-data-cites="du_graph_2019">(Du et al. 2019)</span> is as good as the
+data-cites="du_graph_2019">(<a href="#ref-du_graph_2019"
+role="doc-biblioref">Du et al. 2019</a>)</span> is as good as the
 trained one or better, perhaps because such networks have only two to
 four layers and little to gain from learned features.</p>
 <h2 id="lazy-and-rich-training">Lazy and rich training<a class="heading-link" href="#lazy-and-rich-training" aria-label="Link to this section"></a></h2>
 <p>The kernel regime has little to do with neural networks as such <span
-class="citation" data-cites="chizat_lazy_2019">(Chizat et al.
-2019)</span>. Multiply the output of a smooth model by a large constant,
-and a small movement of the parameters is enough to fit the data. The
-model then stays close to its linearisation. This is called lazy
-training. The
+class="citation" data-cites="chizat_lazy_2019">(<a
+href="#ref-chizat_lazy_2019" role="doc-biblioref">Chizat et al.
+2019</a>)</span>. Multiply the output of a smooth model by a large
+constant, and a small movement of the parameters is enough to fit the
+data. The model then stays close to its linearisation. This is called
+lazy training. The
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{n}</annotation></semantics></math>
 factor of the NTK produces the same effect, so laziness is a consequence
 of the chosen scale, and a different scale gives a different limit.</p>
@@ -242,12 +258,15 @@ of the chosen scale, and a different scale gives a different limit.</p>
 in place of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>n</mi></msqrt><annotation encoding="application/x-tex">\sqrt{n}</annotation></semantics></math>
 gives the mean-field limit <span class="citation"
-data-cites="mei_mean_field_2018 chizat_bach_2018">(Mei et al. 2018;
-Chizat and Bach 2018)</span>. The hidden units act like a cloud of
+data-cites="mei_mean_field_2018 chizat_bach_2018">(<a
+href="#ref-mei_mean_field_2018" role="doc-biblioref">Mei et al.
+2018</a>; <a href="#ref-chizat_bach_2018" role="doc-biblioref">Chizat
+and Bach 2018</a>)</span>. The hidden units act like a cloud of
 particles, training moves the whole cloud, and the features change along
 with it. This regime is often called rich. For deep networks all such
 scalings have been classified <span class="citation"
-data-cites="yang_hu_2021">(Yang and Hu 2021)</span>. Each one gives a
+data-cites="yang_hu_2021">(<a href="#ref-yang_hu_2021"
+role="doc-biblioref">Yang and Hu 2021</a>)</span>. Each one gives a
 limit in which nothing is learned, or a kernel, or a network that learns
 features. One of them stands out, the maximal update parameterisation
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>P,
@@ -256,24 +275,27 @@ in which every layer learns as much as it can without blowing up.</p>
 data. In a simple linear model built from products of weights, the lazy
 regime finds the solution with the smallest sum of squares, and the rich
 regime finds one with a small sum of absolute values, which is sparse
-<span class="citation"
-data-cites="woodworth_kernel_rich_2020">(Woodworth et al.
-2020)</span>.</p>
+<span class="citation" data-cites="woodworth_kernel_rich_2020">(<a
+href="#ref-woodworth_kernel_rich_2020" role="doc-biblioref">Woodworth et
+al. 2020</a>)</span>.</p>
 <h2 id="limits-of-the-kernel-picture">Limits of the kernel picture<a class="heading-link" href="#limits-of-the-kernel-picture" aria-label="Link to this section"></a></h2>
 <p>A real network has finite width, and the corrections depend on its
 shape. The random fluctuation of the kernel at initialisation grows with
 the ratio of depth to width <span class="citation"
-data-cites="hanin_nica_2019">(Hanin and Nica 2019)</span>, so a deep
-network has to be very wide before the limit applies. When the theory is
+data-cites="hanin_nica_2019">(<a href="#ref-hanin_nica_2019"
+role="doc-biblioref">Hanin and Nica 2019</a>)</span>, so a deep network
+has to be very wide before the limit applies. When the theory is
 expanded in powers of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">1/n</annotation></semantics></math>,
 feature learning appears in the first correction <span class="citation"
-data-cites="roberts_principles_2022">(Roberts et al. 2022)</span>. In
-experiments across several architectures and data sets, convolutional
-networks trained in the usual way left the linear regime early and ended
-up ahead of their infinite-width kernels <span class="citation"
-data-cites="lee_finite_nngp_infinite_nngp_2020">(Lee et al.
-2020)</span>.</p>
+data-cites="roberts_principles_2022">(<a
+href="#ref-roberts_principles_2022" role="doc-biblioref">Roberts et al.
+2022</a>)</span>. In experiments across several architectures and data
+sets, convolutional networks trained in the usual way left the linear
+regime early and ended up ahead of their infinite-width kernels <span
+class="citation" data-cites="lee_finite_nngp_infinite_nngp_2020">(<a
+href="#ref-lee_finite_nngp_infinite_nngp_2020" role="doc-biblioref">Lee
+et al. 2020</a>)</span>.</p>
 <p>Some things a fixed kernel cannot do at any width. Pretraining is the
 clearest example. A network trained on one task carries useful features
 to the next, but the NTK is set at initialisation, and regression on a
@@ -281,7 +303,8 @@ second task starts from the same kernel as before. Data augmentation is
 absorbed only in part. Adding mirrored images amounts to making the
 kernel symmetric under reflection, while the effect of random crops
 cannot be written as one kernel matrix <span class="citation"
-data-cites="li_enhanced_ntk_2019">(Li et al. 2019)</span>.</p>
+data-cites="li_enhanced_ntk_2019">(<a href="#ref-li_enhanced_ntk_2019"
+role="doc-biblioref">Li et al. 2019</a>)</span>.</p>
 <p>Still, the NTK is one of the few settings in which the training of a
 deep nonlinear network can be followed exactly from start to finish, and
 this makes it a good reference. When a network does no better than its
@@ -386,7 +409,7 @@ Conference on Machine Learning (ICML)</em>.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

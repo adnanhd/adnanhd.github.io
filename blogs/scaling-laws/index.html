@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#early-measurements">Early measurements</a><a href="#the-laws-of-kaplan-and-colleagues">The laws of Kaplan and
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#early-measurements">Early measurements</a><a href="#the-laws-of-kaplan-and-colleagues">The laws of Kaplan and
 colleagues</a><a href="#compute-optimal-training">Compute-optimal training</a><a href="#origins-of-the-exponents">Origins of the exponents</a><a href="#data-selection">Data selection</a><a href="#smooth-loss-and-sudden-abilities">Smooth loss and sudden
 abilities</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Neural Scaling Laws: Kaplan, Chinchilla, and Compute-Optimal Training</h1>
@@ -67,14 +67,16 @@ abilities</a><a href="#references">References</a></nav></details><script>addEven
 model, its training data or the computing budget grows. The law is
 regular enough to predict the result of a large training run from a few
 small ones. It is also slow. In the best known measurements <span
-class="citation" data-cites="kaplan_scaling_2020">(Kaplan et al.
-2020)</span> the exponent for compute is 0.050, and taken literally this
-means that halving the loss takes about a million times the
+class="citation" data-cites="kaplan_scaling_2020">(<a
+href="#ref-kaplan_scaling_2020" role="doc-biblioref">Kaplan et al.
+2020</a>)</span> the exponent for compute is 0.050, and taken literally
+this means that halving the loss takes about a million times the
 computation.</p>
 <h2 id="early-measurements">Early measurements<a class="heading-link" href="#early-measurements" aria-label="Link to this section"></a></h2>
 <p>Such curves were measured before very large language models existed
-<span class="citation" data-cites="hestness_scaling_2017">(Hestness et
-al. 2017)</span>. Models for translation, language modelling and image
+<span class="citation" data-cites="hestness_scaling_2017">(<a
+href="#ref-hestness_scaling_2017" role="doc-biblioref">Hestness et al.
+2017</a>)</span>. Models for translation, language modelling and image
 recognition were trained on growing amounts of data, and the error was
 plotted on logarithmic axes. In every field the points lay on a straight
 line, which is what a power law looks like in such a plot. The slope
@@ -115,9 +117,10 @@ with the product of parameters and tokens, so for a fixed budget a
 larger model sees less text. Kaplan and colleagues advised putting most
 of any additional compute into a larger model.</p>
 <p>Two years later a second study came to a different answer <span
-class="citation" data-cites="hoffmann_chinchilla_2022">(<span
-class="nocase">Hoffmann et al.</span> 2022)</span>. It is known by the
-name of the model that was trained to test it, Chinchilla. Here
+class="citation" data-cites="hoffmann_chinchilla_2022">(<a
+href="#ref-hoffmann_chinchilla_2022" role="doc-biblioref"><span
+class="nocase">Hoffmann et al.</span> 2022</a>)</span>. It is known by
+the name of the model that was trained to test it, Chinchilla. Here
 parameters and data are fitted together in one formula,</p>
 <p><span class="blog-math" id="eq:chinchilla"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>,</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>E</mi><mo>+</mo><mfrac><mi>A</mi><msup><mi>N</mi><msub><mi>α</mi><mi>N</mi></msub></msup></mfrac><mo>+</mo><mfrac><mi>B</mi><msup><mi>D</mi><msub><mi>α</mi><mi>D</mi></msub></msup></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:chinchilla}
 L(N,D) = E + \frac{A}{N^{\alpha_N}} + \frac{B}{D^{\alpha_D}} ,
@@ -162,16 +165,18 @@ compute</caption>
 </thead>
 <tbody>
 <tr>
-<td><span class="citation" data-cites="hestness_scaling_2017">(Hestness
-et al. 2017)</span></td>
+<td><span class="citation" data-cites="hestness_scaling_2017">(<a
+href="#ref-hestness_scaling_2017" role="doc-biblioref">Hestness et al.
+2017</a>)</span></td>
 <td>translation, language, vision</td>
 <td>-</td>
 <td>0.07 to 0.35</td>
 <td>-</td>
 </tr>
 <tr>
-<td><span class="citation" data-cites="kaplan_scaling_2020">(Kaplan et
-al. 2020)</span></td>
+<td><span class="citation" data-cites="kaplan_scaling_2020">(<a
+href="#ref-kaplan_scaling_2020" role="doc-biblioref">Kaplan et al.
+2020</a>)</span></td>
 <td>language</td>
 <td>0.076</td>
 <td>0.095</td>
@@ -179,8 +184,9 @@ al. 2020)</span></td>
 </tr>
 <tr>
 <td>Chinchilla <span class="citation"
-data-cites="hoffmann_chinchilla_2022">(<span class="nocase">Hoffmann et
-al.</span> 2022)</span></td>
+data-cites="hoffmann_chinchilla_2022">(<a
+href="#ref-hoffmann_chinchilla_2022" role="doc-biblioref"><span
+class="nocase">Hoffmann et al.</span> 2022</a>)</span></td>
 <td>language</td>
 <td>0.34</td>
 <td>0.28</td>
@@ -196,48 +202,57 @@ approximate a smooth function on data that fill a
 surface, the error falls like a power with exponent about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">4/d</annotation></semantics></math>
 <span class="citation"
-data-cites="sharma_kaplan_2022 bahri_explaining_2024">(Sharma and Kaplan
-2022; Bahri et al. 2024)</span>. Real data have far fewer effective
-dimensions than raw inputs, but still enough of them to make the
-exponent small. This would also explain why the slope changes from one
-field to another.</p>
+data-cites="sharma_kaplan_2022 bahri_explaining_2024">(<a
+href="#ref-sharma_kaplan_2022" role="doc-biblioref">Sharma and Kaplan
+2022</a>; <a href="#ref-bahri_explaining_2024"
+role="doc-biblioref">Bahri et al. 2024</a>)</span>. Real data have far
+fewer effective dimensions than raw inputs, but still enough of them to
+make the exponent small. This would also explain why the slope changes
+from one field to another.</p>
 <p>A model in which only the last layer is trained gives all three laws
 in closed form <span class="citation"
-data-cites="maloney_solvable_2022">(Maloney et al. 2022)</span>. Another
+data-cites="maloney_solvable_2022">(<a href="#ref-maloney_solvable_2022"
+role="doc-biblioref">Maloney et al. 2022</a>)</span>. Another
 explanation starts from the idea that knowledge comes in separate pieces
 and that a model learns the most frequently used ones first <span
-class="citation" data-cites="michaud_quantization_2023">(Michaud et al.
-2023)</span>. If the frequencies follow Zipf's law, as the frequencies
-of words do, many small and sudden gains add up to one smooth curve.</p>
+class="citation" data-cites="michaud_quantization_2023">(<a
+href="#ref-michaud_quantization_2023" role="doc-biblioref">Michaud et
+al. 2023</a>)</span>. If the frequencies follow Zipf's law, as the
+frequencies of words do, many small and sudden gains add up to one
+smooth curve.</p>
 <h2 id="data-selection">Data selection<a class="heading-link" href="#data-selection" aria-label="Link to this section"></a></h2>
 <p>The power law in the data may say more about how the data are
 collected than about learning itself. A random sample contains many easy
 and nearly identical examples, and each new one adds less than the last.
 One remedy is to rank the training examples by difficulty and keep only
 the hard ones <span class="citation"
-data-cites="sorscher_beyond_2022">(Sorscher et al. 2022)</span>. If the
-ranking is good and the model is large enough, the error can then fall
-much faster than a power law, in theory exponentially. A ResNet-18
-trained on the harder half of CIFAR-10 was as accurate as one trained on
-all of it. ImageNet was less forgiving. There 80% of the images were
-enough, and most ways of ranking failed once less than 60% was kept. The
-same paper proposes a ranking that needs no labels. It groups the images
-by features learned without supervision and calls an image hard when it
+data-cites="sorscher_beyond_2022">(<a href="#ref-sorscher_beyond_2022"
+role="doc-biblioref">Sorscher et al. 2022</a>)</span>. If the ranking is
+good and the model is large enough, the error can then fall much faster
+than a power law, in theory exponentially. A ResNet-18 trained on the
+harder half of CIFAR-10 was as accurate as one trained on all of it.
+ImageNet was less forgiving. There 80% of the images were enough, and
+most ways of ranking failed once less than 60% was kept. The same paper
+proposes a ranking that needs no labels. It groups the images by
+features learned without supervision and calls an image hard when it
 lies far from the centre of its group.</p>
 <h2 id="smooth-loss-and-sudden-abilities">Smooth loss and sudden
 abilities<a class="heading-link" href="#smooth-loss-and-sudden-abilities" aria-label="Link to this section"></a></h2>
 <p>A smooth loss does not guarantee smooth progress on tasks. Some
 abilities of language models seem to be absent in small models and
 appear beyond a certain size <span class="citation"
-data-cites="wei_emergent_2022">(<span class="nocase">Wei et al.</span>
-2022)</span>. Part of this may come from the way it is measured <span
-class="citation" data-cites="schaeffer_mirage_2023">(Schaeffer et al.
-2023)</span>. A score that counts only completely correct answers jumps,
-while a score that gives partial credit to the same models rises
+data-cites="wei_emergent_2022">(<a href="#ref-wei_emergent_2022"
+role="doc-biblioref"><span class="nocase">Wei et al.</span>
+2022</a>)</span>. Part of this may come from the way it is measured
+<span class="citation" data-cites="schaeffer_mirage_2023">(<a
+href="#ref-schaeffer_mirage_2023" role="doc-biblioref">Schaeffer et al.
+2023</a>)</span>. A score that counts only completely correct answers
+jumps, while a score that gives partial credit to the same models rises
 gradually. Other jumps are harder to explain away. In an effect called
-grokking <span class="citation" data-cites="power_grokking_2022">(Power
-et al. 2022)</span>, a small network fits its training data early and
-stays at chance level on the test set for a long time, and then its test
+grokking <span class="citation" data-cites="power_grokking_2022">(<a
+href="#ref-power_grokking_2022" role="doc-biblioref">Power et al.
+2022</a>)</span>, a small network fits its training data early and stays
+at chance level on the test set for a long time, and then its test
 accuracy climbs to 100% within a short stretch of training.</p>
 <p>For planning a training run, this means that the laws predict the
 loss and little else. They say how large the model should be and how
@@ -315,7 +330,7 @@ href="https://arxiv.org/abs/2206.14486">https://arxiv.org/abs/2206.14486</a>.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

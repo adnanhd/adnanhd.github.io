@@ -5,23 +5,6 @@
 // touch history -- callers decide whether to push/replace the URL.
 // Show the pre-built rail for ?filter=<key>; the others stay hidden.
 // ?filter=<key> picks one of the rails the build already laid out.
-function initTimelineFilter() {
-  const views = document.querySelectorAll(".timeline-view");
-  if (!views.length) return;
-  const want = new URLSearchParams(window.location.search).get("filter") || "";
-  views.forEach((v) => {
-    v.hidden = (v.getAttribute("data-filter") || "") !== want;
-  });
-  // The Lab menu opens the rail of the lab it names.
-  document.querySelectorAll(".timeline-lab").forEach((s) => {
-    s.addEventListener("change", () => {
-      const url = new URL("index.html", window.location.href);
-      if (s.value) url.searchParams.set("filter", s.value);
-      window.location.href = url.href;
-    });
-  });
-}
-
 function initTheme() {
   const themeToggle = document.getElementById("theme-toggle");
   const htmlElement = document.documentElement;
@@ -268,7 +251,7 @@ function scrollBehavior() {
 function initLinkableHeaders() {
   document.querySelectorAll(".content-section h2").forEach(function (h2) {
     var section = h2.closest(".content-section");
-    var container = section.querySelector("[id]");
+    var container = section.id ? section : section.querySelector("[id]");
     if (!container) return;
 
     h2.style.cursor = "pointer";
@@ -579,7 +562,6 @@ function initAppointment() {
 
 document.addEventListener("DOMContentLoaded", () => {
   initTheme();
-  initTimelineFilter();
   initCategoryToggles();
   initImageLightbox();
   initBibtexCopy();

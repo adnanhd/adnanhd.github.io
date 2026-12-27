@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-gaussian-process">The Gaussian process</a><a href="#the-kernel">The kernel</a><a href="#the-next-point">The next point</a><a href="#larger-problems">Larger problems</a><a href="#cheaper-evaluations">Cheaper evaluations</a><a href="#the-methods-together">The methods together</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-gaussian-process">The Gaussian process</a><a href="#the-kernel">The kernel</a><a href="#the-next-point">The next point</a><a href="#larger-problems">Larger problems</a><a href="#cheaper-evaluations">Cheaper evaluations</a><a href="#the-methods-together">The methods together</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Bayesian Optimization with Gaussian Process Surrogates</h1>
             <div class="blog-meta">GP posteriors, covariance functions, acquisition strategies</div>
             <article class="blog-body">
@@ -67,15 +67,17 @@ usual example. Bayesian optimisation spends a little computation between
 the evaluations in order to need fewer of them. It fits a statistical
 model to the values seen so far, uses the model to decide where to look
 next, evaluates the function there, and repeats. <span class="citation"
-data-cites="snoek_practical_2012">Snoek et al. (2012)</span> tuned a
-convolutional network on CIFAR-10 this way in 2012 and reached 14.98%
-test error. The same network, tuned by hand by an expert, had reached
-18%.</p>
+data-cites="snoek_practical_2012"><a
+href="#ref-snoek_practical_2012" role="doc-biblioref">Snoek et al. (2012)</a></span>
+tuned a convolutional network on CIFAR-10 this way in 2012 and reached
+14.98% test error. The same network, tuned by hand by an expert, had
+reached 18%.</p>
 <h2 id="the-gaussian-process">The Gaussian process<a class="heading-link" href="#the-gaussian-process" aria-label="Link to this section"></a></h2>
 <p>The model is called a surrogate, since it stands in for the expensive
 function, and it is usually a Gaussian process (GP) <span
-class="citation" data-cites="rasmussen_gaussian_2006">(Rasmussen and
-Williams 2006)</span>. A GP is a probability distribution over
+class="citation" data-cites="rasmussen_gaussian_2006">(<a
+href="#ref-rasmussen_gaussian_2006" role="doc-biblioref">Rasmussen and
+Williams 2006</a>)</span>. A GP is a probability distribution over
 functions. It says that the values at any finite set of points are
 jointly Gaussian, with covariances given by a kernel
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><msup><mi>x</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">k(x, x&#39;)</annotation></semantics></math>.
@@ -112,9 +114,10 @@ derivatives. Both have a length scale for every input. A long one means
 that the function hardly changes along that input, so the fitted length
 scales also show which hyperparameters matter. A kernel can carry more
 structure than that. Additive kernels <span class="citation"
-data-cites="duvenaud_additive_2011">(Duvenaud et al. 2011)</span>, for
-example, write the function as a sum of terms that each depend on a few
-inputs.</p>
+data-cites="duvenaud_additive_2011">(<a
+href="#ref-duvenaud_additive_2011" role="doc-biblioref">Duvenaud et al.
+2011</a>)</span>, for example, write the function as a sum of terms that
+each depend on a few inputs.</p>
 <p>Length scales and noise are unknown as well. The usual way is to pick
 the values that maximise the marginal likelihood, that is, the
 probability of the observations with the function integrated out. With
@@ -130,93 +133,110 @@ maximised, with its sign flipped if it is an error. Expected improvement
 (EI) is the average amount by which the new value will exceed the best
 one so far, where a worse value counts as zero. It became known in 1998
 through EGO, the algorithm of <span class="citation"
-data-cites="jones_efficient_1998">Jones et al. (1998)</span>, which also
-uses it as a stopping rule and ends the search once the expected
-improvement falls below 1% of the best value. Some settings train much
-longer than others, so Spearmint, the software of Snoek et al., divides
-the expected improvement by the expected running time.</p>
+data-cites="jones_efficient_1998"><a
+href="#ref-jones_efficient_1998" role="doc-biblioref">Jones et al. (1998)</a></span>,
+which also uses it as a stopping rule and ends the search once the
+expected improvement falls below 1% of the best value. Some settings
+train much longer than others, so Spearmint, the software of Snoek et
+al., divides the expected improvement by the expected running time.</p>
 <p>The upper confidence bound (UCB) is simpler. It adds a multiple of
 the standard deviation to the mean, so a point can win by being good or
 by being unknown. <span class="citation"
-data-cites="srinivas_gaussian_2012">Srinivas et al. (2012)</span> proved
-that the total loss of this rule against the true optimum grows more
-slowly than the number of evaluations, which means that the average loss
-goes to zero. Thompson sampling draws one random function from the GP
-and evaluates at its maximum. Predictive entropy search <span
-class="citation"
-data-cites="hernandez-lobato_predictive_2014">(Hernández-Lobato et al.
-2014)</span> asks which evaluation would tell most about the location of
-the optimum.</p>
+data-cites="srinivas_gaussian_2012"><a
+href="#ref-srinivas_gaussian_2012" role="doc-biblioref">Srinivas et al. (2012)</a></span>
+proved that the total loss of this rule against the true optimum grows
+more slowly than the number of evaluations, which means that the average
+loss goes to zero. Thompson sampling draws one random function from the
+GP and evaluates at its maximum. Predictive entropy search <span
+class="citation" data-cites="hernandez-lobato_predictive_2014">(<a
+href="#ref-hernandez-lobato_predictive_2014"
+role="doc-biblioref">Hernández-Lobato et al. 2014</a>)</span> asks which
+evaluation would tell most about the location of the optimum.</p>
 <p>No rule is best on every problem. GP-Hedge <span class="citation"
-data-cites="brochu_portfolio_2011">(Brochu et al. 2011)</span> runs
-several and learns during the search which one to trust. When several
-machines are free, the rule has to choose a batch, and the points in it
-should not all sit on the same peak. The batch version of expected
-improvement, q-EI <span class="citation"
-data-cites="wang_parallel_2019">(Wang et al. 2020)</span>, scores all of
-them jointly.</p>
+data-cites="brochu_portfolio_2011">(<a href="#ref-brochu_portfolio_2011"
+role="doc-biblioref">Brochu et al. 2011</a>)</span> runs several and
+learns during the search which one to trust. When several machines are
+free, the rule has to choose a batch, and the points in it should not
+all sit on the same peak. The batch version of expected improvement,
+q-EI <span class="citation" data-cites="wang_parallel_2019">(<a
+href="#ref-wang_parallel_2019" role="doc-biblioref">Wang et al.
+2020</a>)</span>, scores all of them jointly.</p>
 <h2 id="larger-problems">Larger problems<a class="heading-link" href="#larger-problems" aria-label="Link to this section"></a></h2>
 <p>The inverse in Eq. <a href="#eq:posterior">1</a> costs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^3)</annotation></semantics></math>.
 That is nothing for a hundred evaluations and too much for tens of
 thousands. Sparse GPs summarise the data by a small number of artificial
 points, whose positions are learned <span class="citation"
-data-cites="snelson_sparse_2006">(Snelson and Ghahramani 2006)</span>.
-<span class="citation" data-cites="titsias_variational_2009">Titsias
-(2009)</span> chose them by maximising a lower bound on the marginal
-likelihood, so adding a point can only bring the approximation closer to
-the exact GP. GPyTorch <span class="citation"
-data-cites="gardner_gpytorch_2021">(Gardner et al. 2018)</span> keeps
-the exact GP and replaces the inversion by conjugate gradients, which
-need only matrix products and run well on a GPU.</p>
+data-cites="snelson_sparse_2006">(<a href="#ref-snelson_sparse_2006"
+role="doc-biblioref">Snelson and Ghahramani 2006</a>)</span>. <span
+class="citation" data-cites="titsias_variational_2009"><a
+href="#ref-titsias_variational_2009"
+role="doc-biblioref">Titsias (2009)</a></span> chose them by maximising a lower
+bound on the marginal likelihood, so adding a point can only bring the
+approximation closer to the exact GP. GPyTorch <span class="citation"
+data-cites="gardner_gpytorch_2021">(<a href="#ref-gardner_gpytorch_2021"
+role="doc-biblioref">Gardner et al. 2018</a>)</span> keeps the exact GP
+and replaces the inversion by conjugate gradients, which need only
+matrix products and run well on a GPU.</p>
 <p>Many inputs are harder than many observations. In a space of a
 hundred dimensions almost every point is far from all data, the variance
 is high nearly everywhere, and the search keeps exploring. Three methods
 get around this with three different assumptions. REMBO <span
-class="citation" data-cites="wang_bayesian_2016">(Wang et al.
-2016)</span> supposes that only a few directions matter and searches a
-random subspace of low dimension. TuRBO <span class="citation"
-data-cites="eriksson_scalable_2019">(Eriksson et al. 2019)</span> gives
-up on a global model and fits GPs inside small regions that grow after a
-success and shrink after a failure. It won on a 200-dimensional test
-function and beat the evolutionary method CMA-ES on a 60-dimensional
-path planning problem. SAASBO <span class="citation"
-data-cites="eriksson_high-dimensional_2021">(Eriksson and Jankowiak
-2021)</span> starts from the belief that most inputs do not matter and
-lets the data switch on the few that do. Fitting it is slow, which is
-acceptable when one evaluation is slower still.</p>
+class="citation" data-cites="wang_bayesian_2016">(<a
+href="#ref-wang_bayesian_2016" role="doc-biblioref">Wang et al.
+2016</a>)</span> supposes that only a few directions matter and searches
+a random subspace of low dimension. TuRBO <span class="citation"
+data-cites="eriksson_scalable_2019">(<a
+href="#ref-eriksson_scalable_2019" role="doc-biblioref">Eriksson et al.
+2019</a>)</span> gives up on a global model and fits GPs inside small
+regions that grow after a success and shrink after a failure. It won on
+a 200-dimensional test function and beat the evolutionary method CMA-ES
+on a 60-dimensional path planning problem. SAASBO <span class="citation"
+data-cites="eriksson_high-dimensional_2021">(<a
+href="#ref-eriksson_high-dimensional_2021" role="doc-biblioref">Eriksson
+and Jankowiak 2021</a>)</span> starts from the belief that most inputs
+do not matter and lets the data switch on the few that do. Fitting it is
+slow, which is acceptable when one evaluation is slower still.</p>
 <h2 id="cheaper-evaluations">Cheaper evaluations<a class="heading-link" href="#cheaper-evaluations" aria-label="Link to this section"></a></h2>
 <p>An expensive objective often has a cheap imitation. Training on a
 tenth of the data, or for a few epochs, already shows which settings are
 hopeless. BOCA <span class="citation"
-data-cites="kandasamy_multi-fidelity_2017">(Kandasamy et al.
-2017)</span> makes this fidelity another input of the GP and weighs what
-an evaluation would tell against what it costs. Freeze-thaw optimisation
-<span class="citation" data-cites="swersky_freeze-thaw_2014">(Swersky et
-al. 2014)</span> models the training curves themselves, pauses runs that
+data-cites="kandasamy_multi-fidelity_2017">(<a
+href="#ref-kandasamy_multi-fidelity_2017" role="doc-biblioref">Kandasamy
+et al. 2017</a>)</span> makes this fidelity another input of the GP and
+weighs what an evaluation would tell against what it costs. Freeze-thaw
+optimisation <span class="citation"
+data-cites="swersky_freeze-thaw_2014">(<a
+href="#ref-swersky_freeze-thaw_2014" role="doc-biblioref">Swersky et al.
+2014</a>)</span> models the training curves themselves, pauses runs that
 look poor and resumes them if the rest turn out worse. BOHB <span
-class="citation" data-cites="falkner_bohb_2018">(Falkner et al.
-2018)</span> builds on Hyperband, a scheme that starts many short runs
-and keeps the best, and lets a model propose the candidates. Its model
-is a ratio of two densities, one fitted to good settings and one to bad
-settings, with no GP at all.</p>
+class="citation" data-cites="falkner_bohb_2018">(<a
+href="#ref-falkner_bohb_2018" role="doc-biblioref">Falkner et al.
+2018</a>)</span> builds on Hyperband, a scheme that starts many short
+runs and keeps the best, and lets a model propose the candidates. Its
+model is a ratio of two densities, one fitted to good settings and one
+to bad settings, with no GP at all.</p>
 <p>Earlier problems are another cheap source. A multi-task GP <span
-class="citation" data-cites="swersky_multi-task_2013">(Swersky et al.
-2013)</span> learns how strongly two tasks are correlated, so a small
-data set can guide the search on a large one. RGPE <span
-class="citation" data-cites="feurer_practical_2022">(Feurer et al.
-2022)</span> keeps one GP per earlier task and weights each by how well
-it ranks the points of the new task.</p>
+class="citation" data-cites="swersky_multi-task_2013">(<a
+href="#ref-swersky_multi-task_2013" role="doc-biblioref">Swersky et al.
+2013</a>)</span> learns how strongly two tasks are correlated, so a
+small data set can guide the search on a large one. RGPE <span
+class="citation" data-cites="feurer_practical_2022">(<a
+href="#ref-feurer_practical_2022" role="doc-biblioref">Feurer et al.
+2022</a>)</span> keeps one GP per earlier task and weights each by how
+well it ranks the points of the new task.</p>
 <h2 id="the-methods-together">The methods together<a class="heading-link" href="#the-methods-together" aria-label="Link to this section"></a></h2>
 <p>The loop stays the same throughout, and a method is mostly described
 by its surrogate and its acquisition rule, as in Table <a href="#tbl:bo-methods">1</a>. Two rows go beyond tuning.
-SafeOpt <span class="citation" data-cites="sui_safe_2015">(Sui et al.
-2015)</span> evaluates only where the GP is confident that a safety
+SafeOpt <span class="citation" data-cites="sui_safe_2015">(<a
+href="#ref-sui_safe_2015" role="doc-biblioref">Sui et al.
+2015</a>)</span> evaluates only where the GP is confident that a safety
 limit holds, and LaMBO <span class="citation"
-data-cites="stanton_accelerating_2022">(Stanton et al. 2022)</span>
-designs biological sequences by searching the continuous code of an
-autoencoder. Its rule, NEHVI, is a form of expected improvement for
-several objectives at once.</p>
+data-cites="stanton_accelerating_2022">(<a
+href="#ref-stanton_accelerating_2022" role="doc-biblioref">Stanton et
+al. 2022</a>)</span> designs biological sequences by searching the
+continuous code of an autoencoder. Its rule, NEHVI, is a form of
+expected improvement for several objectives at once.</p>
 <div class="blog-table"><table id="tbl:bo-methods">
 <caption><span class="blog-label">Table 1.</span> Surrogate and acquisition rule of the methods in this
 post</caption>
@@ -231,8 +251,9 @@ post</caption>
 </thead>
 <tbody>
 <tr>
-<td>EGO <span class="citation" data-cites="jones_efficient_1998">(Jones
-et al. 1998)</span></td>
+<td>EGO <span class="citation" data-cites="jones_efficient_1998">(<a
+href="#ref-jones_efficient_1998" role="doc-biblioref">Jones et al.
+1998</a>)</span></td>
 <td>1998</td>
 <td>exact GP</td>
 <td>EI</td>
@@ -240,7 +261,9 @@ et al. 1998)</span></td>
 </tr>
 <tr>
 <td>GP-UCB <span class="citation"
-data-cites="srinivas_gaussian_2012">(Srinivas et al. 2012)</span></td>
+data-cites="srinivas_gaussian_2012">(<a
+href="#ref-srinivas_gaussian_2012" role="doc-biblioref">Srinivas et al.
+2012</a>)</span></td>
 <td>2012</td>
 <td>exact GP</td>
 <td>UCB</td>
@@ -248,7 +271,8 @@ data-cites="srinivas_gaussian_2012">(Srinivas et al. 2012)</span></td>
 </tr>
 <tr>
 <td>Spearmint <span class="citation"
-data-cites="snoek_practical_2012">(Snoek et al. 2012)</span></td>
+data-cites="snoek_practical_2012">(<a href="#ref-snoek_practical_2012"
+role="doc-biblioref">Snoek et al. 2012</a>)</span></td>
 <td>2012</td>
 <td>GP with MCMC</td>
 <td>EI per second</td>
@@ -256,7 +280,9 @@ data-cites="snoek_practical_2012">(Snoek et al. 2012)</span></td>
 </tr>
 <tr>
 <td>Multi-task GP <span class="citation"
-data-cites="swersky_multi-task_2013">(Swersky et al. 2013)</span></td>
+data-cites="swersky_multi-task_2013">(<a
+href="#ref-swersky_multi-task_2013" role="doc-biblioref">Swersky et al.
+2013</a>)</span></td>
 <td>2013</td>
 <td>joint GP</td>
 <td>entropy per cost</td>
@@ -264,23 +290,27 @@ data-cites="swersky_multi-task_2013">(Swersky et al. 2013)</span></td>
 </tr>
 <tr>
 <td>Freeze-thaw <span class="citation"
-data-cites="swersky_freeze-thaw_2014">(Swersky et al. 2014)</span></td>
+data-cites="swersky_freeze-thaw_2014">(<a
+href="#ref-swersky_freeze-thaw_2014" role="doc-biblioref">Swersky et al.
+2014</a>)</span></td>
 <td>2014</td>
 <td>GP on curves</td>
 <td>entropy search</td>
 <td>training curves</td>
 </tr>
 <tr>
-<td>SafeOpt <span class="citation" data-cites="sui_safe_2015">(Sui et
-al. 2015)</span></td>
+<td>SafeOpt <span class="citation" data-cites="sui_safe_2015">(<a
+href="#ref-sui_safe_2015" role="doc-biblioref">Sui et al.
+2015</a>)</span></td>
 <td>2015</td>
 <td>exact GP</td>
 <td>largest variance</td>
 <td>safety limit</td>
 </tr>
 <tr>
-<td>REMBO <span class="citation" data-cites="wang_bayesian_2016">(Wang
-et al. 2016)</span></td>
+<td>REMBO <span class="citation" data-cites="wang_bayesian_2016">(<a
+href="#ref-wang_bayesian_2016" role="doc-biblioref">Wang et al.
+2016</a>)</span></td>
 <td>2016</td>
 <td>GP in subspace</td>
 <td>EI</td>
@@ -288,24 +318,27 @@ et al. 2016)</span></td>
 </tr>
 <tr>
 <td>BOCA <span class="citation"
-data-cites="kandasamy_multi-fidelity_2017">(Kandasamy et al.
-2017)</span></td>
+data-cites="kandasamy_multi-fidelity_2017">(<a
+href="#ref-kandasamy_multi-fidelity_2017" role="doc-biblioref">Kandasamy
+et al. 2017</a>)</span></td>
 <td>2017</td>
 <td>GP with fidelity</td>
 <td>UCB with cost</td>
 <td>cheap approximations</td>
 </tr>
 <tr>
-<td>BOHB <span class="citation" data-cites="falkner_bohb_2018">(Falkner
-et al. 2018)</span></td>
+<td>BOHB <span class="citation" data-cites="falkner_bohb_2018">(<a
+href="#ref-falkner_bohb_2018" role="doc-biblioref">Falkner et al.
+2018</a>)</span></td>
 <td>2018</td>
 <td>density ratio</td>
 <td>density ratio</td>
 <td>short runs</td>
 </tr>
 <tr>
-<td>TuRBO <span class="citation"
-data-cites="eriksson_scalable_2019">(Eriksson et al. 2019)</span></td>
+<td>TuRBO <span class="citation" data-cites="eriksson_scalable_2019">(<a
+href="#ref-eriksson_scalable_2019" role="doc-biblioref">Eriksson et al.
+2019</a>)</span></td>
 <td>2019</td>
 <td>local GPs</td>
 <td>Thompson sampling</td>
@@ -313,8 +346,9 @@ data-cites="eriksson_scalable_2019">(Eriksson et al. 2019)</span></td>
 </tr>
 <tr>
 <td>SAASBO <span class="citation"
-data-cites="eriksson_high-dimensional_2021">(Eriksson and Jankowiak
-2021)</span></td>
+data-cites="eriksson_high-dimensional_2021">(<a
+href="#ref-eriksson_high-dimensional_2021" role="doc-biblioref">Eriksson
+and Jankowiak 2021</a>)</span></td>
 <td>2021</td>
 <td>sparse GP prior</td>
 <td>EI</td>
@@ -322,7 +356,9 @@ data-cites="eriksson_high-dimensional_2021">(Eriksson and Jankowiak
 </tr>
 <tr>
 <td>LaMBO <span class="citation"
-data-cites="stanton_accelerating_2022">(Stanton et al. 2022)</span></td>
+data-cites="stanton_accelerating_2022">(<a
+href="#ref-stanton_accelerating_2022" role="doc-biblioref">Stanton et
+al. 2022</a>)</span></td>
 <td>2022</td>
 <td>GP on autoencoder</td>
 <td>NEHVI</td>
@@ -334,10 +370,12 @@ data-cites="stanton_accelerating_2022">(Stanton et al. 2022)</span></td>
 Matérn kernel and expected improvement is a sound default. TuRBO or
 SAASBO are worth the extra effort when there are many inputs, and a
 multi-fidelity method when short runs predict long ones. The tutorials
-of <span class="citation" data-cites="frazier_tutorial_2018">Frazier
-(2018)</span> and of <span class="citation"
-data-cites="shahriari_taking_2016">Shahriari et al. (2016)</span> go
-further.</p>
+of <span class="citation" data-cites="frazier_tutorial_2018"><a
+href="#ref-frazier_tutorial_2018" role="doc-biblioref">Frazier (2018)</a></span>
+and of <span class="citation"
+data-cites="shahriari_taking_2016"><a
+href="#ref-shahriari_taking_2016" role="doc-biblioref">Shahriari et al. (2016)</a></span>
+go further.</p>
 <h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
@@ -516,7 +554,7 @@ Research (JAIR)</em>.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

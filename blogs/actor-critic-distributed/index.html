@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#ddpg">DDPG</a><a href="#overestimation">Overestimation</a><a href="#an-entropy-bonus">An entropy bonus</a><a href="#parallel-actors">Parallel actors</a><a href="#replay-at-scale">Replay at scale</a><a href="#results">Results</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#ddpg">DDPG</a><a href="#overestimation">Overestimation</a><a href="#an-entropy-bonus">An entropy bonus</a><a href="#parallel-actors">Parallel actors</a><a href="#replay-at-scale">Replay at scale</a><a href="#results">Results</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Actor-Critic and Distributed RL: DDPG, TD3, SAC, and Beyond</h1>
             <div class="blog-meta">Deterministic and soft actor-critic methods, distributed training</div>
             <article class="blog-body">
@@ -73,38 +73,42 @@ a second group of methods spread the collection of data over hundreds of
 machines.</p>
 <h2 id="ddpg">DDPG<a class="heading-link" href="#ddpg" aria-label="Link to this section"></a></h2>
 <p>Q-learning, the method behind DQN <span class="citation"
-data-cites="mnih_human_2015">(Mnih et al. 2015)</span>, compares the
-value of every possible action and picks the best. That is easy with the
-buttons of a game controller and impossible with a torque, which can
-take any value in a range. A deterministic policy avoids the search
-<span class="citation" data-cites="silver_deterministic_2014">(Silver et
-al. 2014)</span>. The actor outputs a single action for each state, the
+data-cites="mnih_human_2015">(<a href="#ref-mnih_human_2015"
+role="doc-biblioref">Mnih et al. 2015</a>)</span>, compares the value of
+every possible action and picks the best. That is easy with the buttons
+of a game controller and impossible with a torque, which can take any
+value in a range. A deterministic policy avoids the search <span
+class="citation" data-cites="silver_deterministic_2014">(<a
+href="#ref-silver_deterministic_2014" role="doc-biblioref">Silver et al.
+2014</a>)</span>. The actor outputs a single action for each state, the
 critic's estimate is differentiated with respect to that action, and the
 chain rule carries the result back into the actor. The data may come
 from any policy, including older versions of the same actor.</p>
 <p>Deep deterministic policy gradient (DDPG) <span class="citation"
-data-cites="lillicrap_continuous_2019">(Lillicrap et al. 2019)</span>
-made this work with deep networks by borrowing two devices from DQN. A
-replay buffer stores past experience and returns it in random order, so
-every step in the environment is used many times. Target networks, which
-are slowly moving copies of the actor and the critic, supply the values
-the critic is trained towards. Without them the critic would chase a
-target that moves with every one of its own updates. The actor itself
-has no randomness, so exploration comes from noise added to its
-actions.</p>
+data-cites="lillicrap_continuous_2019">(<a
+href="#ref-lillicrap_continuous_2019" role="doc-biblioref">Lillicrap et
+al. 2019</a>)</span> made this work with deep networks by borrowing two
+devices from DQN. A replay buffer stores past experience and returns it
+in random order, so every step in the environment is used many times.
+Target networks, which are slowly moving copies of the actor and the
+critic, supply the values the critic is trained towards. Without them
+the critic would chase a target that moves with every one of its own
+updates. The actor itself has no randomness, so exploration comes from
+noise added to its actions.</p>
 <h2 id="overestimation">Overestimation<a class="heading-link" href="#overestimation" aria-label="Link to this section"></a></h2>
 <p>DDPG is fragile, and the critic is the reason. It learns from targets
 that contain its own estimate for the action the actor likes best. Every
 estimate has some error, and the actor climbs towards the actions whose
 value happens to be too high. The inflated value enters the next target
 and spreads from there to other states.</p>
-<p>TD3 <span class="citation"
-data-cites="fujimoto_addressing_2018">(Fujimoto et al. 2018)</span>
-changes three things. It trains two critics and uses the smaller of
-their two estimates in the target, so a lucky error in one of them does
-no harm. It updates the actor only half as often, which gives the
-critics time to settle. And it adds a little noise to the action in the
-target, so that a narrow false peak in the critic is averaged out.</p>
+<p>TD3 <span class="citation" data-cites="fujimoto_addressing_2018">(<a
+href="#ref-fujimoto_addressing_2018" role="doc-biblioref">Fujimoto et
+al. 2018</a>)</span> changes three things. It trains two critics and
+uses the smaller of their two estimates in the target, so a lucky error
+in one of them does no harm. It updates the actor only half as often,
+which gives the critics time to settle. And it adds a little noise to
+the action in the target, so that a narrow false peak in the critic is
+averaged out.</p>
 <p>On HalfCheetah, a simulated two-legged runner that became the
 customary test, TD3 scores 9,636 after one million steps against about
 3,300 for DDPG. The same paper also reports a much stronger DDPG. With
@@ -113,8 +117,9 @@ changes, it reaches about 8,600, so on this task most of the gap comes
 from tuning.</p>
 <h2 id="an-entropy-bonus">An entropy bonus<a class="heading-link" href="#an-entropy-bonus" aria-label="Link to this section"></a></h2>
 <p>Soft actor-critic (SAC) <span class="citation"
-data-cites="haarnoja_soft_2018">(Haarnoja et al. 2018)</span> gives the
-actor its randomness back and rewards it for keeping it. The quantity to
+data-cites="haarnoja_soft_2018">(<a href="#ref-haarnoja_soft_2018"
+role="doc-biblioref">Haarnoja et al. 2018</a>)</span> gives the actor
+its randomness back and rewards it for keeping it. The quantity to
 maximise is</p>
 <p><span class="blog-math" id="eq:sac"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mi>t</mi></munder><mi mathvariant="double-struck">𝔼</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>r</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>α</mi><mspace width="0.167em"></mspace><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mo stretchy="false" form="prefix">(</mo><mi>⋅</mi><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:sac}
 J(\pi) = \sum_t \mathbb{E}\big[\, r(s_t, a_t) + \alpha\, \mathcal{H}(\pi(\cdot \mid s_t))\, \big],
@@ -133,24 +138,28 @@ explores of its own accord, and it does not settle on one action before
 there is a good reason to. The weight
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
 balances the two terms. It was awkward to set by hand, and a second
-paper <span class="citation" data-cites="haarnoja_soft_2019">(Haarnoja
-et al. 2019)</span> adjusts it automatically so that the entropy stays
-near a chosen level. SAC keeps the replay buffer and the two critics,
-and reaches about 11,000 on HalfCheetah.</p>
+paper <span class="citation" data-cites="haarnoja_soft_2019">(<a
+href="#ref-haarnoja_soft_2019" role="doc-biblioref">Haarnoja et al.
+2019</a>)</span> adjusts it automatically so that the entropy stays near
+a chosen level. SAC keeps the replay buffer and the two critics, and
+reaches about 11,000 on HalfCheetah.</p>
 <h2 id="parallel-actors">Parallel actors<a class="heading-link" href="#parallel-actors" aria-label="Link to this section"></a></h2>
 <p>Learning a video game from the screen takes far more experience than
 a simulated robot does, and the speed at which it can be collected
 becomes the limit. A3C <span class="citation"
-data-cites="mnih_asynchronous_2016">(Mnih et al. 2016)</span> runs its
-actors in parallel on 16 CPU cores of one machine. Each plays its own
-copy of the game, computes gradients and applies them to the shared
-network without waiting for the others. The copies are at different
-points of the game at any moment, so their data are varied enough to
-learn from directly, and no replay buffer is needed.</p>
+data-cites="mnih_asynchronous_2016">(<a
+href="#ref-mnih_asynchronous_2016" role="doc-biblioref">Mnih et al.
+2016</a>)</span> runs its actors in parallel on 16 CPU cores of one
+machine. Each plays its own copy of the game, computes gradients and
+applies them to the shared network without waiting for the others. The
+copies are at different points of the game at any moment, so their data
+are varied enough to learn from directly, and no replay buffer is
+needed.</p>
 <p>Gradients are as large as the network, though, and sending them
 between machines soon fills the connection. In IMPALA <span
-class="citation" data-cites="espeholt_impala_2018">(Espeholt et al.
-2018)</span> the actors send their raw experience, and one central
+class="citation" data-cites="espeholt_impala_2018">(<a
+href="#ref-espeholt_impala_2018" role="doc-biblioref">Espeholt et al.
+2018</a>)</span> the actors send their raw experience, and one central
 learner with a GPU turns it into large batches. This raises another
 difficulty. When a piece of experience arrives, the learner has already
 moved on from the policy that produced it. Each actor therefore also
@@ -160,23 +169,25 @@ probability to the old, cut off at one. IMPALA processed 250,000 frames
 per second, and its design extends to thousands of machines.</p>
 <h2 id="replay-at-scale">Replay at scale<a class="heading-link" href="#replay-at-scale" aria-label="Link to this section"></a></h2>
 <p>R2D2 <span class="citation"
-data-cites="kapturowski_recurrent_2018">(Kapturowski et al. 2018)</span>
-has no actor network. It returns to Q-learning, with 256 parallel
-players that fill one large replay buffer, from which the surprising
-sequences are drawn more often than the rest. The network contains an
-LSTM, so it can remember what is no longer on the screen. Its memory
-state was stored by an older network and is out of date by the time it
-is replayed. R2D2 uses the first steps of each sequence only to bring
-the memory up to date, and otherwise tolerates the age of the data
-without a correction.</p>
+data-cites="kapturowski_recurrent_2018">(<a
+href="#ref-kapturowski_recurrent_2018" role="doc-biblioref">Kapturowski
+et al. 2018</a>)</span> has no actor network. It returns to Q-learning,
+with 256 parallel players that fill one large replay buffer, from which
+the surprising sequences are drawn more often than the rest. The network
+contains an LSTM, so it can remember what is no longer on the screen.
+Its memory state was stored by an older network and is out of date by
+the time it is replayed. R2D2 uses the first steps of each sequence only
+to bring the memory up to date, and otherwise tolerates the age of the
+data without a correction.</p>
 <p>Some games stayed out of reach, above all those in which the first
 reward comes after a long series of correct moves. Agent57 <span
-class="citation" data-cites="badia_agent57_2020">(Badia et al.
-2020)</span> trains a whole family of policies, from curious to greedy.
-The curious ones receive an extra reward for seeing something new, and
-separate networks estimate the value of that bonus and of the real
-score. A simple rule, called a bandit, learns which member of the family
-to send into play. Agent57 was the first agent to beat the human
+class="citation" data-cites="badia_agent57_2020">(<a
+href="#ref-badia_agent57_2020" role="doc-biblioref">Badia et al.
+2020</a>)</span> trains a whole family of policies, from curious to
+greedy. The curious ones receive an extra reward for seeing something
+new, and separate networks estimate the value of that bonus and of the
+real score. A simple rule, called a bandit, learns which member of the
+family to send into play. Agent57 was the first agent to beat the human
 baseline on all 57 Atari games. It needed about 80 billion frames, eight
 times as many as R2D2.</p>
 <h2 id="results">Results<a class="heading-link" href="#results" aria-label="Link to this section"></a></h2>
@@ -205,8 +216,9 @@ post</caption>
 <tbody>
 <tr>
 <td>DDPG <span class="citation"
-data-cites="lillicrap_continuous_2019">(Lillicrap et al.
-2019)</span></td>
+data-cites="lillicrap_continuous_2019">(<a
+href="#ref-lillicrap_continuous_2019" role="doc-biblioref">Lillicrap et
+al. 2019</a>)</span></td>
 <td>2015</td>
 <td>deterministic</td>
 <td>1</td>
@@ -216,7 +228,9 @@ data-cites="lillicrap_continuous_2019">(Lillicrap et al.
 </tr>
 <tr>
 <td>DDPG, re-tuned <span class="citation"
-data-cites="fujimoto_addressing_2018">(Fujimoto et al. 2018)</span></td>
+data-cites="fujimoto_addressing_2018">(<a
+href="#ref-fujimoto_addressing_2018" role="doc-biblioref">Fujimoto et
+al. 2018</a>)</span></td>
 <td>2018</td>
 <td>deterministic</td>
 <td>1</td>
@@ -225,8 +239,9 @@ data-cites="fujimoto_addressing_2018">(Fujimoto et al. 2018)</span></td>
 <td>about 8,600</td>
 </tr>
 <tr>
-<td>TD3 <span class="citation"
-data-cites="fujimoto_addressing_2018">(Fujimoto et al. 2018)</span></td>
+<td>TD3 <span class="citation" data-cites="fujimoto_addressing_2018">(<a
+href="#ref-fujimoto_addressing_2018" role="doc-biblioref">Fujimoto et
+al. 2018</a>)</span></td>
 <td>2018</td>
 <td>deterministic</td>
 <td>2</td>
@@ -235,8 +250,9 @@ data-cites="fujimoto_addressing_2018">(Fujimoto et al. 2018)</span></td>
 <td>9,636</td>
 </tr>
 <tr>
-<td>SAC <span class="citation" data-cites="haarnoja_soft_2019">(Haarnoja
-et al. 2019)</span></td>
+<td>SAC <span class="citation" data-cites="haarnoja_soft_2019">(<a
+href="#ref-haarnoja_soft_2019" role="doc-biblioref">Haarnoja et al.
+2019</a>)</span></td>
 <td>2018</td>
 <td>stochastic</td>
 <td>2</td>
@@ -246,7 +262,9 @@ et al. 2019)</span></td>
 </tr>
 <tr>
 <td>A3C, one day <span class="citation"
-data-cites="mnih_asynchronous_2016">(Mnih et al. 2016)</span></td>
+data-cites="mnih_asynchronous_2016">(<a
+href="#ref-mnih_asynchronous_2016" role="doc-biblioref">Mnih et al.
+2016</a>)</span></td>
 <td>2016</td>
 <td>stochastic</td>
 <td>1</td>
@@ -255,8 +273,9 @@ data-cites="mnih_asynchronous_2016">(Mnih et al. 2016)</span></td>
 <td>68.2%</td>
 </tr>
 <tr>
-<td>IMPALA <span class="citation"
-data-cites="espeholt_impala_2018">(Espeholt et al. 2018)</span></td>
+<td>IMPALA <span class="citation" data-cites="espeholt_impala_2018">(<a
+href="#ref-espeholt_impala_2018" role="doc-biblioref">Espeholt et al.
+2018</a>)</span></td>
 <td>2018</td>
 <td>stochastic</td>
 <td>1</td>
@@ -266,8 +285,9 @@ data-cites="espeholt_impala_2018">(Espeholt et al. 2018)</span></td>
 </tr>
 <tr>
 <td>R2D2 <span class="citation"
-data-cites="kapturowski_recurrent_2018">(Kapturowski et al.
-2018)</span></td>
+data-cites="kapturowski_recurrent_2018">(<a
+href="#ref-kapturowski_recurrent_2018" role="doc-biblioref">Kapturowski
+et al. 2018</a>)</span></td>
 <td>2019</td>
 <td>from Q-values</td>
 <td>1</td>
@@ -276,8 +296,9 @@ data-cites="kapturowski_recurrent_2018">(Kapturowski et al.
 <td>1,920%</td>
 </tr>
 <tr>
-<td>Agent57 <span class="citation"
-data-cites="badia_agent57_2020">(Badia et al. 2020)</span></td>
+<td>Agent57 <span class="citation" data-cites="badia_agent57_2020">(<a
+href="#ref-badia_agent57_2020" role="doc-biblioref">Badia et al.
+2020</a>)</span></td>
 <td>2020</td>
 <td>from Q-values</td>
 <td>2</td>
@@ -373,7 +394,7 @@ and Martin Riedmiller. 2014. <em>Deterministic <span>Policy</span>
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

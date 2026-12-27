@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#scale-and-zero-point">Scale and zero point</a><a href="#one-scale-per-channel">One scale per channel</a><a href="#calibration">Calibration</a><a href="#training-with-quantization">Training with quantization</a><a href="#large-language-models">Large language models</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#scale-and-zero-point">Scale and zero point</a><a href="#one-scale-per-channel">One scale per channel</a><a href="#calibration">Calibration</a><a href="#training-with-quantization">Training with quantization</a><a href="#large-language-models">Large language models</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Quantization-Aware Training: Scales, Granularity, and Calibration</h1>
             <div class="blog-meta">Low-precision training and inference for deep networks</div>
             <article class="blog-body">
@@ -102,10 +102,12 @@ the scheme is symmetric. That suits weights, which lie on both sides of
 zero. Activations after a ReLU are never negative, and a symmetric range
 would leave half of the integers unused, so they get a zero point of
 their own. <span class="citation"
-data-cites="jacob_quantization_2018">Jacob et al. (2018)</span> worked
-out this combination of symmetric weights and asymmetric activations so
-that the whole network runs in integer arithmetic. TensorFlow Lite is
-built on their design.</p>
+data-cites="jacob_quantization_2018"><a
+href="#ref-jacob_quantization_2018"
+role="doc-biblioref">Jacob et al. (2018)</a></span> worked out this combination of
+symmetric weights and asymmetric activations so that the whole network
+runs in integer arithmetic. TensorFlow Lite is built on their
+design.</p>
 <h2 id="one-scale-per-channel">One scale per channel<a class="heading-link" href="#one-scale-per-channel" aria-label="Link to this section"></a></h2>
 <p>The same tensor can be given one scale, or one for each channel.
 MobileNet-V2 shows why this matters. It filters every channel
@@ -113,17 +115,20 @@ separately, and the weights of one channel may be many times larger than
 those of the next. A single scale has to cover the largest channel, and
 the weights of the small ones are rounded to zero. With one scale per
 output channel the collapse disappears <span class="citation"
-data-cites="krishnamoorthi_quantizing_2018">(Krishnamoorthi
-2018)</span>, and the hardware needs almost no extra work.</p>
+data-cites="krishnamoorthi_quantizing_2018">(<a
+href="#ref-krishnamoorthi_quantizing_2018"
+role="doc-biblioref">Krishnamoorthi 2018</a>)</span>, and the hardware
+needs almost no extra work.</p>
 <p>Activations usually keep a single scale per tensor. A matrix product
 adds up values from all input channels, and they must be on the same
 scale to be added as integers. <span class="citation"
-data-cites="nagel_data_free_2019">Nagel et al. (2019)</span> found a way
-that needs neither per-channel scales nor data. In a network with ReLU
-one can multiply a channel by a factor in one layer and divide by it in
-the next without changing the output. They use this to bring all
-channels to a similar range, and MobileNet-V2 gets back to 71.2% at 8
-bits.</p>
+data-cites="nagel_data_free_2019"><a
+href="#ref-nagel_data_free_2019" role="doc-biblioref">Nagel et al. (2019)</a></span>
+found a way that needs neither per-channel scales nor data. In a network
+with ReLU one can multiply a channel by a factor in one layer and divide
+by it in the next without changing the output. They use this to bring
+all channels to a similar range, and MobileNet-V2 gets back to 71.2% at
+8 bits.</p>
 <h2 id="calibration">Calibration<a class="heading-link" href="#calibration" aria-label="Link to this section"></a></h2>
 <p>The range of the weights can be read from the model. The range of the
 activations depends on the input and has to be measured. For this a few
@@ -135,11 +140,13 @@ outlier then stretches the range for all others. It is safer to cut off
 a small fraction of the values, or to pick the scale with the least
 squared error.</p>
 <p>At 8 bits this is enough for most CNNs <span class="citation"
-data-cites="nagel_white_paper_2021">(Nagel et al. 2021)</span>. At 4
-bits the rounding itself becomes important. AdaRound <span
-class="citation" data-cites="nagel_adaround_2020">(Nagel et al.
-2020)</span> showed that rounding each weight to the nearest integer is
-not the best choice. It learns from the calibration examples whether
+data-cites="nagel_white_paper_2021">(<a
+href="#ref-nagel_white_paper_2021" role="doc-biblioref">Nagel et al.
+2021</a>)</span>. At 4 bits the rounding itself becomes important.
+AdaRound <span class="citation" data-cites="nagel_adaround_2020">(<a
+href="#ref-nagel_adaround_2020" role="doc-biblioref">Nagel et al.
+2020</a>)</span> showed that rounding each weight to the nearest integer
+is not the best choice. It learns from the calibration examples whether
 each weight should go up or down, so that the output of the layer
 changes as little as possible. A ResNet-18 with 4-bit weights then loses
 one point.</p>
@@ -150,14 +157,17 @@ less harm. The forward pass uses rounded values, and a floating-point
 copy of the weights receives the updates. Rounding has a gradient of
 zero almost everywhere, which would stop all learning. The
 straight-through estimator <span class="citation"
-data-cites="bengio_estimating_2013">(Bengio et al. 2013)</span> simply
-treats rounding as the identity in the backward pass. The gradient is
-wrong, but in most cases it points in a useful direction.</p>
+data-cites="bengio_estimating_2013">(<a
+href="#ref-bengio_estimating_2013" role="doc-biblioref">Bengio et al.
+2013</a>)</span> simply treats rounding as the identity in the backward
+pass. The gradient is wrong, but in most cases it points in a useful
+direction.</p>
 <p>The scales can be trained too. PACT <span class="citation"
-data-cites="choi_pact_2018">(Choi et al. 2018)</span> learns the point
-at which activations are cut off, and LSQ <span class="citation"
-data-cites="esser_learned_2020">(Esser et al. 2020)</span> learns the
-scale
+data-cites="choi_pact_2018">(<a href="#ref-choi_pact_2018"
+role="doc-biblioref">Choi et al. 2018</a>)</span> learns the point at
+which activations are cut off, and LSQ <span class="citation"
+data-cites="esser_learned_2020">(<a href="#ref-esser_learned_2020"
+role="doc-biblioref">Esser et al. 2020</a>)</span> learns the scale
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
 of every layer together with the weights. With 4 bits for weights and
 activations, LSQ brings a ResNet-18 to 71.1%, better than the 70.5% of
@@ -169,8 +179,9 @@ ImageNet. The change is measured against the floating-point model of the
 same paper, because these baselines differ by about a point for the same
 architecture. Retraining keeps the loss small down to 3 bits. With a
 single bit per weight and activation, as in XNOR-Net <span
-class="citation" data-cites="rastegari_xnor_2016">(Rastegari et al.
-2016)</span>, a ResNet-18 loses 18 points.</p>
+class="citation" data-cites="rastegari_xnor_2016">(<a
+href="#ref-rastegari_xnor_2016" role="doc-biblioref">Rastegari et al.
+2016</a>)</span>, a ResNet-18 loses 18 points.</p>
 <div class="blog-table"><table id="tbl:quant-cnn">
 <caption><span class="blog-label">Table 1.</span> ImageNet top-1 accuracy of quantized CNNs and change from full
 precision</caption>
@@ -188,8 +199,9 @@ precision</caption>
 <tbody>
 <tr>
 <td>ResNet-50</td>
-<td>LSQ <span class="citation" data-cites="esser_learned_2020">(Esser et
-al. 2020)</span></td>
+<td>LSQ <span class="citation" data-cites="esser_learned_2020">(<a
+href="#ref-esser_learned_2020" role="doc-biblioref">Esser et al.
+2020</a>)</span></td>
 <td>yes</td>
 <td>8</td>
 <td>8</td>
@@ -198,8 +210,9 @@ al. 2020)</span></td>
 </tr>
 <tr>
 <td>ResNet-50</td>
-<td>LSQ <span class="citation" data-cites="esser_learned_2020">(Esser et
-al. 2020)</span></td>
+<td>LSQ <span class="citation" data-cites="esser_learned_2020">(<a
+href="#ref-esser_learned_2020" role="doc-biblioref">Esser et al.
+2020</a>)</span></td>
 <td>yes</td>
 <td>4</td>
 <td>4</td>
@@ -208,8 +221,9 @@ al. 2020)</span></td>
 </tr>
 <tr>
 <td>ResNet-50</td>
-<td>LSQ <span class="citation" data-cites="esser_learned_2020">(Esser et
-al. 2020)</span></td>
+<td>LSQ <span class="citation" data-cites="esser_learned_2020">(<a
+href="#ref-esser_learned_2020" role="doc-biblioref">Esser et al.
+2020</a>)</span></td>
 <td>yes</td>
 <td>3</td>
 <td>3</td>
@@ -218,8 +232,9 @@ al. 2020)</span></td>
 </tr>
 <tr>
 <td>ResNet-50</td>
-<td>LSQ <span class="citation" data-cites="esser_learned_2020">(Esser et
-al. 2020)</span></td>
+<td>LSQ <span class="citation" data-cites="esser_learned_2020">(<a
+href="#ref-esser_learned_2020" role="doc-biblioref">Esser et al.
+2020</a>)</span></td>
 <td>yes</td>
 <td>2</td>
 <td>2</td>
@@ -228,8 +243,9 @@ al. 2020)</span></td>
 </tr>
 <tr>
 <td>ResNet-18</td>
-<td>LSQ <span class="citation" data-cites="esser_learned_2020">(Esser et
-al. 2020)</span></td>
+<td>LSQ <span class="citation" data-cites="esser_learned_2020">(<a
+href="#ref-esser_learned_2020" role="doc-biblioref">Esser et al.
+2020</a>)</span></td>
 <td>yes</td>
 <td>4</td>
 <td>4</td>
@@ -238,8 +254,9 @@ al. 2020)</span></td>
 </tr>
 <tr>
 <td>ResNet-18</td>
-<td>AdaRound <span class="citation"
-data-cites="nagel_adaround_2020">(Nagel et al. 2020)</span></td>
+<td>AdaRound <span class="citation" data-cites="nagel_adaround_2020">(<a
+href="#ref-nagel_adaround_2020" role="doc-biblioref">Nagel et al.
+2020</a>)</span></td>
 <td>no</td>
 <td>4</td>
 <td>32</td>
@@ -248,8 +265,9 @@ data-cites="nagel_adaround_2020">(Nagel et al. 2020)</span></td>
 </tr>
 <tr>
 <td>MobileNet-V2</td>
-<td>AdaRound <span class="citation"
-data-cites="nagel_adaround_2020">(Nagel et al. 2020)</span></td>
+<td>AdaRound <span class="citation" data-cites="nagel_adaround_2020">(<a
+href="#ref-nagel_adaround_2020" role="doc-biblioref">Nagel et al.
+2020</a>)</span></td>
 <td>no</td>
 <td>4</td>
 <td>32</td>
@@ -258,8 +276,9 @@ data-cites="nagel_adaround_2020">(Nagel et al. 2020)</span></td>
 </tr>
 <tr>
 <td>ResNet-18</td>
-<td>XNOR-Net <span class="citation"
-data-cites="rastegari_xnor_2016">(Rastegari et al. 2016)</span></td>
+<td>XNOR-Net <span class="citation" data-cites="rastegari_xnor_2016">(<a
+href="#ref-rastegari_xnor_2016" role="doc-biblioref">Rastegari et al.
+2016</a>)</span></td>
 <td>yes</td>
 <td>1</td>
 <td>1</td>
@@ -273,27 +292,31 @@ data-cites="rastegari_xnor_2016">(Rastegari et al. 2016)</span></td>
 expensive, so the work there returned to calibration. It met a new
 obstacle. From about 6.7 billion parameters on, a few dimensions of the
 activations grow far larger than all others <span class="citation"
-data-cites="dettmers_llmint8_2022">(Dettmers et al. 2022)</span>. One
-scale cannot serve both. LLM.int8() keeps these few dimensions in 16-bit
-floating point and computes the rest in 8 bits. SmoothQuant <span
-class="citation" data-cites="xiao_smoothquant_2023">(Xiao et al.
-2023)</span> divides the large activation channels by a factor and
+data-cites="dettmers_llmint8_2022">(<a href="#ref-dettmers_llmint8_2022"
+role="doc-biblioref">Dettmers et al. 2022</a>)</span>. One scale cannot
+serve both. LLM.int8() keeps these few dimensions in 16-bit floating
+point and computes the rest in 8 bits. SmoothQuant <span
+class="citation" data-cites="xiao_smoothquant_2023">(<a
+href="#ref-xiao_smoothquant_2023" role="doc-biblioref">Xiao et al.
+2023</a>)</span> divides the large activation channels by a factor and
 multiplies the matching weights by it, which moves the difficulty to the
 weights, where it is easier to handle.</p>
 <p>Another group of methods leaves the activations alone and quantizes
 only the weights, which take most of the memory when such a model is
-run. GPTQ <span class="citation" data-cites="frantar_gptq_2023">(Frantar
-et al. 2023)</span> rounds the weights of a layer column by column and
+run. GPTQ <span class="citation" data-cites="frantar_gptq_2023">(<a
+href="#ref-frantar_gptq_2023" role="doc-biblioref">Frantar et al.
+2023</a>)</span> rounds the weights of a layer column by column and
 adjusts the remaining columns to make up for each error. AWQ <span
-class="citation" data-cites="lin_awq_2023">(Lin et al. 2024)</span>
-looks for the few weight channels that meet large activations and scales
-them so that they lose less. With 4-bit weights and 16-bit activations,
-LLaMA-7B has a perplexity on WikiText of 5.83 with GPTQ and 5.78 with
-AWQ (lower is better). OmniQuant <span class="citation"
-data-cites="shao_omniquant_2024">(Shao et al. 2024)</span> puts the
-activations at 4 bits as well, and the perplexity rises to 11.26. In
-language models the activations are still the hard half of the
-problem.</p>
+class="citation" data-cites="lin_awq_2023">(<a href="#ref-lin_awq_2023"
+role="doc-biblioref">Lin et al. 2024</a>)</span> looks for the few
+weight channels that meet large activations and scales them so that they
+lose less. With 4-bit weights and 16-bit activations, LLaMA-7B has a
+perplexity on WikiText of 5.83 with GPTQ and 5.78 with AWQ (lower is
+better). OmniQuant <span class="citation"
+data-cites="shao_omniquant_2024">(<a href="#ref-shao_omniquant_2024"
+role="doc-biblioref">Shao et al. 2024</a>)</span> puts the activations
+at 4 bits as well, and the perplexity rises to 11.26. In language models
+the activations are still the hard half of the problem.</p>
 <h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
@@ -392,7 +415,7 @@ href="https://arxiv.org/abs/2211.10438">https://arxiv.org/abs/2211.10438</a>.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#evidence-and-occam-factors">Evidence and Occam factors</a><a href="#hamiltonian-monte-carlo">Hamiltonian Monte Carlo</a><a href="#cheaper-posteriors">Cheaper posteriors</a><a href="#the-function-space-view">The function-space view</a><a href="#ensembles">Ensembles</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#evidence-and-occam-factors">Evidence and Occam factors</a><a href="#hamiltonian-monte-carlo">Hamiltonian Monte Carlo</a><a href="#cheaper-posteriors">Cheaper posteriors</a><a href="#the-function-space-view">The function-space view</a><a href="#ensembles">Ensembles</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Bayesian Neural Networks: Evidence, HMC, and Function-Space Bayes</h1>
             <div class="blog-meta">The Bayesian program for deep networks</div>
             <article class="blog-body">
@@ -69,7 +69,8 @@ but give different answers, the average becomes unsure, and a single
 network gives no hint of this. The average is also very hard to compute.
 The most careful attempt, on CIFAR-10, took as much computation as more
 than 60 million epochs of ordinary training <span class="citation"
-data-cites="izmailov_hmc_bnn_2021">(Izmailov et al. 2021)</span>.</p>
+data-cites="izmailov_hmc_bnn_2021">(<a href="#ref-izmailov_hmc_bnn_2021"
+role="doc-biblioref">Izmailov et al. 2021</a>)</span>.</p>
 <h2 id="evidence-and-occam-factors">Evidence and Occam factors<a class="heading-link" href="#evidence-and-occam-factors" aria-label="Link to this section"></a></h2>
 <p>The distribution over weights
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
@@ -80,10 +81,11 @@ finds a point of it. Weight decay acts as a Gaussian prior, a statement
 that small weights are more plausible than large ones, and the trained
 weights are the most probable ones under that prior. They are called the
 maximum a posteriori, or MAP, weights.</p>
-<p><span class="citation" data-cites="mackay1992practical">MacKay
-(1992)</span> went further and asked how well a whole model explains the
-data, with its weights averaged out. This quantity is the evidence, and
-around the trained weights it can be approximated by</p>
+<p><span class="citation" data-cites="mackay1992practical"><a
+href="#ref-mackay1992practical" role="doc-biblioref">MacKay (1992)</a></span>
+went further and asked how well a whole model explains the data, with
+its weights averaged out. This quantity is the evidence, and around the
+trained weights it can be approximated by</p>
 <p><span class="blog-math" id="eq:evidence"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">𝒟</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">𝒟</mi><mo>∣</mo><msub><mi>θ</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>P</mi><mi>/</mi><mn>2</mn></mrow></msup><mrow><mi mathvariant="normal">det</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>H</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:evidence}
 p(\mathcal{D}) \approx p(\mathcal{D} \mid \theta_{\mathrm{MAP}}) \cdot p(\theta_{\mathrm{MAP}})\,(2\pi)^{P/2} \det(H)^{-1/2},
 \end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
@@ -108,29 +110,32 @@ covariance
 the Laplace approximation. Its difficulty is the size of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>,
 which has as many rows and columns as the network has weights. <span
-class="citation" data-cites="immer2021marginal">Immer et al.
-(2021)</span> brought the method to modern networks by storing the
-curvature layer by layer in a compressed form. They adjust the prior by
-gradient steps on the evidence during training, which makes the training
-about twice as long.</p>
+class="citation" data-cites="immer2021marginal"><a
+href="#ref-immer2021marginal" role="doc-biblioref">Immer et al. (2021)</a></span>
+brought the method to modern networks by storing the curvature layer by
+layer in a compressed form. They adjust the prior by gradient steps on
+the evidence during training, which makes the training about twice as
+long.</p>
 <h2 id="hamiltonian-monte-carlo">Hamiltonian Monte Carlo<a class="heading-link" href="#hamiltonian-monte-carlo" aria-label="Link to this section"></a></h2>
 <p>A Gaussian around one solution says nothing about all the others.
-<span class="citation" data-cites="neal_bayesian_1996">Neal
-(1996)</span> drew samples from the posterior itself. His method,
-Hamiltonian Monte Carlo (HMC), treats the weights as the position of a
-particle, gives the particle a random push, and lets it move under the
-gradient of the log posterior. The end point is accepted or rejected by
-a rule that corrects the numerical error of the simulation, so that a
-long run visits each region in proportion to its posterior probability.
-Every step of the motion needs the gradient over the full training set.
-For a long time this kept HMC to networks of a few hundred weights.</p>
-<p><span class="citation" data-cites="izmailov_hmc_bnn_2021">Izmailov et
-al. (2021)</span> ran it on a ResNet-20 with 512 TPUs, at about one
-sample per hour. The average over 720 samples reached 89.64% on
-CIFAR-10, against 83.44% for one network trained in the usual way and
-88.49% for an ensemble of fifty. The result hardly changed when they
-varied the prior, whose arbitrary choice had long been an objection to
-the whole approach. A second result was less welcome. On images with
+<span class="citation" data-cites="neal_bayesian_1996"><a
+href="#ref-neal_bayesian_1996" role="doc-biblioref">Neal (1996)</a></span>
+drew samples from the posterior itself. His method, Hamiltonian Monte
+Carlo (HMC), treats the weights as the position of a particle, gives the
+particle a random push, and lets it move under the gradient of the log
+posterior. The end point is accepted or rejected by a rule that corrects
+the numerical error of the simulation, so that a long run visits each
+region in proportion to its posterior probability. Every step of the
+motion needs the gradient over the full training set. For a long time
+this kept HMC to networks of a few hundred weights.</p>
+<p><span class="citation" data-cites="izmailov_hmc_bnn_2021"><a href="#ref-izmailov_hmc_bnn_2021"
+role="doc-biblioref">Izmailov et
+al. (2021)</a></span> ran it on a ResNet-20 with 512
+TPUs, at about one sample per hour. The average over 720 samples reached
+89.64% on CIFAR-10, against 83.44% for one network trained in the usual
+way and 88.49% for an ensemble of fifty. The result hardly changed when
+they varied the prior, whose arbitrary choice had long been an objection
+to the whole approach. A second result was less welcome. On images with
 added noise, blur and similar corruptions, the same average reached
 70.91%, below the 76.99% of the ensemble and even slightly below the
 single network. Computing the posterior with care does not by itself
@@ -140,65 +145,79 @@ make a classifier robust.</p>
 The usual one gives each weight a mean and a variance and treats all
 weights as independent. Hinton and van Camp proposed it from the point
 of view of data compression <span class="citation"
-data-cites="hinton_mdl_1993">(Hinton and Camp 1993)</span>, and <span
-class="citation" data-cites="graves_variational_2011">Graves
-(2011)</span> made it work for larger networks. Bayes by Backprop <span
-class="citation" data-cites="blundell_bbb_2015">(Blundell et al.
-2015)</span> gave it its present form. A random weight is written as its
-mean plus its standard deviation times a noise variable, so that
-ordinary backpropagation can adjust both numbers. The remaining trouble
-is noisy gradients, because one draw of the weights is shared by a whole
-minibatch. Flipout <span class="citation"
-data-cites="wen_flipout_2018">(Wen et al. 2018)</span> flips the signs
-of the perturbation at random for each example and so makes the examples
-nearly independent of each other.</p>
-<p><span class="citation" data-cites="gal_dropout_bayes_2016">Gal and
-Ghahramani (2016)</span> found an approximation that costs no extra
-training. A network trained with dropout, they argued, already contains
-one: leave dropout switched on at test time, run the input through
-several times, and the spread of the answers reflects the uncertainty
-about the weights. <span class="citation"
-data-cites="osband_risk_vs_uncertainty_2016">Osband (2016)</span>
-objected that this spread does not shrink as more data arrive, as the
-spread of a true posterior must.</p>
+data-cites="hinton_mdl_1993">(<a href="#ref-hinton_mdl_1993"
+role="doc-biblioref">Hinton and Camp 1993</a>)</span>, and <span
+class="citation" data-cites="graves_variational_2011"><a
+href="#ref-graves_variational_2011"
+role="doc-biblioref">Graves (2011)</a></span> made it work for larger networks.
+Bayes by Backprop <span class="citation"
+data-cites="blundell_bbb_2015">(<a href="#ref-blundell_bbb_2015"
+role="doc-biblioref">Blundell et al. 2015</a>)</span> gave it its
+present form. A random weight is written as its mean plus its standard
+deviation times a noise variable, so that ordinary backpropagation can
+adjust both numbers. The remaining trouble is noisy gradients, because
+one draw of the weights is shared by a whole minibatch. Flipout <span
+class="citation" data-cites="wen_flipout_2018">(<a
+href="#ref-wen_flipout_2018" role="doc-biblioref">Wen et al.
+2018</a>)</span> flips the signs of the perturbation at random for each
+example and so makes the examples nearly independent of each other.</p>
+<p><span class="citation" data-cites="gal_dropout_bayes_2016"><a href="#ref-gal_dropout_bayes_2016"
+role="doc-biblioref">Gal and
+Ghahramani (2016)</a></span> found an approximation that costs
+no extra training. A network trained with dropout, they argued, already
+contains one: leave dropout switched on at test time, run the input
+through several times, and the spread of the answers reflects the
+uncertainty about the weights. <span class="citation"
+data-cites="osband_risk_vs_uncertainty_2016"><a
+href="#ref-osband_risk_vs_uncertainty_2016"
+role="doc-biblioref">Osband (2016)</a></span> objected that this spread does not
+shrink as more data arrive, as the spread of a true posterior must.</p>
 <h2 id="the-function-space-view">The function-space view<a class="heading-link" href="#the-function-space-view" aria-label="Link to this section"></a></h2>
 <p>Single weights carry little meaning. Exchange two hidden units
 together with their connections, and all the numbers change while the
 network computes the same function. It is the distribution over
 functions that matters, and for one kind of network it can be written
-down. <span class="citation" data-cites="neal_bayesian_1996">Neal
-(1996)</span> showed that if the weights of a network with one hidden
-layer are drawn from a Gaussian prior, the output becomes a Gaussian
-process as the layer grows wider. The outputs at any set of inputs then
-follow a joint Gaussian distribution, whose covariance is fixed by the
-activation function and the prior variances. The reason is the central
-limit theorem, since each output is a sum over many independent hidden
+down. <span class="citation" data-cites="neal_bayesian_1996"><a
+href="#ref-neal_bayesian_1996" role="doc-biblioref">Neal (1996)</a></span>
+showed that if the weights of a network with one hidden layer are drawn
+from a Gaussian prior, the output becomes a Gaussian process as the
+layer grows wider. The outputs at any set of inputs then follow a joint
+Gaussian distribution, whose covariance is fixed by the activation
+function and the prior variances. The reason is the central limit
+theorem, since each output is a sum over many independent hidden
 units.</p>
 <p>The result was later extended to deep networks <span class="citation"
-data-cites="lee_nngp_2018 matthews_gaussian_2018">(Lee et al. 2018;
-Matthews et al. 2018)</span> under the name neural network Gaussian
-process (NNGP). In this limit the posterior can be computed exactly by
-linear algebra, with no training and no sampling. The covariance,
-however, is fixed before the first example is seen, so an infinitely
-wide Bayesian network cannot learn features from data. On CIFAR-10 an
-infinitely wide convolutional network with pooling reaches 77.43%, and
-the same kind of network at ordinary width, trained by gradient descent,
-reaches 85.15% <span class="citation"
-data-cites="novak_bayesian_2019">(Novak et al. 2019)</span>.</p>
+data-cites="lee_nngp_2018 matthews_gaussian_2018">(<a
+href="#ref-lee_nngp_2018" role="doc-biblioref">Lee et al. 2018</a>; <a
+href="#ref-matthews_gaussian_2018" role="doc-biblioref">Matthews et al.
+2018</a>)</span> under the name neural network Gaussian process (NNGP).
+In this limit the posterior can be computed exactly by linear algebra,
+with no training and no sampling. The covariance, however, is fixed
+before the first example is seen, so an infinitely wide Bayesian network
+cannot learn features from data. On CIFAR-10 an infinitely wide
+convolutional network with pooling reaches 77.43%, and the same kind of
+network at ordinary width, trained by gradient descent, reaches 85.15%
+<span class="citation" data-cites="novak_bayesian_2019">(<a
+href="#ref-novak_bayesian_2019" role="doc-biblioref">Novak et al.
+2019</a>)</span>.</p>
 <h2 id="ensembles">Ensembles<a class="heading-link" href="#ensembles" aria-label="Link to this section"></a></h2>
 <p>The strongest practical competitor was not designed as a Bayesian
 method. A deep ensemble <span class="citation"
-data-cites="lakshminarayanan_deep_ensembles_2017">(Lakshminarayanan et
-al. 2017)</span> trains a handful of networks from different random
-starting points and averages their predictions. <span class="citation"
-data-cites="wilson_izmailov_2020">Wilson and Izmailov (2020)</span>
+data-cites="lakshminarayanan_deep_ensembles_2017">(<a
+href="#ref-lakshminarayanan_deep_ensembles_2017"
+role="doc-biblioref">Lakshminarayanan et al. 2017</a>)</span> trains a
+handful of networks from different random starting points and averages
+their predictions. <span class="citation"
+data-cites="wilson_izmailov_2020"><a
+href="#ref-wilson_izmailov_2020" role="doc-biblioref">Wilson and Izmailov (2020)</a></span>
 pointed out that this approximates the Bayesian average well. Each run
 ends in a different region of good weights, the functions found there
 really differ, and averaging them covers more of the posterior than a
 detailed description of one region. SWAG <span class="citation"
-data-cites="maddox_swag_2019">(Maddox et al. 2019)</span> supplies such
-a description cheaply, by fitting a Gaussian to the weights that
-gradient descent passes through late in training, and the two can be
+data-cites="maddox_swag_2019">(<a href="#ref-maddox_swag_2019"
+role="doc-biblioref">Maddox et al. 2019</a>)</span> supplies such a
+description cheaply, by fitting a Gaussian to the weights that gradient
+descent passes through late in training, and the two can be
 combined.</p>
 <p>Table <a href="#tbl:bnn-cifar">1</a> compares the methods
 on CIFAR-10. NLL is the negative log-likelihood. ECE, the expected
@@ -207,12 +226,12 @@ network and its accuracy, and the last column measures how well
 confidence separates CIFAR-10 images from pictures of house numbers
 (SVHN). The rows come from several papers. In the first three columns
 the single network, Bayes by Backprop, dropout and the ensemble share
-one setup <span class="citation"
-data-cites="dusenberry_rank1_2020">(Dusenberry et al. 2020)</span>.
-There the ensemble is the best of the four throughout, and Bayes by
-Backprop falls behind even the single network. The HMC row uses a
-smaller network without data augmentation, so its accuracy cannot be
-held against the rest.</p>
+one setup <span class="citation" data-cites="dusenberry_rank1_2020">(<a
+href="#ref-dusenberry_rank1_2020" role="doc-biblioref">Dusenberry et al.
+2020</a>)</span>. There the ensemble is the best of the four throughout,
+and Bayes by Backprop falls behind even the single network. The HMC row
+uses a smaller network without data augmentation, so its accuracy cannot
+be held against the rest.</p>
 <div class="blog-table"><table id="tbl:bnn-cifar">
 <caption><span class="blog-label">Table 1.</span> Uncertainty methods on CIFAR-10, with SVHN as the unfamiliar
 data</caption>
@@ -236,7 +255,8 @@ role="doc-noteref"><sup>1</sup></a></th>
 </tr>
 <tr>
 <td>Bayes by Backprop, Flipout <span class="citation"
-data-cites="wen_flipout_2018">(Wen et al. 2018)</span></td>
+data-cites="wen_flipout_2018">(<a href="#ref-wen_flipout_2018"
+role="doc-biblioref">Wen et al. 2018</a>)</span></td>
 <td>94.7</td>
 <td>0.214</td>
 <td>2.9</td>
@@ -244,8 +264,9 @@ data-cites="wen_flipout_2018">(Wen et al. 2018)</span></td>
 </tr>
 <tr>
 <td>MC dropout <span class="citation"
-data-cites="gal_dropout_bayes_2016">(Gal and Ghahramani
-2016)</span></td>
+data-cites="gal_dropout_bayes_2016">(<a
+href="#ref-gal_dropout_bayes_2016" role="doc-biblioref">Gal and
+Ghahramani 2016</a>)</span></td>
 <td>95.9</td>
 <td>0.160</td>
 <td>2.4</td>
@@ -253,8 +274,9 @@ data-cites="gal_dropout_bayes_2016">(Gal and Ghahramani
 </tr>
 <tr>
 <td>Deep ensemble, 4 networks <span class="citation"
-data-cites="lakshminarayanan_deep_ensembles_2017">(Lakshminarayanan et
-al. 2017)</span></td>
+data-cites="lakshminarayanan_deep_ensembles_2017">(<a
+href="#ref-lakshminarayanan_deep_ensembles_2017"
+role="doc-biblioref">Lakshminarayanan et al. 2017</a>)</span></td>
 <td>96.6</td>
 <td>0.114</td>
 <td>1.0</td>
@@ -262,15 +284,17 @@ al. 2017)</span></td>
 </tr>
 <tr>
 <td>Laplace, layer-wise <span class="citation"
-data-cites="maddox_swag_2019">(Maddox et al. 2019)</span></td>
+data-cites="maddox_swag_2019">(<a href="#ref-maddox_swag_2019"
+role="doc-biblioref">Maddox et al. 2019</a>)</span></td>
 <td>96.17</td>
 <td>0.1210</td>
 <td>0.60</td>
 <td>0.920</td>
 </tr>
 <tr>
-<td>SWAG <span class="citation" data-cites="maddox_swag_2019">(Maddox et
-al. 2019)</span></td>
+<td>SWAG <span class="citation" data-cites="maddox_swag_2019">(<a
+href="#ref-maddox_swag_2019" role="doc-biblioref">Maddox et al.
+2019</a>)</span></td>
 <td>96.32</td>
 <td>0.1122</td>
 <td>0.88</td>
@@ -278,7 +302,8 @@ al. 2019)</span></td>
 </tr>
 <tr>
 <td>HMC, ResNet-20 <span class="citation"
-data-cites="izmailov_hmc_bnn_2021">(Izmailov et al. 2021)</span></td>
+data-cites="izmailov_hmc_bnn_2021">(<a href="#ref-izmailov_hmc_bnn_2021"
+role="doc-biblioref">Izmailov et al. 2021</a>)</span></td>
 <td>89.64</td>
 <td>-</td>
 <td>-</td>
@@ -396,7 +421,7 @@ role="doc-endnotes">
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

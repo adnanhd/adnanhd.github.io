@@ -3,6 +3,7 @@ HTML rendering functions for the static site.
 
 Each function takes data (dicts loaded from YAML) and returns an HTML string.
 """
+from pathlib import Path
 
 import json
 import re
@@ -1264,8 +1265,17 @@ def _tl_labs(data):
                 name = _md_strip(item.get("company") or item.get("institution") or "")
                 m = re.search(r"\(([^)]+)\)", name)
                 labs.append((f"lab-{item['id']}", m.group(1) if m else name,
-                             pos_colors.get(item["id"], "")))
-    return labs
+                             pos_colors.get(item["id"], ""),
+                             (str(item.get("start_date", ""))[:4], str(item.get("end_date", ""))[:4])))
+    # two positions in one lab are told apart by their years: ImageLab 2021-22
+    names = [n for _, n, _, _ in labs]
+    out = []
+    for k, n, c, d in labs:
+        if names.count(n) > 1:
+            y0, y1 = d
+            n = (f"{n} {y0}-{y1[2:]}" if y1 != y0 else f"{n} {y0}") if y1.isdigit() else f"{n} {y0}-"
+        out.append((k, n, c))
+    return out
 
 
 def _tl_lab_line(parent):
@@ -1285,10 +1295,37 @@ def _tl_lab_line(parent):
     return line
 
 
+_TL_EDU = {}  # edu-<id> -> (start, end) as fractional years
+
+
+def _tl_edus(data):
+    """One (key, label) per timelined degree, for the Education menu:
+    B.Sc. 2018-22. Fills _TL_EDU with each degree's years."""
+    out = []
+    for item in (data.get("education") or {}).get("education") or []:
+        if not (item.get("timelined") and item.get("id")):
+            continue
+        s, e = str(item.get("start_date", "")), str(item.get("end_date", ""))
+        end = _date_frac(e) if e[:4].isdigit() else 9999.0
+        _TL_EDU[f"edu-{item['id']}"] = (_date_frac(s), end)
+        deg = item.get("degree", "")
+        short = "Ph.D." if "Doctor" in deg else "M.Sc." if "Master" in deg else "B.Sc." if "Bachelor" in deg else deg
+        years = f"{s[:4]}-{e[2:4]}" if e[:4].isdigit() else f"{s[:4]}-"
+        out.append((f"edu-{item['id']}", f"{short} {years}"))
+    return out
+
+
+def _tl_in_edu(start, end, key):
+    lo, hi = _TL_EDU.get(key, (None, None))
+    return lo is not None and start is not None and start <= hi and (end or start) >= lo
+
+
 def _tl_keeps(e, key):
     """Does the `key` filter keep this event?"""
     if not key:
         return True
+    if key.startswith("edu-"):
+        return _tl_in_edu(e.get("_start"), e.get("_end"), key)
     if key.startswith("lab-"):
         return e.get("pos_id") == key[4:]
     if key == "research":
@@ -1300,6 +1337,9 @@ def _tl_keeps_bar(item, key):
     """Does the `key` filter keep this position's bar?"""
     if not key:
         return True
+    if key.startswith("edu-"):
+        return _tl_in_edu(_date_frac(item.get("start_date")),
+                          _date_frac(item.get("end_date")) if str(item.get("end_date", ""))[:4].isdigit() else 9999.0, key)
     if key.startswith("lab-"):
         return item.get("id") == key[4:]
     if key == "research":
@@ -2044,7 +2084,11 @@ def render_timeline(data, only=""):
         return f'<a class="timeline-filter{active}" href="{href}">{label}</a>'
 
     chips = [_chip("", "All")]
-    chips += [_chip(k, label) for k, label in _TL_FILTER_ORDER if k in chip_types]
+    edus = _tl_edus(data)
+    if edus:
+        opts = "".join(f'<option value="{k}"{" selected" if k == only else ""}>{esc(n)}</option>' for k, n in edus)
+        chips.append(f'<select class="timeline-edu" aria-label="Education">'
+                     f'<option value="">Education</option>{opts}</select>')
     labs = _tl_labs(data)
     if labs:
         opts = "".join(
@@ -2308,7 +2352,7 @@ def render_blog_topics(blogs_data):
         if not posts:
             continue
         out.append(_blog_heading(3, f"topic-{root}", name(root), len(posts)))
-        subs = [c for c in tree.get(root) or [] if c in tree and any(has(b, c) for b in posts)]
+        subs = [c for c in tree.get(root) or [] if any(has(b, c) for b in posts)]
         for c in subs:
             sub = [b for b in posts if has(b, c)]
             out.append(_blog_heading(4, f"topic-{c}", name(c), len(sub)) + rows(sub))
@@ -2465,24 +2509,23 @@ def render_json_ld(bio):
 
 
 def generate_sitemap(bio, blogs_data):
-    """Generate sitemap.xml content."""
-    from datetime import datetime
+    """Generate sitemap.xml content. A post carries its own date; the other
+    pages carry none, so a rebuild changes nothing that did not change."""
     site_url = bio.get("site_url", "https://adnanhd.github.io")
-    today = datetime.now().strftime("%Y-%m-%d")
-
+    posts = [(f"{site_url}/{b['path'].removesuffix('index.html')}", str(b.get("date", ""))[:10], "0.6")
+             for b in (blogs_data or {}).get("blogs", []) if b.get("path")]
+    newest = max((d for _, d, _ in posts), default="")
     urls = [
-        (f"{site_url}/", today, "1.0"),
-        (f"{site_url}/cv/", today, "0.9"),
-        (f"{site_url}/blogs/", today, "0.8"),
-        (f"{site_url}/timeline/", today, "0.7"),
-    ]
-    for blog in (blogs_data or {}).get("blogs", []):
-        if blog.get("path"):
-            urls.append((f"{site_url}/{blog['path']}", today, "0.6"))
+        (f"{site_url}/", "", "1.0"),
+        (f"{site_url}/cv/", "", "0.9"),
+        (f"{site_url}/blogs/", newest, "0.8"),
+        (f"{site_url}/timeline/", "", "0.7"),
+    ] + posts
 
     entries = "\n".join(
         f"  <url>\n    <loc>{esc(loc)}</loc>\n"
-        f"    <lastmod>{lastmod}</lastmod>\n    <priority>{prio}</priority>\n  </url>"
+        + (f"    <lastmod>{lastmod}</lastmod>\n" if lastmod else "")
+        + f"    <priority>{prio}</priority>\n  </url>"
         for loc, lastmod, prio in urls
     )
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{entries}\n</urlset>'
@@ -2504,7 +2547,7 @@ def generate_rss(bio, blogs_data):
 
     items = []
     for blog in blogs:
-        link = f"{site_url}/{blog['path']}"
+        link = f"{site_url}/{blog['path'].removesuffix('index.html')}"
         pub = rfc822(parse_date(blog.get("date", "")))
         cats = "".join(
             f"\n      <category>{esc(t)}</category>" for t in (blog.get("tags") or [])
@@ -2520,7 +2563,8 @@ def generate_rss(bio, blogs_data):
             "    </item>"
         )
 
-    now = rfc822(datetime.now(timezone.utc))
+    # the newest post's date, so a rebuild with no new post leaves the feed as it was
+    now = rfc822(parse_date(blogs[0].get("date", ""))) if blogs else rfc822(datetime.now(timezone.utc))
     body = "\n".join(items)
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -2542,10 +2586,11 @@ def render_timeline_views(data):
     """Every filter's rail, pre-built, in the one page. `?filter=<key>`
     picks which one is shown; the others sit hidden next to it."""
     views = [f'<div class="timeline-view" data-filter="">{render_timeline(data)}</div>']
-    for key, _label in _TL_FILTER_ORDER + [(k, n) for k, n, _ in _tl_labs(data)]:
+    for key, _label in _tl_edus(data) + [(k, n) for k, n, _ in _tl_labs(data)]:
         html = render_timeline(data, only=key)
         if "timeline-item" not in html:
             continue                       # nothing under this filter
         views.append(
             f'<div class="timeline-view" data-filter="{key}" hidden>{html}</div>')
-    return "\n".join(views)
+    script = (Path(__file__).parent / "timeline_filter.js").read_text()
+    return "\n".join(views) + f"\n<script>{script}</script>"

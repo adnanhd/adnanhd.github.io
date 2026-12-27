@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-posterior-over-functions">The posterior over functions</a><a href="#the-cost-of-exactness">The cost of exactness</a><a href="#deep-gaussian-processes">Deep Gaussian processes</a><a href="#deep-kernel-learning">Deep kernel learning</a><a href="#infinitely-wide-networks">Infinitely wide networks</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-posterior-over-functions">The posterior over functions</a><a href="#the-cost-of-exactness">The cost of exactness</a><a href="#deep-gaussian-processes">Deep Gaussian processes</a><a href="#deep-kernel-learning">Deep kernel learning</a><a href="#infinitely-wide-networks">Infinitely wide networks</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Gaussian Processes and Deep Kernel Learning</h1>
             <div class="blog-meta">GP regression, marginal likelihood, scalable approximations</div>
             <article class="blog-body">
@@ -107,9 +107,11 @@ are chosen by maximising the marginal likelihood, the probability of the
 observed values with the function averaged out. It rewards a good fit
 and penalises a kernel that would have allowed almost any data, so no
 validation set is needed <span class="citation"
-data-cites="rasmussen_williams_2006">(Rasmussen and Williams
-2006)</span>. The choice of the kernel family is still left to the user,
-and a kernel that suits one dataset may fail on the next.</p>
+data-cites="rasmussen_williams_2006">(<a
+href="#ref-rasmussen_williams_2006" role="doc-biblioref">Rasmussen and
+Williams 2006</a>)</span>. The choice of the kernel family is still left
+to the user, and a kernel that suits one dataset may fail on the
+next.</p>
 <h2 id="the-cost-of-exactness">The cost of exactness<a class="heading-link" href="#the-cost-of-exactness" aria-label="Link to this section"></a></h2>
 <p>Eq. <a href="#eq:gp-posterior">1</a> needs the inverse
 of an
@@ -119,8 +121,10 @@ matrix, which takes
 operations and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N^2)</annotation></semantics></math>
 memory. <span class="citation"
-data-cites="titsias_variational_2009">Titsias (2009)</span> summarised
-the data by the function values at
+data-cites="titsias_variational_2009"><a
+href="#ref-titsias_variational_2009"
+role="doc-biblioref">Titsias (2009)</a></span> summarised the data by the
+function values at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
 chosen inputs, with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
@@ -129,22 +133,24 @@ much smaller than
 and brought the cost down to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><msup><mi>M</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(NM^2)</annotation></semantics></math>.
 The positions of these inducing points are fitted along with the kernel.
-<span class="citation" data-cites="hensman_gaussian_2013">Hensman et al.
-(2013)</span> rewrote the objective as a sum over the data, so that it
-can be trained with small batches like a neural network, and GPs became
-usable on far larger datasets. The number of inducing points has to be
-set by hand. Too few of them blur the function, and too many bring the
-old cost back.</p>
+<span class="citation" data-cites="hensman_gaussian_2013"><a href="#ref-hensman_gaussian_2013"
+role="doc-biblioref">Hensman et al. (2013)</a></span> rewrote the objective as a sum
+over the data, so that it can be trained with small batches like a
+neural network, and GPs became usable on far larger datasets. The number
+of inducing points has to be set by hand. Too few of them blur the
+function, and too many bring the old cost back.</p>
 <p>Other methods work on the matrix itself. KISS-GP <span
-class="citation" data-cites="wilson_kissgp_2015">(Wilson and Nickisch
-2015)</span> interpolates the kernel from a regular grid, where the
+class="citation" data-cites="wilson_kissgp_2015">(<a
+href="#ref-wilson_kissgp_2015" role="doc-biblioref">Wilson and Nickisch
+2015</a>)</span> interpolates the kernel from a regular grid, where the
 matrix has a repeating structure that makes it fast to multiply with.
-GPyTorch <span class="citation"
-data-cites="gardner_gpytorch_2018">(Gardner et al. 2018)</span> avoids
-the inverse and solves the equations by repeated matrix multiplication,
-which suits a GPU. Random Fourier features <span class="citation"
-data-cites="rahimi_random_2007">(Rahimi and Recht 2007)</span> replace
-the kernel by an average over
+GPyTorch <span class="citation" data-cites="gardner_gpytorch_2018">(<a
+href="#ref-gardner_gpytorch_2018" role="doc-biblioref">Gardner et al.
+2018</a>)</span> avoids the inverse and solves the equations by repeated
+matrix multiplication, which suits a GPU. Random Fourier features <span
+class="citation" data-cites="rahimi_random_2007">(<a
+href="#ref-rahimi_random_2007" role="doc-biblioref">Rahimi and Recht
+2007</a>)</span> replace the kernel by an average over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
 random cosine waves. The GP then becomes a linear model with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
@@ -164,26 +170,27 @@ the error against their number</figcaption>
 <h2 id="deep-gaussian-processes">Deep Gaussian processes<a class="heading-link" href="#deep-gaussian-processes" aria-label="Link to this section"></a></h2>
 <p>A standard kernel depends only on the distance between two inputs and
 behaves the same way everywhere. Images and speech need more than that.
-<span class="citation" data-cites="damianou_deep_2013">Damianou and
-Lawrence (2013)</span> stacked GPs as a deep network stacks layers, so
-that the output of one is the input of the next. The result is no longer
-a GP, and its posterior has to be approximated. <span class="citation"
-data-cites="salimbeni_doubly_2017">Salimbeni and Deisenroth
-(2017)</span> made it practical by drawing samples through the layers
-and training on small batches.</p>
+<span class="citation" data-cites="damianou_deep_2013"><a href="#ref-damianou_deep_2013"
+role="doc-biblioref">Damianou and
+Lawrence (2013)</a></span> stacked GPs as a deep network
+stacks layers, so that the output of one is the input of the next. The
+result is no longer a GP, and its posterior has to be approximated.
+<span class="citation" data-cites="salimbeni_doubly_2017"><a href="#ref-salimbeni_doubly_2017"
+role="doc-biblioref">Salimbeni and
+Deisenroth (2017)</a></span> made it practical by drawing
+samples through the layers and training on small batches.</p>
 <p>Depth helps less than it does in neural networks. On the UCI protein
 data, the negative log-likelihood on test points falls from 2.83 with a
 single layer and 500 inducing points to 2.75 with three layers and 2.71
-with five <span class="citation"
-data-cites="salimbeni_doubly_2017">(Salimbeni and Deisenroth
-2017)</span>. The fourth and fifth layers together add as little as
-0.04. Without care the inner layers also degenerate and pass on an
-almost fixed mapping, so each layer is usually started close to the
-identity.</p>
+with five <span class="citation" data-cites="salimbeni_doubly_2017">(<a
+href="#ref-salimbeni_doubly_2017" role="doc-biblioref">Salimbeni and
+Deisenroth 2017</a>)</span>. The fourth and fifth layers together add as
+little as 0.04. Without care the inner layers also degenerate and pass
+on an almost fixed mapping, so each layer is usually started close to
+the identity.</p>
 <h2 id="deep-kernel-learning">Deep kernel learning<a class="heading-link" href="#deep-kernel-learning" aria-label="Link to this section"></a></h2>
-<p><span class="citation" data-cites="wilson_deep_2016">Wilson et al.
-(2016a)</span> put a network and a kernel into one model. A neural
-network
+<p><span class="citation" data-cites="wilson_deep_2016"><a href="#ref-wilson_deep_2016" role="doc-biblioref">Wilson et al. (2016a)</a></span>
+put a network and a kernel into one model. A neural network
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
 turns the input into features, an ordinary kernel compares the features,
 and the combined kernel is
@@ -192,36 +199,44 @@ Network and kernel are trained together on the marginal likelihood. Deep
 kernel learning keeps the closed formulas of the GP and takes its notion
 of similarity from the data. A version for small batches and
 classification <span class="citation"
-data-cites="wilson_stochastic_2016">(Wilson et al. 2016b)</span> reached
-91.0% on CIFAR-10 with a ResNet-20 as feature extractor. The same
-network with an ordinary output layer reached 90.1%.</p>
+data-cites="wilson_stochastic_2016">(<a
+href="#ref-wilson_stochastic_2016" role="doc-biblioref">Wilson et al.
+2016b</a>)</span> reached 91.0% on CIFAR-10 with a ResNet-20 as feature
+extractor. The same network with an ordinary output layer reached
+90.1%.</p>
 <p>The hope was also to inherit the error bars. <span class="citation"
-data-cites="ober_promises_2021">Ober et al. (2021)</span> showed how
-this goes wrong. A flexible network can raise the marginal likelihood by
-moving the training inputs on top of each other in feature space. Their
-values are then perfectly correlated, the kernel explains them with very
-little variance, and the model becomes sure of itself where it has no
-reason to be. The marginal likelihood protects against overfitting when
-a kernel has three or four settings. With thousands of network weights
-among the settings it overfits like any other training loss. Treating
-those weights as uncertain too, with a prior and sampling, repairs the
-problem, but then the simple formulas are gone, and they were the reason
-for choosing a GP.</p>
+data-cites="ober_promises_2021"><a
+href="#ref-ober_promises_2021" role="doc-biblioref">Ober et al. (2021)</a></span>
+showed how this goes wrong. A flexible network can raise the marginal
+likelihood by moving the training inputs on top of each other in feature
+space. Their values are then perfectly correlated, the kernel explains
+them with very little variance, and the model becomes sure of itself
+where it has no reason to be. The marginal likelihood protects against
+overfitting when a kernel has three or four settings. With thousands of
+network weights among the settings it overfits like any other training
+loss. Treating those weights as uncertain too, with a prior and
+sampling, repairs the problem, but then the simple formulas are gone,
+and they were the reason for choosing a GP.</p>
 <h2 id="infinitely-wide-networks">Infinitely wide networks<a class="heading-link" href="#infinitely-wide-networks" aria-label="Link to this section"></a></h2>
 <p>The connection also runs the other way. <span class="citation"
-data-cites="neal_bayesian_1996">Neal (1996)</span> showed that a network
-with one hidden layer and random Gaussian weights turns into a GP as the
-layer grows infinitely wide. Two groups extended the result to deep
-networks in 2018 <span class="citation"
-data-cites="lee_nngp_2018 matthews_gaussian_2018">(Lee et al. 2018;
-Matthews et al. 2018)</span>, and <span class="citation"
-data-cites="yang_tensor_2019">Yang (2019)</span> gave a recipe that
-derives the kernel, called the neural network GP (NNGP) kernel, for
-nearly any architecture. A related kernel, the neural tangent kernel
-<span class="citation" data-cites="jacot_ntk_2018">(Jacot et al.
-2018)</span>, describes an infinitely wide network during training by
-gradient descent. Deep learning thus supplied GPs with kernels designed
-for images, and no network has to be trained to use them.</p>
+data-cites="neal_bayesian_1996"><a href="#ref-neal_bayesian_1996"
+role="doc-biblioref">Neal (1996)</a></span> showed that a network with one
+hidden layer and random Gaussian weights turns into a GP as the layer
+grows infinitely wide. Two groups extended the result to deep networks
+in 2018 <span class="citation"
+data-cites="lee_nngp_2018 matthews_gaussian_2018">(<a
+href="#ref-lee_nngp_2018" role="doc-biblioref">Lee et al. 2018</a>; <a
+href="#ref-matthews_gaussian_2018" role="doc-biblioref">Matthews et al.
+2018</a>)</span>, and <span class="citation"
+data-cites="yang_tensor_2019"><a href="#ref-yang_tensor_2019"
+role="doc-biblioref">Yang (2019)</a></span> gave a recipe that derives the
+kernel, called the neural network GP (NNGP) kernel, for nearly any
+architecture. A related kernel, the neural tangent kernel <span
+class="citation" data-cites="jacot_ntk_2018">(<a
+href="#ref-jacot_ntk_2018" role="doc-biblioref">Jacot et al.
+2018</a>)</span>, describes an infinitely wide network during training
+by gradient descent. Deep learning thus supplied GPs with kernels
+designed for images, and no network has to be trained to use them.</p>
 <p>Table <a href="#tbl:gp-images">1</a> shows how far this
 goes. The last column gives the accuracy of the matching network at
 ordinary width, trained by gradient descent, where the paper reports
@@ -229,9 +244,10 @@ one. The papers use different architectures and preprocessing, so only
 this comparison within a row is fair. The kernels of infinitely wide
 networks stay behind their trained counterparts, by 7.7 points for the
 convolutional GP and by 3.7 for the Myrtle kernel <span class="citation"
-data-cites="shankar_neural_2020">(Shankar et al. 2020)</span>, which was
-designed by hand for such images. Deep kernel learning, whose kernel is
-learned, has no such gap.</p>
+data-cites="shankar_neural_2020">(<a href="#ref-shankar_neural_2020"
+role="doc-biblioref">Shankar et al. 2020</a>)</span>, which was designed
+by hand for such images. Deep kernel learning, whose kernel is learned,
+has no such gap.</p>
 <div class="blog-table"><table id="tbl:gp-images">
 <caption><span class="blog-label">Table 1.</span> Accuracy of GP and kernel methods on images, next to the
 matching trained network</caption>
@@ -247,8 +263,8 @@ matching trained network</caption>
 <tbody>
 <tr>
 <td>Deep GP, 3 layers <span class="citation"
-data-cites="salimbeni_doubly_2017">(Salimbeni and Deisenroth
-2017)</span></td>
+data-cites="salimbeni_doubly_2017">(<a href="#ref-salimbeni_doubly_2017"
+role="doc-biblioref">Salimbeni and Deisenroth 2017</a>)</span></td>
 <td>learned</td>
 <td>98.11</td>
 <td>-</td>
@@ -256,7 +272,9 @@ data-cites="salimbeni_doubly_2017">(Salimbeni and Deisenroth
 </tr>
 <tr>
 <td>Deep kernel, ResNet-20 <span class="citation"
-data-cites="wilson_stochastic_2016">(Wilson et al. 2016b)</span></td>
+data-cites="wilson_stochastic_2016">(<a
+href="#ref-wilson_stochastic_2016" role="doc-biblioref">Wilson et al.
+2016b</a>)</span></td>
 <td>learned</td>
 <td>99.20</td>
 <td>91.0</td>
@@ -264,7 +282,8 @@ data-cites="wilson_stochastic_2016">(Wilson et al. 2016b)</span></td>
 </tr>
 <tr>
 <td>NNGP, dense layers <span class="citation"
-data-cites="lee_nngp_2018">(Lee et al. 2018)</span></td>
+data-cites="lee_nngp_2018">(<a href="#ref-lee_nngp_2018"
+role="doc-biblioref">Lee et al. 2018</a>)</span></td>
 <td>fixed</td>
 <td>98.75</td>
 <td>55.66</td>
@@ -272,7 +291,8 @@ data-cites="lee_nngp_2018">(Lee et al. 2018)</span></td>
 </tr>
 <tr>
 <td>NNGP, convolution and pooling <span class="citation"
-data-cites="novak_bayesian_2019">(Novak et al. 2019)</span></td>
+data-cites="novak_bayesian_2019">(<a href="#ref-novak_bayesian_2019"
+role="doc-biblioref">Novak et al. 2019</a>)</span></td>
 <td>fixed</td>
 <td>-</td>
 <td>77.43</td>
@@ -280,7 +300,8 @@ data-cites="novak_bayesian_2019">(Novak et al. 2019)</span></td>
 </tr>
 <tr>
 <td>NNGP, attention <span class="citation"
-data-cites="hron_transformer_2020">(Hron et al. 2020)</span></td>
+data-cites="hron_transformer_2020">(<a href="#ref-hron_transformer_2020"
+role="doc-biblioref">Hron et al. 2020</a>)</span></td>
 <td>fixed</td>
 <td>-</td>
 <td>80.72</td>
@@ -288,7 +309,8 @@ data-cites="hron_transformer_2020">(Hron et al. 2020)</span></td>
 </tr>
 <tr>
 <td>Myrtle kernel <span class="citation"
-data-cites="shankar_neural_2020">(Shankar et al. 2020)</span></td>
+data-cites="shankar_neural_2020">(<a href="#ref-shankar_neural_2020"
+role="doc-biblioref">Shankar et al. 2020</a>)</span></td>
 <td>fixed</td>
 <td>99.5</td>
 <td>87.5</td>
@@ -408,7 +430,7 @@ Processes."</span> <em>NeurIPS</em>.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

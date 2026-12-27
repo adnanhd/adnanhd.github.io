@@ -1039,3 +1039,22 @@ def badge(link):
     right = f'<span class="link-badge-value" style="background:{colour}">{esc(value)}</span>' if value else ""
     return (f'<a href="{esc(url)}" class="link-badge" target="_blank" rel="noopener noreferrer">'
             f'<span class="link-badge-name">{icon}{esc(name)}</span>{right}</a>')
+
+
+_NARRATIVE = re.compile(
+    r'(<span\s+class="citation"\s+data-cites="[^"]+">)([^<(]+?)\s*\((<a\s+href="#ref-[^"]+"\s+role="doc-biblioref">)([^<]+)</a>\)</span>')
+
+
+def link_whole_citations(html):
+    """A narrative citation, Nagel et al. (2019), is one link as a
+    parenthetical one is, not a link on its year alone."""
+    return _NARRATIVE.sub(lambda m: f"{m[1]}{m[3]}{m[2].strip()} ({m[4]})</a></span>", html)
+
+
+_INDEX_LINK = re.compile(r'((?:href|data-href|src|content|url)=["\']?)((?:\.\./|\./)*(?:[\w.-]+/)*?)index\.html(?=[#?"\'\s>])')
+
+
+def drop_index_html(html):
+    """Links to a page name its folder, cv/ in place of cv/index.html; the
+    site root is ./ or ../."""
+    return _INDEX_LINK.sub(lambda m: m[1] + (m[2] or "./"), html)

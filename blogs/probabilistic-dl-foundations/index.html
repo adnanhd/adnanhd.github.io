@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#exact-inference">Exact inference</a><a href="#networks-inside-the-model">Networks inside the model</a><a href="#the-evidence-lower-bound">The evidence lower bound</a><a href="#models-without-a-normaliser">Models without a normaliser</a><a href="#accuracy-on-mnist">Accuracy on MNIST</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#exact-inference">Exact inference</a><a href="#networks-inside-the-model">Networks inside the model</a><a href="#the-evidence-lower-bound">The evidence lower bound</a><a href="#models-without-a-normaliser">Models without a normaliser</a><a href="#accuracy-on-mnist">Accuracy on MNIST</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Probabilistic Deep Learning Foundations: Tractability versus Generality</h1>
             <div class="blog-meta">Exact inference, intractability, and approximation</div>
             <article class="blog-body">
@@ -84,7 +84,8 @@ possible
 and there are usually far too many of them.</p>
 <p>The classical models are built so that this sum stays manageable. A
 hidden Markov model (HMM) <span class="citation"
-data-cites="rabiner_hmm_1989">(Rabiner 1989)</span> with
+data-cites="rabiner_hmm_1989">(<a href="#ref-rabiner_hmm_1989"
+role="doc-biblioref">Rabiner 1989</a>)</span> with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 states has
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>K</mi><mi>T</mi></msup><annotation encoding="application/x-tex">K^T</annotation></semantics></math>
@@ -95,57 +96,65 @@ forward-backward algorithm can pass partial sums along the chain and
 finish in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><msup><mi>K</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(TK^2)</annotation></semantics></math>
 steps. The Kalman filter <span class="citation"
-data-cites="kalman_1960">(Kalman 1960)</span> does the same for
+data-cites="kalman_1960">(<a href="#ref-kalman_1960"
+role="doc-biblioref">Kalman 1960</a>)</span> does the same for
 continuous states. All its relations are linear and all its noise is
 Gaussian, so every posterior is again a Gaussian, and the filter only
 has to update a mean and a covariance. The conditional random field
-(CRF) <span class="citation" data-cites="lafferty_crf_2001">(Lafferty et
-al. 2001)</span> keeps the chain and uses it to label a sequence, for
+(CRF) <span class="citation" data-cites="lafferty_crf_2001">(<a
+href="#ref-lafferty_crf_2001" role="doc-biblioref">Lafferty et al.
+2001</a>)</span> keeps the chain and uses it to label a sequence, for
 example with parts of speech.</p>
 <p>Latent Dirichlet allocation <span class="citation"
-data-cites="blei_ng_jordan_lda_2003">(Blei et al. 2003)</span>, the
-topic model for documents, already lies just outside this group. Its
-distributions are chosen so that each hidden variable has a simple
-posterior when the others are known, but all of them together do not.
-Its authors had to approximate, and the simple individual posteriors
-made the approximation cheap. In every one of these models the algorithm
-follows from the structure, and a change to the structure can make it
-useless.</p>
+data-cites="blei_ng_jordan_lda_2003">(<a
+href="#ref-blei_ng_jordan_lda_2003" role="doc-biblioref">Blei et al.
+2003</a>)</span>, the topic model for documents, already lies just
+outside this group. Its distributions are chosen so that each hidden
+variable has a simple posterior when the others are known, but all of
+them together do not. Its authors had to approximate, and the simple
+individual posteriors made the approximation cheap. In every one of
+these models the algorithm follows from the structure, and a change to
+the structure can make it useless.</p>
 <h2 id="networks-inside-the-model">Networks inside the model<a class="heading-link" href="#networks-inside-the-model" aria-label="Link to this section"></a></h2>
-<p><span class="citation" data-cites="mackay1992practical">MacKay
-(1992)</span> and <span class="citation"
-data-cites="neal_bayesian_1996">Neal (1996)</span> ran into this in the
-1990s, when they treated the weights of a neural network as the hidden
-quantity. The evidence is now an integral over all weights, and a
-nonlinear activation function leaves it without a closed form. MacKay
-replaced the posterior by a Gaussian centred on the trained weights,
-which is known as the Laplace approximation. It was enough to choose the
-strength of weight decay from the training data alone. Neal drew samples
-from the true posterior with Hamiltonian Monte Carlo, a method that
-follows the gradient of the posterior to make long moves, but only for
-networks of at most a few hundred weights.</p>
+<p><span class="citation" data-cites="mackay1992practical"><a
+href="#ref-mackay1992practical" role="doc-biblioref">MacKay (1992)</a></span>
+and <span class="citation" data-cites="neal_bayesian_1996"><a
+href="#ref-neal_bayesian_1996" role="doc-biblioref">Neal (1996)</a></span> ran
+into this in the 1990s, when they treated the weights of a neural
+network as the hidden quantity. The evidence is now an integral over all
+weights, and a nonlinear activation function leaves it without a closed
+form. MacKay replaced the posterior by a Gaussian centred on the trained
+weights, which is known as the Laplace approximation. It was enough to
+choose the strength of weight decay from the training data alone. Neal
+drew samples from the true posterior with Hamiltonian Monte Carlo, a
+method that follows the gradient of the posterior to make long moves,
+but only for networks of at most a few hundred weights.</p>
 <p>The same thing happened wherever a network took over a hand-made part
 of a model. In a restricted Boltzmann machine, one layer of visible
 units is connected to one layer of hidden units, and either layer can be
 sampled in a single step when the other is fixed. The deep Boltzmann
 machine (DBM) <span class="citation"
-data-cites="salakhutdinov_dbm_2009">(Salakhutdinov and Hinton
-2009)</span> stacks more hidden layers on top. Now the hidden units
-depend on each other, and the posterior has to be approximated by one
-that treats them as independent. A structured prediction energy network
-<span class="citation" data-cites="belanger_spen_2016">(Belanger and
-McCallum 2016)</span> replaces the score function of a CRF by a deep
-network. It can express relations between labels that no chain can, but
-it can no longer sum over all labelings, so it searches for a good one
-by gradient descent.</p>
+data-cites="salakhutdinov_dbm_2009">(<a
+href="#ref-salakhutdinov_dbm_2009" role="doc-biblioref">Salakhutdinov
+and Hinton 2009</a>)</span> stacks more hidden layers on top. Now the
+hidden units depend on each other, and the posterior has to be
+approximated by one that treats them as independent. A structured
+prediction energy network <span class="citation"
+data-cites="belanger_spen_2016">(<a href="#ref-belanger_spen_2016"
+role="doc-biblioref">Belanger and McCallum 2016</a>)</span> replaces the
+score function of a CRF by a deep network. It can express relations
+between labels that no chain can, but it can no longer sum over all
+labelings, so it searches for a good one by gradient descent.</p>
 <h2 id="the-evidence-lower-bound">The evidence lower bound<a class="heading-link" href="#the-evidence-lower-bound" aria-label="Link to this section"></a></h2>
 <p>The most common answer is older than deep learning. The EM algorithm
-<span class="citation" data-cites="dempster_em_1977">(Dempster et al.
-1977)</span> fits a model with hidden variables in two alternating
+<span class="citation" data-cites="dempster_em_1977">(<a
+href="#ref-dempster_em_1977" role="doc-biblioref">Dempster et al.
+1977</a>)</span> fits a model with hidden variables in two alternating
 steps: compute the posterior of the hidden variables, then update the
 parameters as if that posterior were the truth. <span class="citation"
-data-cites="neal_hinton_em_1998">Neal and Hinton (1998)</span> noticed
-that both steps increase one and the same function,</p>
+data-cites="neal_hinton_em_1998"><a
+href="#ref-neal_hinton_em_1998" role="doc-biblioref">Neal and Hinton (1998)</a></span>
+noticed that both steps increase one and the same function,</p>
 <p><span class="blog-math" id="eq:elbo"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>∣</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mi mathvariant="double-struck">ℍ</mi><mo stretchy="false" form="prefix">[</mo><mi>q</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>∣</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo>∣</mo><mi>x</mi><mo>,</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:elbo}
 F(q, \theta) = \mathbb{E}_{q(z)}[\log p(x, z \mid \theta)] + \mathbb{H}[q] = \log p(x \mid \theta) - \mathrm{KL}(q(z) \,\|\, p(z \mid x, \theta)),
 \end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
@@ -168,13 +177,15 @@ raise
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
 as far as the family allows, and use the result in place of the
 posterior. This is variational inference <span class="citation"
-data-cites="jordan1999introduction">(Jordan et al. 1999)</span>. It
-turns an integral into an optimisation problem, and neural networks are
-trained by optimisation anyway.</p>
+data-cites="jordan1999introduction">(<a
+href="#ref-jordan1999introduction" role="doc-biblioref">Jordan et al.
+1999</a>)</span>. It turns an integral into an optimisation problem, and
+neural networks are trained by optimisation anyway.</p>
 <p>The classical version solves a separate optimisation for every data
 point. The variational autoencoder (VAE) <span class="citation"
-data-cites="kingma_vae_2014">(Kingma and Welling 2014)</span> trains a
-second network, the encoder, which looks at
+data-cites="kingma_vae_2014">(<a href="#ref-kingma_vae_2014"
+role="doc-biblioref">Kingma and Welling 2014</a>)</span> trains a second
+network, the encoder, which looks at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 and returns the parameters of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
@@ -193,8 +204,9 @@ and the scores have to be divided by their total
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
 over all possible
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
-<span class="citation" data-cites="hyvarinen_score_2005">Hyvärinen
-(2005)</span> pointed out that
+<span class="citation" data-cites="hyvarinen_score_2005"><a
+href="#ref-hyvarinen_score_2005" role="doc-biblioref">Hyvärinen (2005)</a></span>
+pointed out that
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
 disappears from the gradient of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\log p(x)</annotation></semantics></math>
@@ -237,31 +249,34 @@ itself an estimate, because it contains
 </thead>
 <tbody>
 <tr>
-<td>LeNet-5 <span class="citation"
-data-cites="lecun_gradient_1998">(LeCun et al. 1998)</span></td>
+<td>LeNet-5 <span class="citation" data-cites="lecun_gradient_1998">(<a
+href="#ref-lecun_gradient_1998" role="doc-biblioref">LeCun et al.
+1998</a>)</span></td>
 <td>1998</td>
 <td>0.95</td>
 <td>-</td>
 </tr>
 <tr>
 <td>Deep belief net <span class="citation"
-data-cites="hinton_dbn_2006">(Hinton et al. 2006)</span></td>
+data-cites="hinton_dbn_2006">(<a href="#ref-hinton_dbn_2006"
+role="doc-biblioref">Hinton et al. 2006</a>)</span></td>
 <td>2006</td>
 <td>1.25</td>
 <td>86.22<a href="#fn1" class="footnote-ref" id="fnref1"
 role="doc-noteref"><sup>1</sup></a></td>
 </tr>
 <tr>
-<td>DBM <span class="citation"
-data-cites="salakhutdinov_dbm_2009">(Salakhutdinov and Hinton
-2009)</span></td>
+<td>DBM <span class="citation" data-cites="salakhutdinov_dbm_2009">(<a
+href="#ref-salakhutdinov_dbm_2009" role="doc-biblioref">Salakhutdinov
+and Hinton 2009</a>)</span></td>
 <td>2009</td>
 <td>0.95</td>
 <td>84.62</td>
 </tr>
 <tr>
 <td>DBM with dropout <span class="citation"
-data-cites="hinton_dropout_2012">(Hinton et al. 2012)</span></td>
+data-cites="hinton_dropout_2012">(<a href="#ref-hinton_dropout_2012"
+role="doc-biblioref">Hinton et al. 2012</a>)</span></td>
 <td>2012</td>
 <td>0.79</td>
 <td>-</td>
@@ -270,10 +285,11 @@ data-cites="hinton_dropout_2012">(Hinton et al. 2012)</span></td>
 </table></div>
 <p>Larger images settled the matter. In 2012 a convolutional network
 trained only to classify won on ImageNet by a wide margin <span
-class="citation" data-cites="krizhevsky_alexnet_2012">(Krizhevsky et al.
-2012)</span>, and generative pretraining went out of use for image
-classification. Probabilistic models kept their place where data are
-few, where the output has structure, or where a prediction is worth
+class="citation" data-cites="krizhevsky_alexnet_2012">(<a
+href="#ref-krizhevsky_alexnet_2012" role="doc-biblioref">Krizhevsky et
+al. 2012</a>)</span>, and generative pretraining went out of use for
+image classification. Probabilistic models kept their place where data
+are few, where the output has structure, or where a prediction is worth
 little without a statement of how certain it is.</p>
 <h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
@@ -386,7 +402,7 @@ role="doc-endnotes">
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

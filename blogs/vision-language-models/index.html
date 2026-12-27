@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,20 +57,21 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#contrastive-training">Contrastive training</a><a href="#zero-shot-transfer">Zero-shot transfer</a><a href="#scale-and-noise">Scale and noise</a><a href="#the-sigmoid-loss">The sigmoid loss</a><a href="#language-models-with-a-visual-input">Language models with a
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#contrastive-training">Contrastive training</a><a href="#zero-shot-transfer">Zero-shot transfer</a><a href="#scale-and-noise">Scale and noise</a><a href="#the-sigmoid-loss">The sigmoid loss</a><a href="#language-models-with-a-visual-input">Language models with a
 visual input</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Vision-Language Models: CLIP, ALIGN, and SigLIP</h1>
             <div class="blog-meta">Contrastive image-text pretraining and zero-shot transfer</div>
             <article class="blog-body">
-<p>CLIP <span class="citation"
-data-cites="radford_learning_2021">(Radford et al. 2021)</span> learned
-to recognise images from their captions. It was trained on 400 million
-pairs of an image and the text found next to it on the web, and it then
-classified ImageNet with 76.2% accuracy without having been trained on a
-single ImageNet label. The class names were simply written out as
-sentences, and the model picked the sentence that fitted the image best.
-Two things made this work, a training objective that only asks which
-text belongs to which image, and a great deal of data.</p>
+<p>CLIP <span class="citation" data-cites="radford_learning_2021">(<a
+href="#ref-radford_learning_2021" role="doc-biblioref">Radford et al.
+2021</a>)</span> learned to recognise images from their captions. It was
+trained on 400 million pairs of an image and the text found next to it
+on the web, and it then classified ImageNet with 76.2% accuracy without
+having been trained on a single ImageNet label. The class names were
+simply written out as sentences, and the model picked the sentence that
+fitted the image best. Two things made this work, a training objective
+that only asks which text belongs to which image, and a great deal of
+data.</p>
 <h2 id="contrastive-training">Contrastive training<a class="heading-link" href="#contrastive-training" aria-label="Link to this section"></a></h2>
 <p>CLIP has two encoders, one for images and one for text. Each returns
 a vector of length one, and the dot product of two vectors says how well
@@ -99,13 +100,15 @@ find its text among all the texts in the batch. The same loss is
 computed for the texts, and the two are averaged. This objective is
 known as InfoNCE.</p>
 <p>Word2vec <span class="citation"
-data-cites="mikolov_distributed_2013">(Mikolov et al. 2013)</span> had
-used the same idea for words, pulling a word towards its neighbours in a
-sentence and away from randomly drawn ones. Between images and text it
-has a particular advantage. A label set has to be fixed before training,
-while captions mention whatever people write about. The wrong texts in
-the batch are the only counterexamples the model sees, so batches have
-to be large, and CLIP used 32,768 pairs.</p>
+data-cites="mikolov_distributed_2013">(<a
+href="#ref-mikolov_distributed_2013" role="doc-biblioref">Mikolov et al.
+2013</a>)</span> had used the same idea for words, pulling a word
+towards its neighbours in a sentence and away from randomly drawn ones.
+Between images and text it has a particular advantage. A label set has
+to be fixed before training, while captions mention whatever people
+write about. The wrong texts in the batch are the only counterexamples
+the model sees, so batches have to be large, and CLIP used 32,768
+pairs.</p>
 <h2 id="zero-shot-transfer">Zero-shot transfer<a class="heading-link" href="#zero-shot-transfer" aria-label="Link to this section"></a></h2>
 <p>A trained CLIP model becomes a classifier without further training.
 Every class name is put into a sentence such as "a photo of a dog", the
@@ -121,23 +124,29 @@ should be read with that in mind.</p>
 <h2 id="scale-and-noise">Scale and noise<a class="heading-link" href="#scale-and-noise" aria-label="Link to this section"></a></h2>
 <p>The text that accompanies an image on the web is often wrong or says
 nothing about it. CLIP's pairs were selected with some care. ALIGN <span
-class="citation" data-cites="jia_scaling_2021">(Jia et al. 2021)</span>
-did almost no filtering, took 1.8 billion noisy pairs, and reached
-76.4%. Enough data made up for the missing curation.</p>
+class="citation" data-cites="jia_scaling_2021">(<a
+href="#ref-jia_scaling_2021" role="doc-biblioref">Jia et al.
+2021</a>)</span> did almost no filtering, took 1.8 billion noisy pairs,
+and reached 76.4%. Enough data made up for the missing curation.</p>
 <p>Neither dataset was released, so for a while nobody outside could
 repeat the experiment. OpenCLIP <span class="citation"
-data-cites="cherti_reproducible_2023">(Cherti et al. 2023)</span> did it
-with the public LAION collection of two billion pairs and later reached
-80.1% with a larger image encoder. Others worked on the cost. FLIP <span
-class="citation" data-cites="li_scaling_2023">(Y. Li et al. 2023)</span>
-drops half of the image patches during training, which halves the
-computation per image and loses little accuracy. EVA-CLIP <span
-class="citation" data-cites="sun_eva-clip_2023">(Sun et al. 2023)</span>
-starts from an image encoder that has already been pretrained by filling
-in masked patches, and gets to 82.0%.</p>
-<p>CoCa <span class="citation" data-cites="yu_coca_2022">(Yu et al.
-2022)</span> has a decoder as well, which must write the caption while
-the two encoders are trained to match it. Table <a href="#tbl:vlm-zeroshot">1</a> collects these results. The
+data-cites="cherti_reproducible_2023">(<a
+href="#ref-cherti_reproducible_2023" role="doc-biblioref">Cherti et al.
+2023</a>)</span> did it with the public LAION collection of two billion
+pairs and later reached 80.1% with a larger image encoder. Others worked
+on the cost. FLIP <span class="citation"
+data-cites="li_scaling_2023">(<a href="#ref-li_scaling_2023"
+role="doc-biblioref">Y. Li et al. 2023</a>)</span> drops half of the
+image patches during training, which halves the computation per image
+and loses little accuracy. EVA-CLIP <span class="citation"
+data-cites="sun_eva-clip_2023">(<a href="#ref-sun_eva-clip_2023"
+role="doc-biblioref">Sun et al. 2023</a>)</span> starts from an image
+encoder that has already been pretrained by filling in masked patches,
+and gets to 82.0%.</p>
+<p>CoCa <span class="citation" data-cites="yu_coca_2022">(<a
+href="#ref-yu_coca_2022" role="doc-biblioref">Yu et al. 2022</a>)</span>
+has a decoder as well, which must write the caption while the two
+encoders are trained to match it. Table <a href="#tbl:vlm-zeroshot">1</a> collects these results. The
 image encoders are mostly Vision Transformers (ViT), where the number
 after the slash is the patch size in pixels. The training data differ as
 much as the models do. CoCa in particular also learns from JFT-3B, a
@@ -156,44 +165,51 @@ loss</caption>
 </thead>
 <tbody>
 <tr>
-<td>CLIP <span class="citation"
-data-cites="radford_learning_2021">(Radford et al. 2021)</span></td>
+<td>CLIP <span class="citation" data-cites="radford_learning_2021">(<a
+href="#ref-radford_learning_2021" role="doc-biblioref">Radford et al.
+2021</a>)</span></td>
 <td>ViT-L/14, 336 px</td>
 <td>400M pairs</td>
 <td>76.2</td>
 </tr>
 <tr>
-<td>ALIGN <span class="citation" data-cites="jia_scaling_2021">(Jia et
-al. 2021)</span></td>
+<td>ALIGN <span class="citation" data-cites="jia_scaling_2021">(<a
+href="#ref-jia_scaling_2021" role="doc-biblioref">Jia et al.
+2021</a>)</span></td>
 <td>EfficientNet</td>
 <td>1.8B pairs</td>
 <td>76.4</td>
 </tr>
 <tr>
-<td>FLIP <span class="citation" data-cites="li_scaling_2023">(Y. Li et
-al. 2023)</span></td>
+<td>FLIP <span class="citation" data-cites="li_scaling_2023">(<a
+href="#ref-li_scaling_2023" role="doc-biblioref">Y. Li et al.
+2023</a>)</span></td>
 <td>ViT-L/14</td>
 <td>LAION-400M</td>
 <td>74.6</td>
 </tr>
 <tr>
 <td>OpenCLIP <span class="citation"
-data-cites="cherti_reproducible_2023 sun_eva-clip_2023">(Cherti et al.
-2023; Sun et al. 2023)</span></td>
+data-cites="cherti_reproducible_2023 sun_eva-clip_2023">(<a
+href="#ref-cherti_reproducible_2023" role="doc-biblioref">Cherti et al.
+2023</a>; <a href="#ref-sun_eva-clip_2023" role="doc-biblioref">Sun et
+al. 2023</a>)</span></td>
 <td>ViT-G/14</td>
 <td>LAION-2B</td>
 <td>80.1</td>
 </tr>
 <tr>
-<td>EVA-CLIP <span class="citation" data-cites="sun_eva-clip_2023">(Sun
-et al. 2023)</span></td>
+<td>EVA-CLIP <span class="citation" data-cites="sun_eva-clip_2023">(<a
+href="#ref-sun_eva-clip_2023" role="doc-biblioref">Sun et al.
+2023</a>)</span></td>
 <td>ViT-E/14</td>
 <td>LAION-2B</td>
 <td>82.0</td>
 </tr>
 <tr>
-<td>CoCa <span class="citation" data-cites="yu_coca_2022">(Yu et al.
-2022)</span></td>
+<td>CoCa <span class="citation" data-cites="yu_coca_2022">(<a
+href="#ref-yu_coca_2022" role="doc-biblioref">Yu et al.
+2022</a>)</span></td>
 <td>ViT-g</td>
 <td>ALIGN, JFT-3B</td>
 <td>86.3</td>
@@ -206,8 +222,9 @@ over the whole batch. With thousands of pairs spread over many
 accelerators, every device needs the vectors of all the others before it
 can compute its part of the loss, and the full table of similarities has
 to be kept in memory.</p>
-<p>SigLIP <span class="citation" data-cites="zhai_sigmoid_2023">(Zhai et
-al. 2023)</span> removes the sum. It asks a separate yes-or-no question
+<p>SigLIP <span class="citation" data-cites="zhai_sigmoid_2023">(<a
+href="#ref-zhai_sigmoid_2023" role="doc-biblioref">Zhai et al.
+2023</a>)</span> removes the sum. It asks a separate yes-or-no question
 for each combination of an image and a text:</p>
 <p><span class="blog-math" id="eq:siglip"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>σ</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mspace width="0.167em"></mspace><msub><mi>u</mi><mi>i</mi></msub><mo>⋅</mo><msub><mi>v</mi><mi>j</mi></msub><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:siglip}
 \mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} \sum_{j=1}^{N} \log \sigma\big(z_{ij}\,(t\, u_i \cdot v_j + b)\big)
@@ -238,26 +255,30 @@ visual input<a class="heading-link" href="#language-models-with-a-visual-input" 
 answer a question about an image it needs a language model, and the
 usual construction takes the pretrained image encoder and connects it to
 one. Flamingo <span class="citation"
-data-cites="alayrac_flamingo_2022">(Alayrac et al. 2022)</span> inserts
-new attention layers into a frozen language model, through which it
-looks at the image features. It can pick up a task from a few examples
-in the prompt. BLIP-2 <span class="citation"
-data-cites="li_blip-2_2023">(J. Li et al. 2023)</span> freezes both
-parts and trains only a small network between them. On the question
-answering benchmark VQAv2 it reaches 65.0% without having been tuned for
-it.</p>
-<p>LLaVA-1.5 <span class="citation" data-cites="liu_improved_2024">(Liu
-et al. 2024)</span> is simpler still. A network of two layers translates
+data-cites="alayrac_flamingo_2022">(<a href="#ref-alayrac_flamingo_2022"
+role="doc-biblioref">Alayrac et al. 2022</a>)</span> inserts new
+attention layers into a frozen language model, through which it looks at
+the image features. It can pick up a task from a few examples in the
+prompt. BLIP-2 <span class="citation" data-cites="li_blip-2_2023">(<a
+href="#ref-li_blip-2_2023" role="doc-biblioref">J. Li et al.
+2023</a>)</span> freezes both parts and trains only a small network
+between them. On the question answering benchmark VQAv2 it reaches 65.0%
+without having been tuned for it.</p>
+<p>LLaVA-1.5 <span class="citation" data-cites="liu_improved_2024">(<a
+href="#ref-liu_improved_2024" role="doc-biblioref">Liu et al.
+2024</a>)</span> is simpler still. A network of two layers translates
 the features of a CLIP encoder into inputs for a language model with 13
 billion parameters. The whole was trained on 1.2 million examples of
 instructions and answers, and it reaches 80.0% on VQAv2. Its successor
 with a language model of 34 billion parameters <span class="citation"
-data-cites="lee_llava-next_2024">(Lee et al. 2024)</span> reaches 83.7%,
-above the 77.2% reported for GPT-4V <span class="citation"
-data-cites="noauthor_gpt-4vision_2023">(OpenAI 2023)</span>. By late
-2024 open models had caught up with the closed ones on most academic
-benchmarks of this kind. On open-ended questions, long documents and
-reasoning the closed models were still ahead.</p>
+data-cites="lee_llava-next_2024">(<a href="#ref-lee_llava-next_2024"
+role="doc-biblioref">Lee et al. 2024</a>)</span> reaches 83.7%, above
+the 77.2% reported for GPT-4V <span class="citation"
+data-cites="noauthor_gpt-4vision_2023">(<a
+href="#ref-noauthor_gpt-4vision_2023" role="doc-biblioref">OpenAI
+2023</a>)</span>. By late 2024 open models had caught up with the closed
+ones on most academic benchmarks of this kind. On open-ended questions,
+long documents and reasoning the closed models were still ahead.</p>
 <h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
@@ -371,7 +392,7 @@ href="https://doi.org/10.48550/arXiv.2303.15343">https://doi.org/10.48550/arXiv.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

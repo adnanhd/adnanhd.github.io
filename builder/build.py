@@ -121,6 +121,15 @@ def main():
         (bib_dir / f"{p['id']}.txt").write_text(p["bibtex"] + "\n")
     print(f"Built {bib_dir} ({len(records)} records)")
 
+    # Links name a page's folder, never its index.html (posts and paper
+    # pages included, whichever builder wrote them).
+    from .build_utils import drop_index_html
+    for page in [BASE_DIR / "index.html", *BASE_DIR.glob("*/index.html"),
+                 *BASE_DIR.glob("projects/*/index.html"), *BASE_DIR.glob("blogs/*/index.html")]:
+        text = page.read_text()
+        if (new := drop_index_html(text)) != text:
+            page.write_text(new)
+
     # Search index over the generated post and project pages (pagefind).
     # The blog search box queries it at runtime, so the listing no longer
     # has to carry the full text of every post as an attribute.

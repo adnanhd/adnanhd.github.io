@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#noise-added-and-removed">Noise added and removed</a><a href="#noise-schedules">Noise schedules</a><a href="#fewer-steps">Fewer steps</a><a href="#latent-space-and-guidance">Latent space and guidance</a><a href="#the-diffusion-transformer">The Diffusion Transformer</a><a href="#results">Results</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#noise-added-and-removed">Noise added and removed</a><a href="#noise-schedules">Noise schedules</a><a href="#fewer-steps">Fewer steps</a><a href="#latent-space-and-guidance">Latent space and guidance</a><a href="#the-diffusion-transformer">The Diffusion Transformer</a><a href="#results">Results</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Diffusion Models and DiT: Noise Schedules, DDIM, and Scalable Transformers</h1>
             <div class="blog-meta">Denoising diffusion and transformer backbones for generation</div>
             <article class="blog-body">
@@ -66,8 +66,9 @@ is mixed with Gaussian noise and a network has to say what the noise
 was. To generate an image, the network starts from pure noise and
 removes a little of it at a time. The task is plain regression, so
 training is stable. DDPM <span class="citation"
-data-cites="ho_denoising_2020">(Ho et al. 2020)</span> reached an FID of
-3.17 on CIFAR-10 in this way, the lowest published until then. (FID, the
+data-cites="ho_denoising_2020">(<a href="#ref-ho_denoising_2020"
+role="doc-biblioref">Ho et al. 2020</a>)</span> reached an FID of 3.17
+on CIFAR-10 in this way, the lowest published until then. (FID, the
 Frechet Inception Distance, measures how far the statistics of generated
 images are from those of real ones, so lower is better.) The cost was
 1000 passes through the network for every batch of images. Much of the
@@ -105,10 +106,12 @@ and a small amount of fresh noise is added before the next step. Up to a
 scale factor, the predicted noise is also the gradient of the
 log-density of the noisy images, which is called the score. Because of
 this, diffusion models and the slightly older score-based models <span
-class="citation" data-cites="song_generative_2020">(Song and Ermon
-2020)</span> can be treated as one method and described by a single
+class="citation" data-cites="song_generative_2020">(<a
+href="#ref-song_generative_2020" role="doc-biblioref">Song and Ermon
+2020</a>)</span> can be treated as one method and described by a single
 stochastic differential equation <span class="citation"
-data-cites="song_score-based_2021">(Y. Song et al. 2021)</span>.</p>
+data-cites="song_score-based_2021">(<a href="#ref-song_score-based_2021"
+role="doc-biblioref">Y. Song et al. 2021</a>)</span>.</p>
 <h2 id="noise-schedules">Noise schedules<a class="heading-link" href="#noise-schedules" aria-label="Link to this section"></a></h2>
 <p>The schedule, the rate at which
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>α</mi><mo accent="true">‾</mo></mover><mi>t</mi></msub><annotation encoding="application/x-tex">\bar\alpha_t</annotation></semantics></math>
@@ -117,92 +120,105 @@ how much to almost pure noise. DDPM adds noise at a rate that grows
 linearly with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.
 Improved DDPM <span class="citation"
-data-cites="nichol_improved_2021">(Nichol and Dhariwal 2021)</span>
-found that this destroys small images too early and replaced it by a
-cosine curve. It also let the network learn the variance of each
-backward step, so that fewer steps give the same quality.</p>
-<p>EDM <span class="citation"
-data-cites="karras_elucidating_2022">(Karras et al. 2022)</span> showed
-how many separate choices such a model contains: the schedule, the
-scaling of the network's inputs and outputs, the weight of each noise
-level in the loss, and the sampler. Earlier papers had fixed them
-together. EDM studied each one on its own. With a U-Net of 56M
-parameters, the FID on CIFAR-10 fell to 1.79 with class labels and 1.97
-without.</p>
+data-cites="nichol_improved_2021">(<a href="#ref-nichol_improved_2021"
+role="doc-biblioref">Nichol and Dhariwal 2021</a>)</span> found that
+this destroys small images too early and replaced it by a cosine curve.
+It also let the network learn the variance of each backward step, so
+that fewer steps give the same quality.</p>
+<p>EDM <span class="citation" data-cites="karras_elucidating_2022">(<a
+href="#ref-karras_elucidating_2022" role="doc-biblioref">Karras et al.
+2022</a>)</span> showed how many separate choices such a model contains:
+the schedule, the scaling of the network's inputs and outputs, the
+weight of each noise level in the loss, and the sampler. Earlier papers
+had fixed them together. EDM studied each one on its own. With a U-Net
+of 56M parameters, the FID on CIFAR-10 fell to 1.79 with class labels
+and 1.97 without.</p>
 <h2 id="fewer-steps">Fewer steps<a class="heading-link" href="#fewer-steps" aria-label="Link to this section"></a></h2>
-<p>DDIM <span class="citation" data-cites="song_denoising_2022">(J. Song
-et al. 2021)</span> changes nothing in the trained network. It only
-leaves out the fresh noise during generation. The way from noise to
-image is then deterministic, the solution of an ordinary differential
-equation, and it can be followed in larger steps. This makes sampling 10
-to 50 times faster. DPM-Solver++ <span class="citation"
-data-cites="lu_dpm-solver_2022">(Lu et al. 2022)</span> uses a
-higher-order solver for the same equation and needs 15 to 20 steps.</p>
+<p>DDIM <span class="citation" data-cites="song_denoising_2022">(<a
+href="#ref-song_denoising_2022" role="doc-biblioref">J. Song et al.
+2021</a>)</span> changes nothing in the trained network. It only leaves
+out the fresh noise during generation. The way from noise to image is
+then deterministic, the solution of an ordinary differential equation,
+and it can be followed in larger steps. This makes sampling 10 to 50
+times faster. DPM-Solver++ <span class="citation"
+data-cites="lu_dpm-solver_2022">(<a href="#ref-lu_dpm-solver_2022"
+role="doc-biblioref">Lu et al. 2022</a>)</span> uses a higher-order
+solver for the same equation and needs 15 to 20 steps.</p>
 <p>How large the steps may be depends on how curved the path is. Flow
-matching <span class="citation" data-cites="lipman_flow_2023">(Lipman et
-al. 2023)</span> therefore chooses the path first. It connects a noise
+matching <span class="citation" data-cites="lipman_flow_2023">(<a
+href="#ref-lipman_flow_2023" role="doc-biblioref">Lipman et al.
+2023</a>)</span> therefore chooses the path first. It connects a noise
 sample and an image by a straight line and trains the network to predict
 the velocity along that line. The regression is as simple as before, and
 the resulting paths are straighter. Consistency models <span
-class="citation" data-cites="song_consistency_2023">(Song et al.
-2023)</span> go furthest and train a network to jump from any point of a
-path directly to its end. Distilled from an EDM model, such a network
-reaches 3.55 on CIFAR-10 in a single step.</p>
+class="citation" data-cites="song_consistency_2023">(<a
+href="#ref-song_consistency_2023" role="doc-biblioref">Song et al.
+2023</a>)</span> go furthest and train a network to jump from any point
+of a path directly to its end. Distilled from an EDM model, such a
+network reaches 3.55 on CIFAR-10 in a single step.</p>
 <h2 id="latent-space-and-guidance">Latent space and guidance<a class="heading-link" href="#latent-space-and-guidance" aria-label="Link to this section"></a></h2>
 <p>Running a network on every pixel of a large image is wasteful, since
 most pixels carry fine texture. Latent diffusion <span class="citation"
-data-cites="rombach_high-resolution_2022">(Rombach et al. 2022)</span>
-first trains an autoencoder that compresses images into a small grid of
-vectors, freezes it, and trains the diffusion model on that grid. The
-decoder turns the result back into pixels. Stable Diffusion is built
-this way.</p>
+data-cites="rombach_high-resolution_2022">(<a
+href="#ref-rombach_high-resolution_2022" role="doc-biblioref">Rombach et
+al. 2022</a>)</span> first trains an autoencoder that compresses images
+into a small grid of vectors, freezes it, and trains the diffusion model
+on that grid. The decoder turns the result back into pixels. Stable
+Diffusion is built this way.</p>
 <p>The other ingredient is guidance. <span class="citation"
-data-cites="dhariwal_diffusion_2021">Dhariwal and Nichol (2021)</span>
-improved the U-Net and pushed each step towards the wanted class with
-the gradient of a classifier. With both changes diffusion passed BigGAN,
-a large generative adversarial network (GAN), on ImageNet.
-Classifier-free guidance needs no classifier. The same network predicts
-the noise once with the condition and once without it, and the
-difference between the two predictions is amplified. GLIDE <span
-class="citation" data-cites="nichol_glide_2022">(Nichol et al.
-2022)</span> found that for text prompts this gives more realistic
-images than guidance by CLIP, a model that scores how well an image fits
-a text. Imagen <span class="citation"
-data-cites="saharia_photorealistic_2022">(Saharia et al. 2022)</span>
-added that a larger text encoder helps more than a larger image
-model.</p>
+data-cites="dhariwal_diffusion_2021"><a
+href="#ref-dhariwal_diffusion_2021"
+role="doc-biblioref">Dhariwal and Nichol (2021)</a></span> improved the U-Net and pushed each
+step towards the wanted class with the gradient of a classifier. With
+both changes diffusion passed BigGAN, a large generative adversarial
+network (GAN), on ImageNet. Classifier-free guidance needs no
+classifier. The same network predicts the noise once with the condition
+and once without it, and the difference between the two predictions is
+amplified. GLIDE <span class="citation"
+data-cites="nichol_glide_2022">(<a href="#ref-nichol_glide_2022"
+role="doc-biblioref">Nichol et al. 2022</a>)</span> found that for text
+prompts this gives more realistic images than guidance by CLIP, a model
+that scores how well an image fits a text. Imagen <span class="citation"
+data-cites="saharia_photorealistic_2022">(<a
+href="#ref-saharia_photorealistic_2022" role="doc-biblioref">Saharia et
+al. 2022</a>)</span> added that a larger text encoder helps more than a
+larger image model.</p>
 <h2 id="the-diffusion-transformer">The Diffusion Transformer<a class="heading-link" href="#the-diffusion-transformer" aria-label="Link to this section"></a></h2>
 <p>Up to this point almost every model used a U-Net, a convolutional
 network that shrinks the image, enlarges it again and connects the two
 halves by skip connections. DiT <span class="citation"
-data-cites="peebles_scalable_2023">(Peebles and Xie 2023)</span> kept
-the frozen autoencoder and the objective of latent diffusion and
-replaced the U-Net by a Vision Transformer. The latent grid is cut into
-patches, the patches become tokens, and the time step and the class
-label set the scale and shift of the normalisation layers. Since nothing
-else moved, the paper could measure what the backbone does. The more
-computation the Transformer spends on an image, the lower the FID,
-whether it goes into a larger network or into smaller patches. The
-largest model, DiT-XL/2 with 675M parameters, reached 2.27 on ImageNet
-at 256 by 256 pixels. U-ViT <span class="citation"
-data-cites="bao_all_2023">(Bao et al. 2023)</span> came to 2.29 with
-another design. It treats the time step and the condition as additional
-tokens and keeps the long skip connections of the U-Net.</p>
+data-cites="peebles_scalable_2023">(<a href="#ref-peebles_scalable_2023"
+role="doc-biblioref">Peebles and Xie 2023</a>)</span> kept the frozen
+autoencoder and the objective of latent diffusion and replaced the U-Net
+by a Vision Transformer. The latent grid is cut into patches, the
+patches become tokens, and the time step and the class label set the
+scale and shift of the normalisation layers. Since nothing else moved,
+the paper could measure what the backbone does. The more computation the
+Transformer spends on an image, the lower the FID, whether it goes into
+a larger network or into smaller patches. The largest model, DiT-XL/2
+with 675M parameters, reached 2.27 on ImageNet at 256 by 256 pixels.
+U-ViT <span class="citation" data-cites="bao_all_2023">(<a
+href="#ref-bao_all_2023" role="doc-biblioref">Bao et al.
+2023</a>)</span> came to 2.29 with another design. It treats the time
+step and the condition as additional tokens and keeps the long skip
+connections of the U-Net.</p>
 <p>Text-to-image models followed.
 PixArt-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
-<span class="citation" data-cites="chen_pixart-_2023">(Chen et al.
-2023)</span> trained a DiT with 600M parameters for a small part of the
-compute that Stable Diffusion had needed. Stable Diffusion 3 <span
-class="citation" data-cites="esser_scaling_2024">(Esser et al.
-2024)</span> gives text and image tokens separate weights, lets them
+<span class="citation" data-cites="chen_pixart-_2023">(<a
+href="#ref-chen_pixart-_2023" role="doc-biblioref">Chen et al.
+2023</a>)</span> trained a DiT with 600M parameters for a small part of
+the compute that Stable Diffusion had needed. Stable Diffusion 3 <span
+class="citation" data-cites="esser_scaling_2024">(<a
+href="#ref-esser_scaling_2024" role="doc-biblioref">Esser et al.
+2024</a>)</span> gives text and image tokens separate weights, lets them
 attend to each other, and trains with straight paths as in flow
 matching. With 8 billion parameters it samples in 28 steps. Sora <span
-class="citation"
-data-cites="noauthor_sora_2024">(<em><span>SORA</span></em> 2024)</span>
-cuts video into patches that extend over space and time and generates
-clips of up to a minute. OpenAI's own report also shows where it fails:
-glass does not shatter as it should, and a bitten cookie has no bite
-mark.</p>
+class="citation" data-cites="noauthor_sora_2024">(<a
+href="#ref-noauthor_sora_2024"
+role="doc-biblioref"><em><span>SORA</span></em> 2024</a>)</span> cuts
+video into patches that extend over space and time and generates clips
+of up to a minute. OpenAI's own report also shows where it fails: glass
+does not shatter as it should, and a bitten cookie has no bite mark.</p>
 <h2 id="results">Results<a class="heading-link" href="#results" aria-label="Link to this section"></a></h2>
 <p>Table <a href="#tbl:diffusion-results">1</a> puts
 the two developments side by side. In the CIFAR-10 rows the number of
@@ -226,24 +242,27 @@ benchmarks</caption>
 </thead>
 <tbody>
 <tr>
-<td>DDPM <span class="citation" data-cites="ho_denoising_2020">(Ho et
-al. 2020)</span></td>
+<td>DDPM <span class="citation" data-cites="ho_denoising_2020">(<a
+href="#ref-ho_denoising_2020" role="doc-biblioref">Ho et al.
+2020</a>)</span></td>
 <td>U-Net</td>
 <td>CIFAR-10</td>
 <td>1000</td>
 <td>3.17</td>
 </tr>
 <tr>
-<td>DDIM <span class="citation" data-cites="song_denoising_2022">(J.
-Song et al. 2021)</span></td>
+<td>DDIM <span class="citation" data-cites="song_denoising_2022">(<a
+href="#ref-song_denoising_2022" role="doc-biblioref">J. Song et al.
+2021</a>)</span></td>
 <td>U-Net</td>
 <td>CIFAR-10</td>
 <td>50</td>
 <td>4.67</td>
 </tr>
 <tr>
-<td>EDM <span class="citation"
-data-cites="karras_elucidating_2022">(Karras et al. 2022)</span></td>
+<td>EDM <span class="citation" data-cites="karras_elucidating_2022">(<a
+href="#ref-karras_elucidating_2022" role="doc-biblioref">Karras et al.
+2022</a>)</span></td>
 <td>U-Net</td>
 <td>CIFAR-10, class labels</td>
 <td>35</td>
@@ -251,15 +270,17 @@ data-cites="karras_elucidating_2022">(Karras et al. 2022)</span></td>
 </tr>
 <tr>
 <td>Consistency distillation <span class="citation"
-data-cites="song_consistency_2023">(Song et al. 2023)</span></td>
+data-cites="song_consistency_2023">(<a href="#ref-song_consistency_2023"
+role="doc-biblioref">Song et al. 2023</a>)</span></td>
 <td>U-Net</td>
 <td>CIFAR-10</td>
 <td>1</td>
 <td>3.55</td>
 </tr>
 <tr>
-<td>BigGAN-deep <span class="citation"
-data-cites="brock_large_2019">(Brock et al. 2019)</span></td>
+<td>BigGAN-deep <span class="citation" data-cites="brock_large_2019">(<a
+href="#ref-brock_large_2019" role="doc-biblioref">Brock et al.
+2019</a>)</span></td>
 <td>GAN</td>
 <td>ImageNet 256</td>
 <td>1</td>
@@ -267,8 +288,9 @@ data-cites="brock_large_2019">(Brock et al. 2019)</span></td>
 </tr>
 <tr>
 <td>ADM-G <span class="citation"
-data-cites="dhariwal_diffusion_2021">(Dhariwal and Nichol
-2021)</span></td>
+data-cites="dhariwal_diffusion_2021">(<a
+href="#ref-dhariwal_diffusion_2021" role="doc-biblioref">Dhariwal and
+Nichol 2021</a>)</span></td>
 <td>U-Net</td>
 <td>ImageNet 256</td>
 <td>250</td>
@@ -276,8 +298,9 @@ data-cites="dhariwal_diffusion_2021">(Dhariwal and Nichol
 </tr>
 <tr>
 <td>LDM-4-G <span class="citation"
-data-cites="rombach_high-resolution_2022">(Rombach et al.
-2022)</span></td>
+data-cites="rombach_high-resolution_2022">(<a
+href="#ref-rombach_high-resolution_2022" role="doc-biblioref">Rombach et
+al. 2022</a>)</span></td>
 <td>U-Net, latent</td>
 <td>ImageNet 256</td>
 <td>250</td>
@@ -285,7 +308,8 @@ data-cites="rombach_high-resolution_2022">(Rombach et al.
 </tr>
 <tr>
 <td>DiT-XL/2 <span class="citation"
-data-cites="peebles_scalable_2023">(Peebles and Xie 2023)</span></td>
+data-cites="peebles_scalable_2023">(<a href="#ref-peebles_scalable_2023"
+role="doc-biblioref">Peebles and Xie 2023</a>)</span></td>
 <td>Transformer, latent</td>
 <td>ImageNet 256</td>
 <td>250</td>
@@ -438,7 +462,7 @@ href="https://openai.com/index/video-generation-models-as-world-simulators/">htt
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

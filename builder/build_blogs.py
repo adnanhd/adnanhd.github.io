@@ -99,7 +99,7 @@ def _label_equations(org_text):
 def _pandoc(org_text, bib):
     cmd = ["pandoc", "-f", "org", "-t", "html5", "--mathml", "--no-highlight"]
     if bib and bib.exists():
-        cmd += ["--citeproc", "--bibliography", str(bib)]
+        cmd += ["--citeproc", "--bibliography", str(bib), "-M", "link-citations=true"]
     return subprocess.run(cmd, input=org_text, capture_output=True, text=True,
                           check=True).stdout
 
@@ -208,6 +208,8 @@ def _postprocess(html):
                   lambda m: m.group(1) + LINK_ABBREVS[m.group(2)], html)
     html = _number_targets(html)
     html = _merge_footnotes(html)
+    from .build_utils import link_whole_citations
+    html = link_whole_citations(html)
 
     html = re.sub(r"<table\b", '<div class="blog-table"><table', html)
     html = html.replace("</table>", "</table></div>")

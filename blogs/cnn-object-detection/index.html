@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#from-lenet-to-resnet">From LeNet to ResNet</a><a href="#two-stages">Two stages</a><a href="#one-stage">One stage</a><a href="#small-objects">Small objects</a><a href="#detection-without-anchors">Detection without anchors</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#from-lenet-to-resnet">From LeNet to ResNet</a><a href="#two-stages">Two stages</a><a href="#one-stage">One stage</a><a href="#small-objects">Small objects</a><a href="#detection-without-anchors">Detection without anchors</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>CNN Object Detection: From LeNet and AlexNet to Modern Detector Backbones</h1>
             <div class="blog-meta">Convolutional backbones and CNN-based object detection</div>
             <article class="blog-body">
@@ -66,8 +66,9 @@ box around each of them. Before deep learning the best systems had
 stalled near 33% on the PASCAL VOC benchmark, measured in mean average
 precision (mAP), a score that drops with every missed, misplaced or
 invented box. R-CNN <span class="citation"
-data-cites="girshick_rich_2014">(Girshick et al. 2014)</span> passed
-image regions to a convolutional network (CNN) that had been trained to
+data-cites="girshick_rich_2014">(<a href="#ref-girshick_rich_2014"
+role="doc-biblioref">Girshick et al. 2014</a>)</span> passed image
+regions to a convolutional network (CNN) that had been trained to
 classify ImageNet photographs, and the score rose to 53.3%.</p>
 <p>Detectors have been built in two parts since then. The backbone is a
 classification network without its last layers, and it turns the image
@@ -75,28 +76,36 @@ into feature maps. The head reads boxes and class labels from these
 maps. Both parts improved over the years, often in the same paper.</p>
 <h2 id="from-lenet-to-resnet">From LeNet to ResNet<a class="heading-link" href="#from-lenet-to-resnet" aria-label="Link to this section"></a></h2>
 <p>LeNet <span class="citation"
-data-cites="lecun_gradient-based_1998">(LeCun et al. 1998)</span> fixed
-the form of the backbone in 1998. Small learned filters slide over the
-image, the result is shrunk and filtered again, and the whole network is
-trained end to end, in this case to read handwritten digits. AlexNet
-<span class="citation" data-cites="krizhevsky_imagenet_2017">(Krizhevsky
-et al. 2017)</span> did the same at the scale of ImageNet <span
-class="citation" data-cites="deng_imagenet_2009">(Deng et al.
-2009)</span> in 2012 and beat every system with hand-made features by a
-wide margin. VGG <span class="citation"
-data-cites="simonyan_very_2015">(Simonyan and Zisserman 2015)</span>
-replaced large filters by many layers of
+data-cites="lecun_gradient-based_1998">(<a
+href="#ref-lecun_gradient-based_1998" role="doc-biblioref">LeCun et al.
+1998</a>)</span> fixed the form of the backbone in 1998. Small learned
+filters slide over the image, the result is shrunk and filtered again,
+and the whole network is trained end to end, in this case to read
+handwritten digits. AlexNet <span class="citation"
+data-cites="krizhevsky_imagenet_2017">(<a
+href="#ref-krizhevsky_imagenet_2017" role="doc-biblioref">Krizhevsky et
+al. 2017</a>)</span> did the same at the scale of ImageNet <span
+class="citation" data-cites="deng_imagenet_2009">(<a
+href="#ref-deng_imagenet_2009" role="doc-biblioref">Deng et al.
+2009</a>)</span> in 2012 and beat every system with hand-made features
+by a wide margin. VGG <span class="citation"
+data-cites="simonyan_very_2015">(<a href="#ref-simonyan_very_2015"
+role="doc-biblioref">Simonyan and Zisserman 2015</a>)</span> replaced
+large filters by many layers of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math>
 ones, and Inception <span class="citation"
-data-cites="szegedy_going_2014">(Szegedy et al. 2015)</span> applied
-filters of several sizes side by side. Deeper networks were better but
-harder to train, until ResNet <span class="citation"
-data-cites="he_deep_2015">(He et al. 2016)</span> gave each block a
-shortcut around itself. The block then only has to learn a change to its
-input, and networks of a hundred layers became practical.</p>
+data-cites="szegedy_going_2014">(<a href="#ref-szegedy_going_2014"
+role="doc-biblioref">Szegedy et al. 2015</a>)</span> applied filters of
+several sizes side by side. Deeper networks were better but harder to
+train, until ResNet <span class="citation" data-cites="he_deep_2015">(<a
+href="#ref-he_deep_2015" role="doc-biblioref">He et al. 2016</a>)</span>
+gave each block a shortcut around itself. The block then only has to
+learn a change to its input, and networks of a hundred layers became
+practical.</p>
 <p>The features of such a network are useful well beyond classification.
-DeCAF <span class="citation" data-cites="donahue_decaf_2014">(Donahue et
-al. 2014)</span> took the middle layers of a CNN trained on ImageNet
+DeCAF <span class="citation" data-cites="donahue_decaf_2014">(<a
+href="#ref-donahue_decaf_2014" role="doc-biblioref">Donahue et al.
+2014</a>)</span> took the middle layers of a CNN trained on ImageNet
 labels, used them unchanged on other tasks and got good results.
 Detection gains a lot from this, because its labels are expensive:
 someone has to draw every box. Most detectors therefore start from a
@@ -106,42 +115,50 @@ better detector.</p>
 <p>The detectors of the 2000s slid a window over the image and scored
 hand-made features inside it, such as the histograms of gradient
 directions (HOG) of <span class="citation"
-data-cites="dalal_histograms_2005">Dalal and Triggs (2005)</span> or the
-movable object parts of the deformable part model <span class="citation"
-data-cites="felzenszwalb_discriminatively_2008">(Felzenszwalb et al.
-2008)</span>. R-CNN still scored regions one by one, but with CNN
-features. An older algorithm, selective search, proposes about 2000
-regions per image, and each of them goes through the network separately.
-One image takes tens of seconds.</p>
-<p>Fast R-CNN <span class="citation"
-data-cites="girshick_fast_2015">(Girshick 2015)</span> runs the backbone
-once over the whole image and cuts the features of each region out of
-the shared map. This made the network 213 times faster at test time and
-left the proposals as the slow step. Faster R-CNN <span class="citation"
-data-cites="ren_faster_2016">(Ren et al. 2015)</span> therefore learns
-the proposals as well. A small network on the same feature map scores
-nine reference boxes of fixed sizes and shapes, called anchors, at each
-position, and passes the promising ones to the second stage. The
-detector reached 73.2% on VOC at 5 images per second.</p>
+data-cites="dalal_histograms_2005"><a
+href="#ref-dalal_histograms_2005" role="doc-biblioref">Dalal and Triggs (2005)</a></span>
+or the movable object parts of the deformable part model <span
+class="citation" data-cites="felzenszwalb_discriminatively_2008">(<a
+href="#ref-felzenszwalb_discriminatively_2008"
+role="doc-biblioref">Felzenszwalb et al. 2008</a>)</span>. R-CNN still
+scored regions one by one, but with CNN features. An older algorithm,
+selective search, proposes about 2000 regions per image, and each of
+them goes through the network separately. One image takes tens of
+seconds.</p>
+<p>Fast R-CNN <span class="citation" data-cites="girshick_fast_2015">(<a
+href="#ref-girshick_fast_2015" role="doc-biblioref">Girshick
+2015</a>)</span> runs the backbone once over the whole image and cuts
+the features of each region out of the shared map. This made the network
+213 times faster at test time and left the proposals as the slow step.
+Faster R-CNN <span class="citation" data-cites="ren_faster_2016">(<a
+href="#ref-ren_faster_2016" role="doc-biblioref">Ren et al.
+2015</a>)</span> therefore learns the proposals as well. A small network
+on the same feature map scores nine reference boxes of fixed sizes and
+shapes, called anchors, at each position, and passes the promising ones
+to the second stage. The detector reached 73.2% on VOC at 5 images per
+second.</p>
 <p>The second stage was improved further. Mask R-CNN <span
-class="citation" data-cites="he_mask_2018">(He et al. 2017)</span> also
-predicts a mask for each object, and it samples region features by
-interpolation, where its predecessors had rounded the positions to the
-grid. Cascade R-CNN <span class="citation"
-data-cites="cai_cascade_2017">(Cai and Vasconcelos 2018)</span> looks at
-how boxes are judged. A predicted box counts as correct if its overlap
-with the true box, their intersection divided by their union, exceeds a
-threshold, and a head trained with a low threshold is bad at improving
-boxes that are already tight. The cascade has three heads in a row,
-trained at 0.5, 0.6 and 0.7.</p>
+class="citation" data-cites="he_mask_2018">(<a href="#ref-he_mask_2018"
+role="doc-biblioref">He et al. 2017</a>)</span> also predicts a mask for
+each object, and it samples region features by interpolation, where its
+predecessors had rounded the positions to the grid. Cascade R-CNN <span
+class="citation" data-cites="cai_cascade_2017">(<a
+href="#ref-cai_cascade_2017" role="doc-biblioref">Cai and Vasconcelos
+2018</a>)</span> looks at how boxes are judged. A predicted box counts
+as correct if its overlap with the true box, their intersection divided
+by their union, exceeds a threshold, and a head trained with a low
+threshold is bad at improving boxes that are already tight. The cascade
+has three heads in a row, trained at 0.5, 0.6 and 0.7.</p>
 <h2 id="one-stage">One stage<a class="heading-link" href="#one-stage" aria-label="Link to this section"></a></h2>
-<p>YOLO <span class="citation" data-cites="redmon_you_2016">(Redmon et
-al. 2016)</span> dropped the proposals. It divides the image into a
+<p>YOLO <span class="citation" data-cites="redmon_you_2016">(<a
+href="#ref-redmon_you_2016" role="doc-biblioref">Redmon et al.
+2016</a>)</span> dropped the proposals. It divides the image into a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>×</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">7 \times 7</annotation></semantics></math>
 grid, and each cell predicts two boxes and the class probabilities
 directly. It ran at 45 images per second, but its boxes were less
 precise, and it reached only 63.4% on VOC. SSD <span class="citation"
-data-cites="liu_ssd_2016">(Liu et al. 2016)</span> predicts from several
+data-cites="liu_ssd_2016">(<a href="#ref-liu_ssd_2016"
+role="doc-biblioref">Liu et al. 2016</a>)</span> predicts from several
 feature maps, fine ones for small objects and coarse ones for large. It
 got to 76.8% at 22 images per second. Two-stage detectors with deeper
 backbones soon moved ahead again, and the reason lay in the
@@ -151,7 +168,8 @@ holds perhaps ten objects. Almost all of them are easy background. Each
 adds only a little to the loss, but their sum outweighs the objects. A
 two-stage detector avoids this, since its first stage discards most of
 the background. RetinaNet <span class="citation"
-data-cites="lin_focal_2018">(Lin, Goyal, et al. 2017)</span> changed the
+data-cites="lin_focal_2018">(<a href="#ref-lin_focal_2018"
+role="doc-biblioref">Lin, Goyal, et al. 2017</a>)</span> changed the
 loss function. The focal loss of one location is</p>
 <p><span class="blog-math" id="eq:focal"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">L</mi></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>t</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>γ</mi></msup><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><msub><mi>p</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:focal}
 \mathrm{FL}(p_t) = -(1 - p_t)^{\gamma} \log p_t
@@ -172,33 +190,41 @@ of its time.</p>
 tell a car from a bus, but a small object has almost vanished from them.
 The early layers still contain it, and their features are too simple to
 name it. The feature pyramid network (FPN) <span class="citation"
-data-cites="lin_feature_2017">(Lin, Dollár, et al. 2017)</span> adds a
-second path that carries the deep features back to the finer maps and
-merges the two level by level. Every level then has strong features, at
-little extra cost. Mask R-CNN and RetinaNet both use it.</p>
+data-cites="lin_feature_2017">(<a href="#ref-lin_feature_2017"
+role="doc-biblioref">Lin, Dollár, et al. 2017</a>)</span> adds a second
+path that carries the deep features back to the finer maps and merges
+the two level by level. Every level then has strong features, at little
+extra cost. Mask R-CNN and RetinaNet both use it.</p>
 <p>EfficientDet <span class="citation"
-data-cites="tan_efficientdet_2020">(Tan et al. 2020)</span> lets
-information pass between the levels in both directions and enlarges the
-backbone, the pyramid and the input image together. YOLO v3 <span
-class="citation" data-cites="redmon_yolov3_2018">(Redmon and Farhadi
-2018)</span> predicts boxes at three scales in a similar way, and YOLO
-v4 <span class="citation"
-data-cites="bochkovskiy_yolov4_2020">(Bochkovskiy et al. 2020)</span>
-then collected many small improvements in training and design. On COCO
-<span class="citation" data-cites="lin_coco_2014">(Lin et al.
-2014)</span>, a later benchmark with a stricter average precision (AP),
-it reached 43.5 at 65 images per second.</p>
+data-cites="tan_efficientdet_2020">(<a href="#ref-tan_efficientdet_2020"
+role="doc-biblioref">Tan et al. 2020</a>)</span> lets information pass
+between the levels in both directions and enlarges the backbone, the
+pyramid and the input image together. YOLO v3 <span class="citation"
+data-cites="redmon_yolov3_2018">(<a href="#ref-redmon_yolov3_2018"
+role="doc-biblioref">Redmon and Farhadi 2018</a>)</span> predicts boxes
+at three scales in a similar way, and YOLO v4 <span class="citation"
+data-cites="bochkovskiy_yolov4_2020">(<a
+href="#ref-bochkovskiy_yolov4_2020" role="doc-biblioref">Bochkovskiy et
+al. 2020</a>)</span> then collected many small improvements in training
+and design. On COCO <span class="citation"
+data-cites="lin_coco_2014">(<a href="#ref-lin_coco_2014"
+role="doc-biblioref">Lin et al. 2014</a>)</span>, a later benchmark with
+a stricter average precision (AP), it reached 43.5 at 65 images per
+second.</p>
 <h2 id="detection-without-anchors">Detection without anchors<a class="heading-link" href="#detection-without-anchors" aria-label="Link to this section"></a></h2>
 <p>The sizes and shapes of the anchors are set by hand and have to be
 chosen again for a new data set. Three detectors of 2018 and 2019
 removed them. CornerNet <span class="citation"
-data-cites="law_cornernet_2019">(Law and Deng 2018)</span> finds the
-top-left and bottom-right corners of the boxes and pairs them up.
-CenterNet <span class="citation" data-cites="zhou_objects_2019">(Zhou et
-al. 2019)</span> finds the centre of each object and reads the width and
+data-cites="law_cornernet_2019">(<a href="#ref-law_cornernet_2019"
+role="doc-biblioref">Law and Deng 2018</a>)</span> finds the top-left
+and bottom-right corners of the boxes and pairs them up. CenterNet <span
+class="citation" data-cites="zhou_objects_2019">(<a
+href="#ref-zhou_objects_2019" role="doc-biblioref">Zhou et al.
+2019</a>)</span> finds the centre of each object and reads the width and
 height at that point. In FCOS <span class="citation"
-data-cites="tian_fcos_2019">(Tian et al. 2019)</span> every position
-inside an object predicts its distance to the four sides of the box, and
+data-cites="tian_fcos_2019">(<a href="#ref-tian_fcos_2019"
+role="doc-biblioref">Tian et al. 2019</a>)</span> every position inside
+an object predicts its distance to the four sides of the box, and
 positions far from the centre get a lower score, which alone adds 3.6
 AP. All three reached about 42 AP on COCO, close to the anchor-based
 Cascade R-CNN.</p>
@@ -206,9 +232,10 @@ Cascade R-CNN.</p>
 the same object several times, and a rule called non-maximum suppression
 keeps the best box and deletes the ones that overlap it. In a crowd it
 also deletes boxes of other people. DETR <span class="citation"
-data-cites="carion_end--end_2020">(Carion et al. 2020)</span> needed no
-such rule: it put a Transformer on top of a ResNet and trained it to
-report each object once.</p>
+data-cites="carion_end--end_2020">(<a href="#ref-carion_end--end_2020"
+role="doc-biblioref">Carion et al. 2020</a>)</span> needed no such rule:
+it put a Transformer on top of a ResNet and trained it to report each
+object once.</p>
 <p>Table <a href="#tbl:cnn-detectors">1</a> gives the
 COCO results of the detectors above. AP is the average over overlap
 thresholds from 0.5 to 0.95, and AP50 uses the threshold 0.5 alone.
@@ -236,7 +263,8 @@ score 24 to 36 points below large ones.</p>
 <tbody>
 <tr>
 <td>Fast R-CNN <span class="citation"
-data-cites="girshick_fast_2015">(Girshick 2015)</span></td>
+data-cites="girshick_fast_2015">(<a href="#ref-girshick_fast_2015"
+role="doc-biblioref">Girshick 2015</a>)</span></td>
 <td>2015</td>
 <td>VGG-16</td>
 <td>19.7</td>
@@ -245,8 +273,9 @@ data-cites="girshick_fast_2015">(Girshick 2015)</span></td>
 <td>-</td>
 </tr>
 <tr>
-<td>Faster R-CNN <span class="citation"
-data-cites="ren_faster_2016">(Ren et al. 2015)</span></td>
+<td>Faster R-CNN <span class="citation" data-cites="ren_faster_2016">(<a
+href="#ref-ren_faster_2016" role="doc-biblioref">Ren et al.
+2015</a>)</span></td>
 <td>2015</td>
 <td>VGG-16</td>
 <td>21.9</td>
@@ -255,8 +284,9 @@ data-cites="ren_faster_2016">(Ren et al. 2015)</span></td>
 <td>-</td>
 </tr>
 <tr>
-<td>SSD-512 <span class="citation" data-cites="liu_ssd_2016">(Liu et al.
-2016)</span></td>
+<td>SSD-512 <span class="citation" data-cites="liu_ssd_2016">(<a
+href="#ref-liu_ssd_2016" role="doc-biblioref">Liu et al.
+2016</a>)</span></td>
 <td>2016</td>
 <td>VGG-16</td>
 <td>28.8</td>
@@ -266,7 +296,8 @@ data-cites="ren_faster_2016">(Ren et al. 2015)</span></td>
 </tr>
 <tr>
 <td>Faster R-CNN, FPN <span class="citation"
-data-cites="lin_feature_2017">(Lin, Dollár, et al. 2017)</span></td>
+data-cites="lin_feature_2017">(<a href="#ref-lin_feature_2017"
+role="doc-biblioref">Lin, Dollár, et al. 2017</a>)</span></td>
 <td>2017</td>
 <td>ResNet-101</td>
 <td>36.2</td>
@@ -275,8 +306,9 @@ data-cites="lin_feature_2017">(Lin, Dollár, et al. 2017)</span></td>
 <td>48.2</td>
 </tr>
 <tr>
-<td>RetinaNet <span class="citation" data-cites="lin_focal_2018">(Lin,
-Goyal, et al. 2017)</span></td>
+<td>RetinaNet <span class="citation" data-cites="lin_focal_2018">(<a
+href="#ref-lin_focal_2018" role="doc-biblioref">Lin, Goyal, et al.
+2017</a>)</span></td>
 <td>2017</td>
 <td>ResNet-101</td>
 <td>39.1</td>
@@ -285,8 +317,9 @@ Goyal, et al. 2017)</span></td>
 <td>50.2</td>
 </tr>
 <tr>
-<td>YOLO v3 <span class="citation"
-data-cites="redmon_yolov3_2018">(Redmon and Farhadi 2018)</span></td>
+<td>YOLO v3 <span class="citation" data-cites="redmon_yolov3_2018">(<a
+href="#ref-redmon_yolov3_2018" role="doc-biblioref">Redmon and Farhadi
+2018</a>)</span></td>
 <td>2018</td>
 <td>Darknet-53</td>
 <td>33.0</td>
@@ -296,7 +329,8 @@ data-cites="redmon_yolov3_2018">(Redmon and Farhadi 2018)</span></td>
 </tr>
 <tr>
 <td>Cascade R-CNN <span class="citation"
-data-cites="cai_cascade_2017">(Cai and Vasconcelos 2018)</span></td>
+data-cites="cai_cascade_2017">(<a href="#ref-cai_cascade_2017"
+role="doc-biblioref">Cai and Vasconcelos 2018</a>)</span></td>
 <td>2018</td>
 <td>ResNet-101</td>
 <td>42.8</td>
@@ -305,8 +339,9 @@ data-cites="cai_cascade_2017">(Cai and Vasconcelos 2018)</span></td>
 <td>55.2</td>
 </tr>
 <tr>
-<td>CornerNet <span class="citation"
-data-cites="law_cornernet_2019">(Law and Deng 2018)</span></td>
+<td>CornerNet <span class="citation" data-cites="law_cornernet_2019">(<a
+href="#ref-law_cornernet_2019" role="doc-biblioref">Law and Deng
+2018</a>)</span></td>
 <td>2018</td>
 <td>Hourglass-104</td>
 <td>42.1</td>
@@ -315,8 +350,9 @@ data-cites="law_cornernet_2019">(Law and Deng 2018)</span></td>
 <td>56.7</td>
 </tr>
 <tr>
-<td>FCOS <span class="citation" data-cites="tian_fcos_2019">(Tian et al.
-2019)</span></td>
+<td>FCOS <span class="citation" data-cites="tian_fcos_2019">(<a
+href="#ref-tian_fcos_2019" role="doc-biblioref">Tian et al.
+2019</a>)</span></td>
 <td>2019</td>
 <td>ResNet-101</td>
 <td>41.5</td>
@@ -326,8 +362,9 @@ data-cites="law_cornernet_2019">(Law and Deng 2018)</span></td>
 </tr>
 <tr>
 <td>YOLO v4 <span class="citation"
-data-cites="bochkovskiy_yolov4_2020">(Bochkovskiy et al.
-2020)</span></td>
+data-cites="bochkovskiy_yolov4_2020">(<a
+href="#ref-bochkovskiy_yolov4_2020" role="doc-biblioref">Bochkovskiy et
+al. 2020</a>)</span></td>
 <td>2020</td>
 <td>CSPDarknet-53</td>
 <td>43.5</td>
@@ -337,7 +374,8 @@ data-cites="bochkovskiy_yolov4_2020">(Bochkovskiy et al.
 </tr>
 <tr>
 <td>EfficientDet-D7 <span class="citation"
-data-cites="tan_efficientdet_2020">(Tan et al. 2020)</span></td>
+data-cites="tan_efficientdet_2020">(<a href="#ref-tan_efficientdet_2020"
+role="doc-biblioref">Tan et al. 2020</a>)</span></td>
 <td>2020</td>
 <td>EfficientNet-B6</td>
 <td>53.7</td>
@@ -546,7 +584,7 @@ href="https://doi.org/10.48550/arXiv.1904.07850">https://doi.org/10.48550/arXiv.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

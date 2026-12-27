@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,13 +57,14 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#one-query-per-object">One query per object</a><a href="#attention-around-a-point">Attention around a point</a><a href="#extra-supervision-during-training">Extra supervision during
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#one-query-per-object">One query per object</a><a href="#attention-around-a-point">Attention around a point</a><a href="#extra-supervision-during-training">Extra supervision during
 training</a><a href="#from-boxes-to-masks">From boxes to masks</a><a href="#accuracy-and-speed">Accuracy and speed</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Detection and Segmentation Transformers: DETR and Its Descendants</h1>
             <div class="blog-meta">Set prediction, bipartite matching, deformable attention</div>
             <article class="blog-body">
-<p>DETR <span class="citation" data-cites="carion_end--end_2020">(Carion
-et al. 2020)</span> is an object detector that names each object once. A
+<p>DETR <span class="citation" data-cites="carion_end--end_2020">(<a
+href="#ref-carion_end--end_2020" role="doc-biblioref">Carion et al.
+2020</a>)</span> is an object detector that names each object once. A
 Transformer reads the image and returns a fixed number of answers, 100
 in the original model, and each answer is either a box with a class or
 "no object". Earlier detectors such as Faster R-CNN, YOLO and RetinaNet
@@ -114,46 +115,54 @@ concentrate on one place. Small objects suffer from a second limit. DETR
 works on a single feature map with one position for every 32 pixels, and
 a small object leaves hardly a trace there.</p>
 <p>Deformable DETR <span class="citation"
-data-cites="zhu_deformable_2021">(Zhu et al. 2021)</span> solved both
-with one change. Each query has a reference point in the image and reads
-the features only at a few learned offsets around it, four on each
-feature map. This is cheap enough to use several maps of different
-resolution at once. Training went down to 50 epochs, and AP on small
-objects went up from 20.5 to 26.4.</p>
+data-cites="zhu_deformable_2021">(<a href="#ref-zhu_deformable_2021"
+role="doc-biblioref">Zhu et al. 2021</a>)</span> solved both with one
+change. Each query has a reference point in the image and reads the
+features only at a few learned offsets around it, four on each feature
+map. This is cheap enough to use several maps of different resolution at
+once. Training went down to 50 epochs, and AP on small objects went up
+from 20.5 to 26.4.</p>
 <p>Two other papers worked on the query itself. Conditional DETR <span
-class="citation" data-cites="meng_conditional_2023">(Meng et al.
-2021)</span> splits the cross-attention into a part for content and a
-part for position, so that a query can select a region before it knows
+class="citation" data-cites="meng_conditional_2023">(<a
+href="#ref-meng_conditional_2023" role="doc-biblioref">Meng et al.
+2021</a>)</span> splits the cross-attention into a part for content and
+a part for position, so that a query can select a region before it knows
 what is in it. DAB-DETR <span class="citation"
-data-cites="liu_dab-detr_2022">(Liu et al. 2022)</span> makes the query
-a box, with a centre, a width and a height, and each decoder layer
-corrects that box. Such queries can be drawn on the image, which shows
-what each of them is looking at.</p>
+data-cites="liu_dab-detr_2022">(<a href="#ref-liu_dab-detr_2022"
+role="doc-biblioref">Liu et al. 2022</a>)</span> makes the query a box,
+with a centre, a width and a height, and each decoder layer corrects
+that box. Such queries can be drawn on the image, which shows what each
+of them is looking at.</p>
 <h2 id="extra-supervision-during-training">Extra supervision during
 training<a class="heading-link" href="#extra-supervision-during-training" aria-label="Link to this section"></a></h2>
 <p>The matching itself is also unstable. Early in training the
 predictions change quickly, and an object may be assigned to one query
 now and to another a step later. DN-DETR <span class="citation"
-data-cites="li_dn-detr_2022">(Li et al. 2022)</span> adds queries for
-which no matching is needed. They are the true boxes with some noise on
-them, and the decoder has to restore the originals. It thus learns to
-correct boxes from the first step on. DINO <span class="citation"
-data-cites="zhang_dino_2022">(Zhang et al. 2023)</span>, which shares
-only its name with the self-supervised method, also adds boxes with so
-much noise that the right answer is "no object", and it lets the encoder
+data-cites="li_dn-detr_2022">(<a href="#ref-li_dn-detr_2022"
+role="doc-biblioref">Li et al. 2022</a>)</span> adds queries for which
+no matching is needed. They are the true boxes with some noise on them,
+and the decoder has to restore the originals. It thus learns to correct
+boxes from the first step on. DINO <span class="citation"
+data-cites="zhang_dino_2022">(<a href="#ref-zhang_dino_2022"
+role="doc-biblioref">Zhang et al. 2023</a>)</span>, which shares only
+its name with the self-supervised method, also adds boxes with so much
+noise that the right answer is "no object", and it lets the encoder
 propose the starting positions. It reaches 49.4 AP after only 12
 epochs.</p>
 <p>One-to-one matching has another drawback. An image with ten objects
 gives ten queries something to learn, and all the rest see only "no
 object". Group DETR <span class="citation"
-data-cites="chen_group_2023">(Chen et al. 2023)</span> trains several
-groups of queries side by side, each with its own matching. H-DETR <span
-class="citation" data-cites="jia_detrs_2023">(Jia et al. 2023)</span>
-adds a second branch in which one object may take several queries, and
-gains 1.7 AP at 12 epochs. Co-DETR <span class="citation"
-data-cites="zong_detrs_2023">(Zong et al. 2023)</span> attaches the
-heads of conventional detectors to the encoder, which supervise it at
-many more positions.</p>
+data-cites="chen_group_2023">(<a href="#ref-chen_group_2023"
+role="doc-biblioref">Chen et al. 2023</a>)</span> trains several groups
+of queries side by side, each with its own matching. H-DETR <span
+class="citation" data-cites="jia_detrs_2023">(<a
+href="#ref-jia_detrs_2023" role="doc-biblioref">Jia et al.
+2023</a>)</span> adds a second branch in which one object may take
+several queries, and gains 1.7 AP at 12 epochs. Co-DETR <span
+class="citation" data-cites="zong_detrs_2023">(<a
+href="#ref-zong_detrs_2023" role="doc-biblioref">Zong et al.
+2023</a>)</span> attaches the heads of conventional detectors to the
+encoder, which supervise it at many more positions.</p>
 <p>The extra queries and heads exist only during training. At test time
 they are removed, and what runs is a DETR that gives one answer per
 object.</p>
@@ -161,19 +170,23 @@ object.</p>
 <p>Segmentation used to be three separate tasks. Semantic segmentation
 gives every pixel a class, instance segmentation separates the objects,
 and panoptic segmentation does both. MaskFormer <span class="citation"
-data-cites="cheng_per-pixel_2021">(Cheng et al. 2021)</span> predicts a
-set of masks, each with one class, and matches them to the true masks in
-the way DETR matches boxes. A person, a car and the sky are all masks
-with a label, so one architecture can serve the three tasks.</p>
+data-cites="cheng_per-pixel_2021">(<a href="#ref-cheng_per-pixel_2021"
+role="doc-biblioref">Cheng et al. 2021</a>)</span> predicts a set of
+masks, each with one class, and matches them to the true masks in the
+way DETR matches boxes. A person, a car and the sky are all masks with a
+label, so one architecture can serve the three tasks.</p>
 <p>Mask2Former <span class="citation"
-data-cites="cheng_masked-attention_2022">(Cheng et al. 2022)</span>
-applied the lesson of the reference point to masks. In each layer a
-query attends only to the area of the mask that it predicted one layer
-earlier. This is worth 4.8 points of panoptic quality, the standard
-score for panoptic segmentation. Detectors and segmenters of this kind
-need image features at several resolutions, and a hierarchical backbone
-such as the Swin Transformer <span class="citation"
-data-cites="liu_swin_2021">(Liu et al. 2021)</span> provides them.</p>
+data-cites="cheng_masked-attention_2022">(<a
+href="#ref-cheng_masked-attention_2022" role="doc-biblioref">Cheng et
+al. 2022</a>)</span> applied the lesson of the reference point to masks.
+In each layer a query attends only to the area of the mask that it
+predicted one layer earlier. This is worth 4.8 points of panoptic
+quality, the standard score for panoptic segmentation. Detectors and
+segmenters of this kind need image features at several resolutions, and
+a hierarchical backbone such as the Swin Transformer <span
+class="citation" data-cites="liu_swin_2021">(<a
+href="#ref-liu_swin_2021" role="doc-biblioref">Liu et al.
+2021</a>)</span> provides them.</p>
 <h2 id="accuracy-and-speed">Accuracy and speed<a class="heading-link" href="#accuracy-and-speed" aria-label="Link to this section"></a></h2>
 <p>Table <a href="#tbl:detr-family">1</a> compares the
 detectors. All rows except the last two use a ResNet-50 and were trained
@@ -194,8 +207,9 @@ epochs would not compare and are left out.</p>
 </thead>
 <tbody>
 <tr>
-<td>DETR <span class="citation"
-data-cites="carion_end--end_2020">(Carion et al. 2020)</span></td>
+<td>DETR <span class="citation" data-cites="carion_end--end_2020">(<a
+href="#ref-carion_end--end_2020" role="doc-biblioref">Carion et al.
+2020</a>)</span></td>
 <td>ResNet-50</td>
 <td>500</td>
 <td>val2017</td>
@@ -203,7 +217,8 @@ data-cites="carion_end--end_2020">(Carion et al. 2020)</span></td>
 </tr>
 <tr>
 <td>Deformable DETR <span class="citation"
-data-cites="zhu_deformable_2021">(Zhu et al. 2021)</span></td>
+data-cites="zhu_deformable_2021">(<a href="#ref-zhu_deformable_2021"
+role="doc-biblioref">Zhu et al. 2021</a>)</span></td>
 <td>ResNet-50</td>
 <td>50</td>
 <td>val2017</td>
@@ -211,47 +226,53 @@ data-cites="zhu_deformable_2021">(Zhu et al. 2021)</span></td>
 </tr>
 <tr>
 <td>Conditional DETR <span class="citation"
-data-cites="meng_conditional_2023">(Meng et al. 2021)</span></td>
+data-cites="meng_conditional_2023">(<a href="#ref-meng_conditional_2023"
+role="doc-biblioref">Meng et al. 2021</a>)</span></td>
 <td>ResNet-50</td>
 <td>50</td>
 <td>val2017</td>
 <td>40.9</td>
 </tr>
 <tr>
-<td>DAB-DETR <span class="citation" data-cites="liu_dab-detr_2022">(Liu
-et al. 2022)</span></td>
+<td>DAB-DETR <span class="citation" data-cites="liu_dab-detr_2022">(<a
+href="#ref-liu_dab-detr_2022" role="doc-biblioref">Liu et al.
+2022</a>)</span></td>
 <td>ResNet-50</td>
 <td>50</td>
 <td>val2017</td>
 <td>42.2</td>
 </tr>
 <tr>
-<td>DN-DETR <span class="citation" data-cites="li_dn-detr_2022">(Li et
-al. 2022)</span></td>
+<td>DN-DETR <span class="citation" data-cites="li_dn-detr_2022">(<a
+href="#ref-li_dn-detr_2022" role="doc-biblioref">Li et al.
+2022</a>)</span></td>
 <td>ResNet-50</td>
 <td>50</td>
 <td>val2017</td>
 <td>44.1</td>
 </tr>
 <tr>
-<td>DINO <span class="citation" data-cites="zhang_dino_2022">(Zhang et
-al. 2023)</span></td>
+<td>DINO <span class="citation" data-cites="zhang_dino_2022">(<a
+href="#ref-zhang_dino_2022" role="doc-biblioref">Zhang et al.
+2023</a>)</span></td>
 <td>ResNet-50</td>
 <td>12</td>
 <td>val2017</td>
 <td>49.4</td>
 </tr>
 <tr>
-<td>DINO <span class="citation" data-cites="zhang_dino_2022">(Zhang et
-al. 2023)</span></td>
+<td>DINO <span class="citation" data-cites="zhang_dino_2022">(<a
+href="#ref-zhang_dino_2022" role="doc-biblioref">Zhang et al.
+2023</a>)</span></td>
 <td>Swin-L</td>
 <td>-</td>
 <td>test-dev</td>
 <td>63.3</td>
 </tr>
 <tr>
-<td>Co-DETR <span class="citation" data-cites="zong_detrs_2023">(Zong et
-al. 2023)</span></td>
+<td>Co-DETR <span class="citation" data-cites="zong_detrs_2023">(<a
+href="#ref-zong_detrs_2023" role="doc-biblioref">Zong et al.
+2023</a>)</span></td>
 <td>ViT-L</td>
 <td>-</td>
 <td>test-dev</td>
@@ -261,12 +282,13 @@ al. 2023)</span></td>
 </table></div>
 <p>These models are heavy, and for real-time use convolutional detectors
 such as YOLO long stayed the usual choice. RT-DETR <span
-class="citation" data-cites="zhao_detrs_2024">(Zhao et al. 2024)</span>
-uses a lighter encoder, which treats attention within a feature map and
-fusion between maps as separate steps, and starts its decoder from the
-encoder features with the least uncertain predictions. It reaches 53.1
-AP at 108 images per second on a T4 GPU, with no suppression step to add
-to that time.</p>
+class="citation" data-cites="zhao_detrs_2024">(<a
+href="#ref-zhao_detrs_2024" role="doc-biblioref">Zhao et al.
+2024</a>)</span> uses a lighter encoder, which treats attention within a
+feature map and fusion between maps as separate steps, and starts its
+decoder from the encoder features with the least uncertain predictions.
+It reaches 53.1 AP at 108 images per second on a T4 GPU, with no
+suppression step to add to that time.</p>
 <h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
@@ -382,7 +404,7 @@ href="https://doi.org/10.48550/arXiv.2211.12860">https://doi.org/10.48550/arXiv.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,30 +57,33 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-intractable-likelihood">The intractable likelihood</a><a href="#the-evidence-lower-bound">The evidence lower bound</a><a href="#the-reparameterization-trick">The reparameterization trick</a><a href="#variants-of-the-bound">Variants of the bound</a><a href="#blur-and-collapse">Blur and collapse</a><a href="#neighbouring-models">Neighbouring models</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-intractable-likelihood">The intractable likelihood</a><a href="#the-evidence-lower-bound">The evidence lower bound</a><a href="#the-reparameterization-trick">The reparameterization trick</a><a href="#variants-of-the-bound">Variants of the bound</a><a href="#blur-and-collapse">Blur and collapse</a><a href="#neighbouring-models">Neighbouring models</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Variational Autoencoders: The ELBO and the Reparameterization Trick</h1>
             <div class="blog-meta">The VAE framework and its training objective</div>
             <article class="blog-body">
 <p>A variational autoencoder (VAE) <span class="citation"
-data-cites="kingma_auto-encoding_2022">(Kingma and Welling 2014)</span>
-is a pair of neural networks trained together. The encoder turns a data
-point into a short code, the decoder turns a code back into data, and
-training keeps the codes close to a simple distribution, usually a
-standard Gaussian. To generate something new, draw a code from that
-Gaussian and decode it. The likelihood of such a model cannot be
-computed. A VAE can still be trained with ordinary backpropagation,
-because a lower bound on the likelihood can be computed, and because a
-small change of notation lets the gradient pass through a random
-draw.</p>
+data-cites="kingma_auto-encoding_2022">(<a
+href="#ref-kingma_auto-encoding_2022" role="doc-biblioref">Kingma and
+Welling 2014</a>)</span> is a pair of neural networks trained together.
+The encoder turns a data point into a short code, the decoder turns a
+code back into data, and training keeps the codes close to a simple
+distribution, usually a standard Gaussian. To generate something new,
+draw a code from that Gaussian and decode it. The likelihood of such a
+model cannot be computed. A VAE can still be trained with ordinary
+backpropagation, because a lower bound on the likelihood can be
+computed, and because a small change of notation lets the gradient pass
+through a random draw.</p>
 <h2 id="the-intractable-likelihood">The intractable likelihood<a class="heading-link" href="#the-intractable-likelihood" aria-label="Link to this section"></a></h2>
 <p>Older density models kept the likelihood computable by staying
 simple. A Gaussian mixture <span class="citation"
-data-cites="reynolds_gaussian_2009">(Reynolds 2009)</span> or a kernel
-density estimate puts a formula directly on the data. In high dimensions
-this stops working: the mixture needs exponentially many components, and
-the kernel estimate needs far more data than there is. Graphical models
-describe richer dependencies, but inference in them becomes intractable
-once the dependencies are dense.</p>
+data-cites="reynolds_gaussian_2009">(<a
+href="#ref-reynolds_gaussian_2009" role="doc-biblioref">Reynolds
+2009</a>)</span> or a kernel density estimate puts a formula directly on
+the data. In high dimensions this stops working: the mixture needs
+exponentially many components, and the kernel estimate needs far more
+data than there is. Graphical models describe richer dependencies, but
+inference in them becomes intractable once the dependencies are
+dense.</p>
 <p>A VAE assumes that every data point
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 was produced from a hidden code
@@ -102,11 +105,12 @@ They are described by the posterior
 and computing the posterior needs the same integral.</p>
 <h2 id="the-evidence-lower-bound">The evidence lower bound<a class="heading-link" href="#the-evidence-lower-bound" aria-label="Link to this section"></a></h2>
 <p>Variational Bayes <span class="citation"
-data-cites="jordan_introduction_1999">(Jordan et al. 1999)</span>
-handles this situation by replacing the posterior with an approximation
-from a family that is easy to work with. Classically the approximation
-is fitted again for every data point. Kingma and Welling train a single
-network, the encoder
+data-cites="jordan_introduction_1999">(<a
+href="#ref-jordan_introduction_1999" role="doc-biblioref">Jordan et al.
+1999</a>)</span> handles this situation by replacing the posterior with
+an approximation from a family that is easy to work with. Classically
+the approximation is fitted again for every data point. Kingma and
+Welling train a single network, the encoder
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">q_\phi(z|x)</annotation></semantics></math>,
 which returns the approximation for any
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
@@ -124,9 +128,10 @@ from a code that the encoder has drawn for it. The second is the
 Kullback-Leibler (KL) divergence, which measures how far one
 distribution is from another. It keeps the codes of every data point
 near the prior. Without it the model is a plain autoencoder <span
-class="citation" data-cites="hinton_reducing_2006">(Hinton and
-Salakhutdinov 2006)</span>, which compresses well but gives no way to
-generate, because nobody knows which codes decode to something
+class="citation" data-cites="hinton_reducing_2006">(<a
+href="#ref-hinton_reducing_2006" role="doc-biblioref">Hinton and
+Salakhutdinov 2006</a>)</span>, which compresses well but gives no way
+to generate, because nobody knows which codes decode to something
 sensible.</p>
 <p>The gap between the two sides of the bound is the KL divergence
 between the encoder's answer and the true posterior. When training
@@ -163,25 +168,26 @@ prior the KL term can be written down exactly, so only the
 reconstruction term has to be sampled at all.</p>
 <h2 id="variants-of-the-bound">Variants of the bound<a class="heading-link" href="#variants-of-the-bound" aria-label="Link to this section"></a></h2>
 <p>The importance weighted autoencoder (IWAE) <span class="citation"
-data-cites="burda_importance_2016">(Burda et al. 2016)</span> draws
-several codes for the same data point, weighs each by how well it
-explains the data, and takes the logarithm of the average. With one code
-this is the ELBO. With more codes the bound moves closer to the true
-log-likelihood, and the encoder is punished less for an occasional bad
-draw.</p>
+data-cites="burda_importance_2016">(<a href="#ref-burda_importance_2016"
+role="doc-biblioref">Burda et al. 2016</a>)</span> draws several codes
+for the same data point, weighs each by how well it explains the data,
+and takes the logarithm of the average. With one code this is the ELBO.
+With more codes the bound moves closer to the true log-likelihood, and
+the encoder is punished less for an occasional bad draw.</p>
 <p>The beta-VAE <span class="citation"
-data-cites="higgins_beta-vae_2017">(Higgins et al. 2017)</span>
-multiplies the KL term by a factor larger than one. The stronger pull
-towards the prior makes the dimensions of the code more independent, and
-a single dimension then often follows a single property of the image,
-such as its rotation or its size. The authors call this a disentangled
+data-cites="higgins_beta-vae_2017">(<a href="#ref-higgins_beta-vae_2017"
+role="doc-biblioref">Higgins et al. 2017</a>)</span> multiplies the KL
+term by a factor larger than one. The stronger pull towards the prior
+makes the dimensions of the code more independent, and a single
+dimension then often follows a single property of the image, such as its
+rotation or its size. The authors call this a disentangled
 representation. It comes with weaker reconstructions, since the code may
 carry less information. NVAE <span class="citation"
-data-cites="vahdat_nvae_2021">(Vahdat and Kautz 2020)</span> leaves the
-bound alone and changes the architecture. Its code is a hierarchy of
-many groups, each drawn given the ones before it, so that the first
-groups settle the overall shape of an image and the later ones add
-detail.</p>
+data-cites="vahdat_nvae_2021">(<a href="#ref-vahdat_nvae_2021"
+role="doc-biblioref">Vahdat and Kautz 2020</a>)</span> leaves the bound
+alone and changes the architecture. Its code is a hierarchy of many
+groups, each drawn given the ones before it, so that the first groups
+settle the overall shape of an image and the later ones add detail.</p>
 <h2 id="blur-and-collapse">Blur and collapse<a class="heading-link" href="#blur-and-collapse" aria-label="Link to this section"></a></h2>
 <p>Samples from a plain VAE look blurry. Maximum likelihood punishes a
 model severely for giving a real image almost no probability, and only
@@ -197,18 +203,22 @@ can end in that state. The loss looks normal, and the code contains no
 information about the input. This is called posterior collapse.</p>
 <h2 id="neighbouring-models">Neighbouring models<a class="heading-link" href="#neighbouring-models" aria-label="Link to this section"></a></h2>
 <p>Generative adversarial networks <span class="citation"
-data-cites="goodfellow_generative_2014">(Goodfellow et al. 2014)</span>
-give up the likelihood. A second network tries to tell generated samples
-from real ones, and the generator learns to fool it. The samples are
-sharp, but training is unstable and the generator can miss whole regions
-of the data. Normalizing flows <span class="citation"
-data-cites="rezende_variational_2016">(Rezende and Mohamed 2015)</span>
-keep the likelihood exact by using only invertible networks <span
-class="citation" data-cites="dinh_density_2017">(Dinh et al.
-2017)</span>, which forces the code to have as many dimensions as the
-data.</p>
+data-cites="goodfellow_generative_2014">(<a
+href="#ref-goodfellow_generative_2014" role="doc-biblioref">Goodfellow
+et al. 2014</a>)</span> give up the likelihood. A second network tries
+to tell generated samples from real ones, and the generator learns to
+fool it. The samples are sharp, but training is unstable and the
+generator can miss whole regions of the data. Normalizing flows <span
+class="citation" data-cites="rezende_variational_2016">(<a
+href="#ref-rezende_variational_2016" role="doc-biblioref">Rezende and
+Mohamed 2015</a>)</span> keep the likelihood exact by using only
+invertible networks <span class="citation"
+data-cites="dinh_density_2017">(<a href="#ref-dinh_density_2017"
+role="doc-biblioref">Dinh et al. 2017</a>)</span>, which forces the code
+to have as many dimensions as the data.</p>
 <p>Diffusion models <span class="citation"
-data-cites="ho_denoising_2020">(Ho et al. 2020)</span> are the closest
+data-cites="ho_denoising_2020">(<a href="#ref-ho_denoising_2020"
+role="doc-biblioref">Ho et al. 2020</a>)</span> are the closest
 relatives. One can read them as a VAE with a long chain of codes, each a
 slightly noisier copy of the image than the last, and with an encoder
 that only adds noise and is never trained. Their objective is derived
@@ -216,9 +226,10 @@ from the same bound, and the noisy image is computed exactly as in Eq.
 <a href="#eq:reparam">2</a>, as a scaled mean plus scaled
 Gaussian noise. The VAE has also kept a job of its own. Latent diffusion
 models <span class="citation"
-data-cites="rombach_high-resolution_2022">(Rombach et al. 2022)</span>
-use one to compress images before any noise is added and to turn the
-result back into pixels at the end.</p>
+data-cites="rombach_high-resolution_2022">(<a
+href="#ref-rombach_high-resolution_2022" role="doc-biblioref">Rombach et
+al. 2022</a>)</span> use one to compress images before any noise is
+added and to turn the result back into pixels at the end.</p>
 <h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
@@ -313,7 +324,7 @@ href="https://doi.org/10.48550/arXiv.2007.03898">https://doi.org/10.48550/arXiv.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

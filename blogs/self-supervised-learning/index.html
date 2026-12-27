@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#puzzles-made-from-images">Puzzles made from images</a><a href="#instance-discrimination">Instance discrimination</a><a href="#the-infonce-loss">The InfoNCE loss</a><a href="#learning-with-and-without-negatives">Learning with and without
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#puzzles-made-from-images">Puzzles made from images</a><a href="#instance-discrimination">Instance discrimination</a><a href="#the-infonce-loss">The InfoNCE loss</a><a href="#learning-with-and-without-negatives">Learning with and without
 negatives</a><a href="#vision-transformers">Vision Transformers</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Self-Supervised Representation Learning: Instance Discrimination and InfoNCE</h1>
             <div class="blog-meta">Contrastive pretraining of visual representations</div>
@@ -67,27 +67,33 @@ labelled. The network gets a task whose answer can be computed from the
 image itself, and what it has learned is then used for other tasks. In
 2020 a ResNet-50 trained in this way on ImageNet reached 75.3% top-1
 with a linear classifier on its frozen features <span class="citation"
-data-cites="caron_unsupervised_2021">(Caron et al. 2020)</span>. The
-same network trained with all the labels reaches 76.5%.</p>
+data-cites="caron_unsupervised_2021">(<a
+href="#ref-caron_unsupervised_2021" role="doc-biblioref">Caron et al.
+2020</a>)</span>. The same network trained with all the labels reaches
+76.5%.</p>
 <p>Labels cost time and money, and they also say little. The authors of
-CPC <span class="citation" data-cites="oord_representation_2018">(Oord
-et al. 2018)</span> estimate that an image holds thousands of bits,
-while a label among 1,024 categories holds 10. A network trained only to
-tell the categories apart has no reason to keep the pose, the background
-or the number of objects, which another task may need.</p>
+CPC <span class="citation" data-cites="oord_representation_2018">(<a
+href="#ref-oord_representation_2018" role="doc-biblioref">Oord et al.
+2018</a>)</span> estimate that an image holds thousands of bits, while a
+label among 1,024 categories holds 10. A network trained only to tell
+the categories apart has no reason to keep the pose, the background or
+the number of objects, which another task may need.</p>
 <h2 id="puzzles-made-from-images">Puzzles made from images<a class="heading-link" href="#puzzles-made-from-images" aria-label="Link to this section"></a></h2>
 <p>The first tasks were puzzles. Figure <a href="#fig:pretext-rotation-jigsaw">1</a> shows
 two of them. RotNet <span class="citation"
-data-cites="gidaris_unsupervised_2018">(Gidaris et al. 2018)</span>
-turns the image by 0, 90, 180 or 270 degrees and asks for the angle.
-Jigsaw <span class="citation"
-data-cites="noroozi_unsupervised_2016">(Noroozi and Favaro 2016)</span>
-cuts the image into nine tiles, shuffles them and asks which permutation
-was used. A third task is to predict the colours of a grey image <span
-class="citation" data-cites="zhang_colorful_2016">(Zhang et al.
-2016)</span>. All of them are easier for a network that recognises
-objects, since the right way up of a dog is obvious only to someone who
-knows dogs.</p>
+data-cites="gidaris_unsupervised_2018">(<a
+href="#ref-gidaris_unsupervised_2018" role="doc-biblioref">Gidaris et
+al. 2018</a>)</span> turns the image by 0, 90, 180 or 270 degrees and
+asks for the angle. Jigsaw <span class="citation"
+data-cites="noroozi_unsupervised_2016">(<a
+href="#ref-noroozi_unsupervised_2016" role="doc-biblioref">Noroozi and
+Favaro 2016</a>)</span> cuts the image into nine tiles, shuffles them
+and asks which permutation was used. A third task is to predict the
+colours of a grey image <span class="citation"
+data-cites="zhang_colorful_2016">(<a href="#ref-zhang_colorful_2016"
+role="doc-biblioref">Zhang et al. 2016</a>)</span>. All of them are
+easier for a network that recognises objects, since the right way up of
+a dog is obvious only to someone who knows dogs.</p>
 <figure id="fig:pretext-rotation-jigsaw">
 <img src="figures/pretext-rotation-jigsaw.svg" />
 <figcaption><span class="blog-label">Figure 1.</span> Rotation prediction (top) and the jigsaw puzzle
@@ -105,21 +111,23 @@ way up, so rotation teaches nothing about it. Features learned from one
 puzzle are narrow for this reason, and the next methods looked for a
 task that does not depend on one particular property of photographs.</p>
 <h2 id="instance-discrimination">Instance discrimination<a class="heading-link" href="#instance-discrimination" aria-label="Link to this section"></a></h2>
-<p><span class="citation" data-cites="wu_unsupervised_2018">Wu et al.
-(2018)</span> proposed a more general task: treat every image as a class
-of its own. The network sees two views of an image and has to give them
-similar vectors, while the vectors of other images should be different.
-No label says which images belong together. Photographs of similar
-things still end up near each other, since it is easiest for the network
-to describe similar images in similar ways.</p>
+<p><span class="citation" data-cites="wu_unsupervised_2018"><a href="#ref-wu_unsupervised_2018"
+role="doc-biblioref">Wu et al. (2018)</a></span> proposed a more general task:
+treat every image as a class of its own. The network sees two views of
+an image and has to give them similar vectors, while the vectors of
+other images should be different. No label says which images belong
+together. Photographs of similar things still end up near each other,
+since it is easiest for the network to describe similar images in
+similar ways.</p>
 <p>A view is a random change of the image. In SimCLR <span
-class="citation" data-cites="chen_simple_2020">(T. Chen et al.
-2020)</span> it is cropped, resized, flipped, recoloured and blurred.
-These changes decide what the features will contain. Two crops often
-show different parts of one object, and to match them the network has to
-know that the parts belong together. Crops of one photograph also share
-their colours, which would be enough to match them, so the colours are
-changed as well. Whatever the changes alter, the network learns to
+class="citation" data-cites="chen_simple_2020">(<a
+href="#ref-chen_simple_2020" role="doc-biblioref">T. Chen et al.
+2020</a>)</span> it is cropped, resized, flipped, recoloured and
+blurred. These changes decide what the features will contain. Two crops
+often show different parts of one object, and to match them the network
+has to know that the parts belong together. Crops of one photograph also
+share their colours, which would be enough to match them, so the colours
+are changed as well. Whatever the changes alter, the network learns to
 ignore. A network trained to ignore colour is a bad start for telling
 flowers apart by their colour.</p>
 <h2 id="the-infonce-loss">The InfoNCE loss<a class="heading-link" href="#the-infonce-loss" aria-label="Link to this section"></a></h2>
@@ -145,9 +153,9 @@ image. The temperature
 sets how much the hard cases count. When it is small, the loss is
 governed by the few negatives that are most similar to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.</p>
-<p><span class="citation" data-cites="wang_understanding_2022">Wang and
-Isola (2020)</span> showed what Eq. <a href="#eq:infonce">1</a>
-asks for when
+<p><span class="citation" data-cites="wang_understanding_2022"><a href="#ref-wang_understanding_2022"
+role="doc-biblioref">Wang and
+Isola (2020)</a></span> showed what Eq. <a href="#eq:infonce">1</a> asks for when
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 is large. The numerator wants the two views of an image to have the same
 vector, which they call alignment. The sum in the denominator wants the
@@ -162,52 +170,63 @@ negatives<a class="heading-link" href="#learning-with-and-without-negatives" ari
 differ mainly in where they get them. SimCLR takes them from the batch.
 It needs batches of 4096 images or more, beyond the means of most
 laboratories. MoCo <span class="citation"
-data-cites="he_momentum_2020">(He et al. 2020)</span> keeps a queue of
-65,536 vectors from earlier batches. Vectors in a queue become outdated
-when the network changes, so MoCo computes them with a second encoder
-whose weights are a slow moving average of the first. MoCo v2 <span
-class="citation" data-cites="chen_improved_2020">(X. Chen et al.
-2020)</span> added the stronger augmentation and the extra output layers
-of SimCLR to this and surpassed it with small batches, 71.1% against
-69.3%.</p>
-<p>Then BYOL <span class="citation" data-cites="grill_byol_2020">(Grill
-et al. 2020)</span> left the negatives out. One network predicts the
-output of a second one, which is again its own moving average. A
-constant output would solve this task perfectly, and yet training does
-not collapse. BYOL reached 74.3%, more than SimCLR and MoCo v2. SimSiam
-<span class="citation" data-cites="chen_simsiam_2020">(Chen and He
-2021)</span> removed the moving average too and found that one detail
-has to stay: no gradient may flow through the branch that serves as the
-target. Why this is enough is still disputed.</p>
+data-cites="he_momentum_2020">(<a href="#ref-he_momentum_2020"
+role="doc-biblioref">He et al. 2020</a>)</span> keeps a queue of 65,536
+vectors from earlier batches. Vectors in a queue become outdated when
+the network changes, so MoCo computes them with a second encoder whose
+weights are a slow moving average of the first. MoCo v2 <span
+class="citation" data-cites="chen_improved_2020">(<a
+href="#ref-chen_improved_2020" role="doc-biblioref">X. Chen et al.
+2020</a>)</span> added the stronger augmentation and the extra output
+layers of SimCLR to this and surpassed it with small batches, 71.1%
+against 69.3%.</p>
+<p>Then BYOL <span class="citation" data-cites="grill_byol_2020">(<a
+href="#ref-grill_byol_2020" role="doc-biblioref">Grill et al.
+2020</a>)</span> left the negatives out. One network predicts the output
+of a second one, which is again its own moving average. A constant
+output would solve this task perfectly, and yet training does not
+collapse. BYOL reached 74.3%, more than SimCLR and MoCo v2. SimSiam
+<span class="citation" data-cites="chen_simsiam_2020">(<a
+href="#ref-chen_simsiam_2020" role="doc-biblioref">Chen and He
+2021</a>)</span> removed the moving average too and found that one
+detail has to stay: no gradient may flow through the branch that serves
+as the target. Why this is enough is still disputed.</p>
 <p>Other methods rule out collapse in the loss. Barlow Twins <span
-class="citation" data-cites="zbontar_barlow_2021">(Zbontar et al.
-2021)</span> and VICReg <span class="citation"
-data-cites="bardes_vicreg_2022">(Bardes et al. 2022)</span> require that
-the dimensions of the output vary over the batch and do not repeat each
+class="citation" data-cites="zbontar_barlow_2021">(<a
+href="#ref-zbontar_barlow_2021" role="doc-biblioref">Zbontar et al.
+2021</a>)</span> and VICReg <span class="citation"
+data-cites="bardes_vicreg_2022">(<a href="#ref-bardes_vicreg_2022"
+role="doc-biblioref">Bardes et al. 2022</a>)</span> require that the
+dimensions of the output vary over the batch and do not repeat each
 other. SwAV <span class="citation"
-data-cites="caron_unsupervised_2021">(Caron et al. 2020)</span> assigns
-images to clusters, makes one view predict the cluster of the other, and
-forces every batch to spread evenly over the clusters.</p>
+data-cites="caron_unsupervised_2021">(<a
+href="#ref-caron_unsupervised_2021" role="doc-biblioref">Caron et al.
+2020</a>)</span> assigns images to clusters, makes one view predict the
+cluster of the other, and forces every batch to spread evenly over the
+clusters.</p>
 <h2 id="vision-transformers">Vision Transformers<a class="heading-link" href="#vision-transformers" aria-label="Link to this section"></a></h2>
 <p>Two further methods were developed on the Vision Transformer (ViT),
 which reads an image as a sequence of patches. DINO <span
-class="citation" data-cites="caron_emerging_2021">(Caron et al.
-2021)</span> trains a student to predict the output of a teacher, which
-is the moving average of the student. MAE <span class="citation"
-data-cites="he_masked_2021">(He et al. 2022)</span> hides 75% of the
-patches and reconstructs them. It also shows how much depends on the
-test. Its frozen features give only 68.0%, but after fine-tuning of the
-whole network it reaches 83.6%, ahead of DINO with 82.8%. The
-information is in the features, in a form that a linear classifier
-cannot read.</p>
-<p>DINOv2 <span class="citation" data-cites="oquab_dinov2_2024">(Oquab
-et al. 2024)</span> combines both ideas on 142 million selected images.
-Its frozen features reach 86.5%, good enough to be used without any
+class="citation" data-cites="caron_emerging_2021">(<a
+href="#ref-caron_emerging_2021" role="doc-biblioref">Caron et al.
+2021</a>)</span> trains a student to predict the output of a teacher,
+which is the moving average of the student. MAE <span class="citation"
+data-cites="he_masked_2021">(<a href="#ref-he_masked_2021"
+role="doc-biblioref">He et al. 2022</a>)</span> hides 75% of the patches
+and reconstructs them. It also shows how much depends on the test. Its
+frozen features give only 68.0%, but after fine-tuning of the whole
+network it reaches 83.6%, ahead of DINO with 82.8%. The information is
+in the features, in a form that a linear classifier cannot read.</p>
+<p>DINOv2 <span class="citation" data-cites="oquab_dinov2_2024">(<a
+href="#ref-oquab_dinov2_2024" role="doc-biblioref">Oquab et al.
+2024</a>)</span> combines both ideas on 142 million selected images. Its
+frozen features reach 86.5%, good enough to be used without any
 fine-tuning, at a cost of 22,016 GPU hours for one training run of the
 largest model. InfoNCE is also the loss of CLIP <span class="citation"
-data-cites="radford_learning_2021">(Radford et al. 2021)</span>, where
-the two views are a picture and its caption. CLIP classifies ImageNet
-from the class names alone and gets 76.2% right.</p>
+data-cites="radford_learning_2021">(<a href="#ref-radford_learning_2021"
+role="doc-biblioref">Radford et al. 2021</a>)</span>, where the two
+views are a picture and its caption. CLIP classifies ImageNet from the
+class names alone and gets 76.2% right.</p>
 <p>Table <a href="#tbl:ssl-results">1</a> lists the
 accuracy of a linear classifier on frozen features. All models except
 DINOv2 were pretrained on ImageNet-1K without its labels, so within one
@@ -227,48 +246,54 @@ features</caption>
 </thead>
 <tbody>
 <tr>
-<td>MoCo <span class="citation" data-cites="he_momentum_2020">(He et al.
-2020)</span></td>
+<td>MoCo <span class="citation" data-cites="he_momentum_2020">(<a
+href="#ref-he_momentum_2020" role="doc-biblioref">He et al.
+2020</a>)</span></td>
 <td>2020</td>
 <td>ResNet-50</td>
 <td>queue</td>
 <td>60.6</td>
 </tr>
 <tr>
-<td>SimCLR <span class="citation" data-cites="chen_simple_2020">(T. Chen
-et al. 2020)</span></td>
+<td>SimCLR <span class="citation" data-cites="chen_simple_2020">(<a
+href="#ref-chen_simple_2020" role="doc-biblioref">T. Chen et al.
+2020</a>)</span></td>
 <td>2020</td>
 <td>ResNet-50</td>
 <td>batch</td>
 <td>69.3</td>
 </tr>
 <tr>
-<td>MoCo v2 <span class="citation" data-cites="chen_improved_2020">(X.
-Chen et al. 2020)</span></td>
+<td>MoCo v2 <span class="citation" data-cites="chen_improved_2020">(<a
+href="#ref-chen_improved_2020" role="doc-biblioref">X. Chen et al.
+2020</a>)</span></td>
 <td>2020</td>
 <td>ResNet-50</td>
 <td>queue</td>
 <td>71.1</td>
 </tr>
 <tr>
-<td>BYOL <span class="citation" data-cites="grill_byol_2020">(Grill et
-al. 2020)</span></td>
+<td>BYOL <span class="citation" data-cites="grill_byol_2020">(<a
+href="#ref-grill_byol_2020" role="doc-biblioref">Grill et al.
+2020</a>)</span></td>
 <td>2020</td>
 <td>ResNet-50</td>
 <td>none</td>
 <td>74.3</td>
 </tr>
 <tr>
-<td>SwAV <span class="citation"
-data-cites="caron_unsupervised_2021">(Caron et al. 2020)</span></td>
+<td>SwAV <span class="citation" data-cites="caron_unsupervised_2021">(<a
+href="#ref-caron_unsupervised_2021" role="doc-biblioref">Caron et al.
+2020</a>)</span></td>
 <td>2020</td>
 <td>ResNet-50</td>
 <td>none</td>
 <td>75.3</td>
 </tr>
 <tr>
-<td>SimSiam <span class="citation" data-cites="chen_simsiam_2020">(Chen
-and He 2021)</span></td>
+<td>SimSiam <span class="citation" data-cites="chen_simsiam_2020">(<a
+href="#ref-chen_simsiam_2020" role="doc-biblioref">Chen and He
+2021</a>)</span></td>
 <td>2021</td>
 <td>ResNet-50</td>
 <td>none</td>
@@ -276,55 +301,62 @@ and He 2021)</span></td>
 </tr>
 <tr>
 <td>Barlow Twins <span class="citation"
-data-cites="zbontar_barlow_2021">(Zbontar et al. 2021)</span></td>
+data-cites="zbontar_barlow_2021">(<a href="#ref-zbontar_barlow_2021"
+role="doc-biblioref">Zbontar et al. 2021</a>)</span></td>
 <td>2021</td>
 <td>ResNet-50</td>
 <td>none</td>
 <td>73.2</td>
 </tr>
 <tr>
-<td>VICReg <span class="citation"
-data-cites="bardes_vicreg_2022">(Bardes et al. 2022)</span></td>
+<td>VICReg <span class="citation" data-cites="bardes_vicreg_2022">(<a
+href="#ref-bardes_vicreg_2022" role="doc-biblioref">Bardes et al.
+2022</a>)</span></td>
 <td>2022</td>
 <td>ResNet-50</td>
 <td>none</td>
 <td>73.2</td>
 </tr>
 <tr>
-<td>MoCo v3 <span class="citation"
-data-cites="chen_empirical_2021">(Chen et al. 2021)</span></td>
+<td>MoCo v3 <span class="citation" data-cites="chen_empirical_2021">(<a
+href="#ref-chen_empirical_2021" role="doc-biblioref">Chen et al.
+2021</a>)</span></td>
 <td>2021</td>
 <td>ViT-B/16</td>
 <td>batch</td>
 <td>76.7</td>
 </tr>
 <tr>
-<td>DINO <span class="citation" data-cites="caron_emerging_2021">(Caron
-et al. 2021)</span></td>
+<td>DINO <span class="citation" data-cites="caron_emerging_2021">(<a
+href="#ref-caron_emerging_2021" role="doc-biblioref">Caron et al.
+2021</a>)</span></td>
 <td>2021</td>
 <td>ViT-B/16</td>
 <td>none</td>
 <td>78.2</td>
 </tr>
 <tr>
-<td>MAE <span class="citation" data-cites="he_masked_2021">(He et al.
-2022)</span></td>
+<td>MAE <span class="citation" data-cites="he_masked_2021">(<a
+href="#ref-he_masked_2021" role="doc-biblioref">He et al.
+2022</a>)</span></td>
 <td>2022</td>
 <td>ViT-B/16</td>
 <td>none</td>
 <td>68.0</td>
 </tr>
 <tr>
-<td>iBOT <span class="citation" data-cites="zhou_ibot_2022">(Zhou et al.
-2022)</span></td>
+<td>iBOT <span class="citation" data-cites="zhou_ibot_2022">(<a
+href="#ref-zhou_ibot_2022" role="doc-biblioref">Zhou et al.
+2022</a>)</span></td>
 <td>2022</td>
 <td>ViT-B/16</td>
 <td>none</td>
 <td>79.5</td>
 </tr>
 <tr>
-<td>DINOv2 <span class="citation" data-cites="oquab_dinov2_2024">(Oquab
-et al. 2024)</span></td>
+<td>DINOv2 <span class="citation" data-cites="oquab_dinov2_2024">(<a
+href="#ref-oquab_dinov2_2024" role="doc-biblioref">Oquab et al.
+2024</a>)</span></td>
 <td>2024</td>
 <td>ViT-g/14</td>
 <td>none</td>
@@ -496,7 +528,7 @@ href="https://doi.org/10.48550/arXiv.2111.07832">https://doi.org/10.48550/arXiv.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

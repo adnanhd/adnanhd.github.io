@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#better-training">Better training</a><a href="#attention-in-windows">Attention in windows</a><a href="#convolutions-and-attention-together">Convolutions and attention
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#better-training">Better training</a><a href="#attention-in-windows">Attention in windows</a><a href="#convolutions-and-attention-together">Convolutions and attention
 together</a><a href="#pretraining-without-labels">Pretraining without labels</a><a href="#speed">Speed</a><a href="#results">Results</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Vision Transformers: ViT, Self-Attention, and the CNN Comparison</h1>
             <div class="blog-meta">The ViT architecture and its trade-offs against CNNs</div>
@@ -65,121 +65,153 @@ together</a><a href="#pretraining-without-labels">Pretraining without labels</a>
 <p>A convolutional network starts with two assumptions about images:
 neighbouring pixels belong together, and a pattern means the same thing
 wherever it appears. The Vision Transformer (ViT) <span class="citation"
-data-cites="dosovitskiy_image_2021">(Dosovitskiy et al. 2021)</span>
-drops both. It cuts the image into patches and feeds them, as a sequence
-of tokens, to a standard Transformer encoder. With enough data this
-works. ViT-H/14, pretrained on the 300 million images of JFT, reached
-88.55% top-1 on ImageNet, level with the best CNNs of its time and at a
-lower pretraining cost.</p>
+data-cites="dosovitskiy_image_2021">(<a
+href="#ref-dosovitskiy_image_2021" role="doc-biblioref">Dosovitskiy et
+al. 2021</a>)</span> drops both. It cuts the image into patches and
+feeds them, as a sequence of tokens, to a standard Transformer encoder.
+With enough data this works. ViT-H/14, pretrained on the 300 million
+images of JFT, reached 88.55% top-1 on ImageNet, level with the best
+CNNs of its time and at a lower pretraining cost.</p>
 <p>The price is data. Trained on ImageNet alone, the original ViT loses
 to a CNN. It needs about 14 million pretraining images to catch up,
 because it has to learn from examples what a convolution assumes from
 the start. Most of the work that followed looks for a cheaper way to
 learn it.</p>
 <h2 id="better-training">Better training<a class="heading-link" href="#better-training" aria-label="Link to this section"></a></h2>
-<p>DeiT <span class="citation"
-data-cites="touvron_training_2021">(Touvron et al. 2021)</span> left the
-architecture alone and changed the training. With heavy augmentation and
-regularisation, a ViT-B trained only on ImageNet-1K reaches 81.8%. A CNN
-teacher, whose answers the network copies through an extra distillation
-token, brings it to 83.4%. DeiT III <span class="citation"
-data-cites="touvron_deit_2022">(Touvron et al. 2022)</span> improved the
-recipe again and reached 85.2% with ViT-H/14.</p>
+<p>DeiT <span class="citation" data-cites="touvron_training_2021">(<a
+href="#ref-touvron_training_2021" role="doc-biblioref">Touvron et al.
+2021</a>)</span> left the architecture alone and changed the training.
+With heavy augmentation and regularisation, a ViT-B trained only on
+ImageNet-1K reaches 81.8%. A CNN teacher, whose answers the network
+copies through an extra distillation token, brings it to 83.4%. DeiT III
+<span class="citation" data-cites="touvron_deit_2022">(<a
+href="#ref-touvron_deit_2022" role="doc-biblioref">Touvron et al.
+2022</a>)</span> improved the recipe again and reached 85.2% with
+ViT-H/14.</p>
 <p>Later studies agree that the recipe matters. ViT reacts more strongly
 than a CNN to the optimiser, the weight decay and the learning rate
-schedule <span class="citation" data-cites="chen_empirical_2021">(X.
-Chen et al. 2021)</span>, and data, augmentation and regularisation can
-partly replace each other <span class="citation"
-data-cites="steiner_how_2022">(Steiner et al. 2022)</span>. With a
+schedule <span class="citation" data-cites="chen_empirical_2021">(<a
+href="#ref-chen_empirical_2021" role="doc-biblioref">X. Chen et al.
+2021</a>)</span>, and data, augmentation and regularisation can partly
+replace each other <span class="citation"
+data-cites="steiner_how_2022">(<a href="#ref-steiner_how_2022"
+role="doc-biblioref">Steiner et al. 2022</a>)</span>. With a
 sharpness-aware optimiser <span class="citation"
-data-cites="foret_sharpness-aware_2021">(Foret et al. 2021)</span>, ViT
-beats ResNets on ImageNet-1K from scratch, with neither large-scale
-pretraining nor strong augmentation <span class="citation"
-data-cites="chen_when_2022">(X. Chen et al. 2022)</span>.</p>
+data-cites="foret_sharpness-aware_2021">(<a
+href="#ref-foret_sharpness-aware_2021" role="doc-biblioref">Foret et al.
+2021</a>)</span>, ViT beats ResNets on ImageNet-1K from scratch, with
+neither large-scale pretraining nor strong augmentation <span
+class="citation" data-cites="chen_when_2022">(<a
+href="#ref-chen_when_2022" role="doc-biblioref">X. Chen et al.
+2022</a>)</span>.</p>
 <h2 id="attention-in-windows">Attention in windows<a class="heading-link" href="#attention-in-windows" aria-label="Link to this section"></a></h2>
 <p>Global attention compares every patch with every other patch, so its
 cost grows with the square of their number. Detection and segmentation
 need large images, and there it becomes too slow. Swin <span
-class="citation" data-cites="liu_swin_2021">(Liu et al. 2021)</span>
-computes attention inside small windows and shifts the windows from one
-layer to the next, so that information can still cross their borders.
-The cost is now linear in the image size, and the network returns
-feature maps at several scales, as a CNN does. Swin-L reached 87.3% on
-ImageNet and the best published results of its time on COCO (58.7 box
-AP) and ADE20K (53.5 mIoU). Swin V2 <span class="citation"
-data-cites="liu_swin_2022">(Ze Liu et al. 2022)</span> grew the same
-design to 3 billion parameters.</p>
+class="citation" data-cites="liu_swin_2021">(<a
+href="#ref-liu_swin_2021" role="doc-biblioref">Liu et al.
+2021</a>)</span> computes attention inside small windows and shifts the
+windows from one layer to the next, so that information can still cross
+their borders. The cost is now linear in the image size, and the network
+returns feature maps at several scales, as a CNN does. Swin-L reached
+87.3% on ImageNet and the best published results of its time on COCO
+(58.7 box AP) and ADE20K (53.5 mIoU). Swin V2 <span class="citation"
+data-cites="liu_swin_2022">(<a href="#ref-liu_swin_2022"
+role="doc-biblioref">Ze Liu et al. 2022</a>)</span> grew the same design
+to 3 billion parameters.</p>
 <p>Several papers cut the same cost in other ways. PVT <span
-class="citation" data-cites="wang_pyramid_2021">(Wang et al.
-2021)</span> attends to a reduced feature map. Twins <span
-class="citation" data-cites="chu_twins_2021">(Chu et al. 2021)</span>
-switches between local groups and a global subsample. Focal Transformer
-<span class="citation" data-cites="yang_focal_2021">(Yang et al.
-2021)</span> looks closely at nearby patches and coarsely at distant
-ones, and NesT <span class="citation"
-data-cites="zhang_nested_2021">(Zhang et al. 2021)</span> attends inside
-blocks and merges them step by step.</p>
+class="citation" data-cites="wang_pyramid_2021">(<a
+href="#ref-wang_pyramid_2021" role="doc-biblioref">Wang et al.
+2021</a>)</span> attends to a reduced feature map. Twins <span
+class="citation" data-cites="chu_twins_2021">(<a
+href="#ref-chu_twins_2021" role="doc-biblioref">Chu et al.
+2021</a>)</span> switches between local groups and a global subsample.
+Focal Transformer <span class="citation"
+data-cites="yang_focal_2021">(<a href="#ref-yang_focal_2021"
+role="doc-biblioref">Yang et al. 2021</a>)</span> looks closely at
+nearby patches and coarsely at distant ones, and NesT <span
+class="citation" data-cites="zhang_nested_2021">(<a
+href="#ref-zhang_nested_2021" role="doc-biblioref">Zhang et al.
+2021</a>)</span> attends inside blocks and merges them step by step.</p>
 <h2 id="convolutions-and-attention-together">Convolutions and attention
 together<a class="heading-link" href="#convolutions-and-attention-together" aria-label="Link to this section"></a></h2>
 <p>Another group puts the convolution back. CvT <span class="citation"
-data-cites="wu_cvt_2021">(Wu et al. 2021)</span> uses it to compute the
+data-cites="wu_cvt_2021">(<a href="#ref-wu_cvt_2021"
+role="doc-biblioref">Wu et al. 2021</a>)</span> uses it to compute the
 queries, keys and values. CoAtNet <span class="citation"
-data-cites="dai_coatnet_2021">(Dai et al. 2021)</span> combines
-depthwise convolution with attention and reaches 90.88% after
-pretraining on JFT-3B. MaxViT <span class="citation"
-data-cites="tu_maxvit_2022">(Tu et al. 2022)</span> alternates
-convolution, attention inside blocks and attention over a sparse grid.
-The mix also suits phones: MobileViT-S <span class="citation"
-data-cites="mehta_mobilevit_2022">(Mehta and Rastegari 2022)</span>
-reaches 78.4% with 5.6M parameters, and Mobile-Former <span
-class="citation" data-cites="chen_mobile-former_2022">(Y. Chen et al.
-2022)</span> runs a small CNN and a small Transformer side by side.</p>
-<p>ConvNeXt <span class="citation" data-cites="liu_convnet_2022">(Zhuang
-Liu et al. 2022)</span> tested how much of this is due to attention at
-all. It is a plain CNN that takes only the training recipe and the
-overall layout from ViT, and at 83.8% it is as good as DeiT-B with its
-teacher. MLP-Mixer <span class="citation"
-data-cites="tolstikhin_mlp-mixer_2021">(Tolstikhin et al. 2021)</span>
-and PoolFormer <span class="citation"
-data-cites="yu_metaformer_2022">(Yu et al. 2022)</span> tested the
-opposite case: they keep the layout of a Transformer and replace
-attention by something simpler. Both still work, so a good part of ViT's
-success comes from the recipe and the layout.</p>
+data-cites="dai_coatnet_2021">(<a href="#ref-dai_coatnet_2021"
+role="doc-biblioref">Dai et al. 2021</a>)</span> combines depthwise
+convolution with attention and reaches 90.88% after pretraining on
+JFT-3B. MaxViT <span class="citation" data-cites="tu_maxvit_2022">(<a
+href="#ref-tu_maxvit_2022" role="doc-biblioref">Tu et al.
+2022</a>)</span> alternates convolution, attention inside blocks and
+attention over a sparse grid. The mix also suits phones: MobileViT-S
+<span class="citation" data-cites="mehta_mobilevit_2022">(<a
+href="#ref-mehta_mobilevit_2022" role="doc-biblioref">Mehta and
+Rastegari 2022</a>)</span> reaches 78.4% with 5.6M parameters, and
+Mobile-Former <span class="citation"
+data-cites="chen_mobile-former_2022">(<a
+href="#ref-chen_mobile-former_2022" role="doc-biblioref">Y. Chen et al.
+2022</a>)</span> runs a small CNN and a small Transformer side by
+side.</p>
+<p>ConvNeXt <span class="citation" data-cites="liu_convnet_2022">(<a
+href="#ref-liu_convnet_2022" role="doc-biblioref">Zhuang Liu et al.
+2022</a>)</span> tested how much of this is due to attention at all. It
+is a plain CNN that takes only the training recipe and the overall
+layout from ViT, and at 83.8% it is as good as DeiT-B with its teacher.
+MLP-Mixer <span class="citation"
+data-cites="tolstikhin_mlp-mixer_2021">(<a
+href="#ref-tolstikhin_mlp-mixer_2021" role="doc-biblioref">Tolstikhin et
+al. 2021</a>)</span> and PoolFormer <span class="citation"
+data-cites="yu_metaformer_2022">(<a href="#ref-yu_metaformer_2022"
+role="doc-biblioref">Yu et al. 2022</a>)</span> tested the opposite
+case: they keep the layout of a Transformer and replace attention by
+something simpler. Both still work, so a good part of ViT's success
+comes from the recipe and the layout.</p>
 <h2 id="pretraining-without-labels">Pretraining without labels<a class="heading-link" href="#pretraining-without-labels" aria-label="Link to this section"></a></h2>
-<p>MAE <span class="citation" data-cites="he_masked_2021">(He et al.
-2021)</span> hides 75% of the patches and trains the network to fill
+<p>MAE <span class="citation" data-cites="he_masked_2021">(<a
+href="#ref-he_masked_2021" role="doc-biblioref">He et al.
+2021</a>)</span> hides 75% of the patches and trains the network to fill
 them in. A ViT-H pretrained this way on ImageNet-1K alone reaches 87.8%
 after fine-tuning, close to the JFT result of the original paper. BEiT
-<span class="citation" data-cites="bao_beit_2022">(Bao et al.
-2022)</span> predicts discrete visual tokens for the hidden patches, and
-SimMIM <span class="citation" data-cites="xie_simmim_2022">(Xie et al.
-2022)</span> shows that predicting raw pixels is enough.</p>
-<p>DINO <span class="citation" data-cites="caron_dino_2021">(Caron et
-al. 2021)</span> needs no reconstruction and learns by distilling the
+<span class="citation" data-cites="bao_beit_2022">(<a
+href="#ref-bao_beit_2022" role="doc-biblioref">Bao et al.
+2022</a>)</span> predicts discrete visual tokens for the hidden patches,
+and SimMIM <span class="citation" data-cites="xie_simmim_2022">(<a
+href="#ref-xie_simmim_2022" role="doc-biblioref">Xie et al.
+2022</a>)</span> shows that predicting raw pixels is enough.</p>
+<p>DINO <span class="citation" data-cites="caron_dino_2021">(<a
+href="#ref-caron_dino_2021" role="doc-biblioref">Caron et al.
+2021</a>)</span> needs no reconstruction and learns by distilling the
 network into itself. Its features reach 78.3% on ImageNet with a
 nearest-neighbour classifier, and they separate objects from the
 background, which the features of a supervised ViT do not.</p>
 <p>Large pretrained ViTs also share a flaw. A few patch tokens, mostly
 on empty background, grow very large and draw most of the attention to
-themselves <span class="citation" data-cites="darcet_vit_2024">(Darcet
-et al. 2024)</span>. The authors read them as scratch space: the network
+themselves <span class="citation" data-cites="darcet_vit_2024">(<a
+href="#ref-darcet_vit_2024" role="doc-biblioref">Darcet et al.
+2024</a>)</span>. The authors read them as scratch space: the network
 stores information about the whole image where it costs the least. Their
 fix is to give it four spare tokens, called registers, that belong to no
 patch. The large tokens disappear, the attention maps become smooth, and
 dense prediction improves.</p>
 <h2 id="speed">Speed<a class="heading-link" href="#speed" aria-label="Link to this section"></a></h2>
 <p>DynamicViT <span class="citation"
-data-cites="rao_dynamicvit_2021">(Rao et al. 2021)</span> drops the
-tokens that carry little information and saves 31-37% of the FLOPs for
-less than 0.5% accuracy. EfficientFormer <span class="citation"
-data-cites="li_efficientformer_2022">(Li et al. 2022)</span> was
-designed for latency on the device, and its largest model reaches 83.3%
-at 7.0 ms on an iPhone 12. T2T-ViT <span class="citation"
-data-cites="yuan_tokens--token_2021">(Yuan et al. 2021)</span> merges
-neighbouring tokens step by step, and CrossViT <span class="citation"
-data-cites="chen_crossvit_2021">(C.-F. Chen et al. 2021)</span>
-processes two patch sizes in parallel and exchanges information between
-them.</p>
+data-cites="rao_dynamicvit_2021">(<a href="#ref-rao_dynamicvit_2021"
+role="doc-biblioref">Rao et al. 2021</a>)</span> drops the tokens that
+carry little information and saves 31-37% of the FLOPs for less than
+0.5% accuracy. EfficientFormer <span class="citation"
+data-cites="li_efficientformer_2022">(<a
+href="#ref-li_efficientformer_2022" role="doc-biblioref">Li et al.
+2022</a>)</span> was designed for latency on the device, and its largest
+model reaches 83.3% at 7.0 ms on an iPhone 12. T2T-ViT <span
+class="citation" data-cites="yuan_tokens--token_2021">(<a
+href="#ref-yuan_tokens--token_2021" role="doc-biblioref">Yuan et al.
+2021</a>)</span> merges neighbouring tokens step by step, and CrossViT
+<span class="citation" data-cites="chen_crossvit_2021">(<a
+href="#ref-chen_crossvit_2021" role="doc-biblioref">C.-F. Chen et al.
+2021</a>)</span> processes two patch sizes in parallel and exchanges
+information between them.</p>
 <h2 id="results">Results<a class="heading-link" href="#results" aria-label="Link to this section"></a></h2>
 <p>Table <a href="#tbl:vit-results">1</a> lists the numbers
 that each paper reports for its own model. They do not make a fair race.
@@ -201,8 +233,9 @@ of JFT-3B. A dash marks a result the paper does not report.</p>
 <tbody>
 <tr>
 <td>ViT-B/16 <span class="citation"
-data-cites="dosovitskiy_image_2021">(Dosovitskiy et al.
-2021)</span></td>
+data-cites="dosovitskiy_image_2021">(<a
+href="#ref-dosovitskiy_image_2021" role="doc-biblioref">Dosovitskiy et
+al. 2021</a>)</span></td>
 <td>86M</td>
 <td>84.0</td>
 <td>-</td>
@@ -211,8 +244,9 @@ data-cites="dosovitskiy_image_2021">(Dosovitskiy et al.
 </tr>
 <tr>
 <td>ViT-H/14 <span class="citation"
-data-cites="dosovitskiy_image_2021">(Dosovitskiy et al.
-2021)</span></td>
+data-cites="dosovitskiy_image_2021">(<a
+href="#ref-dosovitskiy_image_2021" role="doc-biblioref">Dosovitskiy et
+al. 2021</a>)</span></td>
 <td>632M</td>
 <td>88.55</td>
 <td>-</td>
@@ -220,8 +254,9 @@ data-cites="dosovitskiy_image_2021">(Dosovitskiy et al.
 <td>JFT-300M</td>
 </tr>
 <tr>
-<td>DeiT-B <span class="citation"
-data-cites="touvron_training_2021">(Touvron et al. 2021)</span></td>
+<td>DeiT-B <span class="citation" data-cites="touvron_training_2021">(<a
+href="#ref-touvron_training_2021" role="doc-biblioref">Touvron et al.
+2021</a>)</span></td>
 <td>86M</td>
 <td>83.4</td>
 <td>-</td>
@@ -229,8 +264,9 @@ data-cites="touvron_training_2021">(Touvron et al. 2021)</span></td>
 <td>ImageNet-1K, teacher</td>
 </tr>
 <tr>
-<td>Swin-L <span class="citation" data-cites="liu_swin_2021">(Liu et al.
-2021)</span></td>
+<td>Swin-L <span class="citation" data-cites="liu_swin_2021">(<a
+href="#ref-liu_swin_2021" role="doc-biblioref">Liu et al.
+2021</a>)</span></td>
 <td>197M</td>
 <td>87.3</td>
 <td>58.7</td>
@@ -238,8 +274,9 @@ data-cites="touvron_training_2021">(Touvron et al. 2021)</span></td>
 <td>ImageNet-22K</td>
 </tr>
 <tr>
-<td>Swin V2-G <span class="citation" data-cites="liu_swin_2022">(Ze Liu
-et al. 2022)</span></td>
+<td>Swin V2-G <span class="citation" data-cites="liu_swin_2022">(<a
+href="#ref-liu_swin_2022" role="doc-biblioref">Ze Liu et al.
+2022</a>)</span></td>
 <td>3.0B</td>
 <td>90.17</td>
 <td>63.1</td>
@@ -247,8 +284,9 @@ et al. 2022)</span></td>
 <td>SimMIM, 70M images</td>
 </tr>
 <tr>
-<td>PVT-L <span class="citation" data-cites="wang_pyramid_2021">(Wang et
-al. 2021)</span></td>
+<td>PVT-L <span class="citation" data-cites="wang_pyramid_2021">(<a
+href="#ref-wang_pyramid_2021" role="doc-biblioref">Wang et al.
+2021</a>)</span></td>
 <td>61M</td>
 <td>81.7</td>
 <td>42.9</td>
@@ -256,8 +294,9 @@ al. 2021)</span></td>
 <td>ImageNet-1K</td>
 </tr>
 <tr>
-<td>Twins-SVT-L <span class="citation" data-cites="chu_twins_2021">(Chu
-et al. 2021)</span></td>
+<td>Twins-SVT-L <span class="citation" data-cites="chu_twins_2021">(<a
+href="#ref-chu_twins_2021" role="doc-biblioref">Chu et al.
+2021</a>)</span></td>
 <td>99M</td>
 <td>83.7</td>
 <td>45.7</td>
@@ -265,8 +304,9 @@ et al. 2021)</span></td>
 <td>ImageNet-1K</td>
 </tr>
 <tr>
-<td>Focal-L <span class="citation" data-cites="yang_focal_2021">(Yang et
-al. 2021)</span></td>
+<td>Focal-L <span class="citation" data-cites="yang_focal_2021">(<a
+href="#ref-yang_focal_2021" role="doc-biblioref">Yang et al.
+2021</a>)</span></td>
 <td>197M</td>
 <td>87.2</td>
 <td>58.4</td>
@@ -274,8 +314,9 @@ al. 2021)</span></td>
 <td>ImageNet-22K</td>
 </tr>
 <tr>
-<td>CoAtNet-7 <span class="citation" data-cites="dai_coatnet_2021">(Dai
-et al. 2021)</span></td>
+<td>CoAtNet-7 <span class="citation" data-cites="dai_coatnet_2021">(<a
+href="#ref-dai_coatnet_2021" role="doc-biblioref">Dai et al.
+2021</a>)</span></td>
 <td>2.44B</td>
 <td>90.88</td>
 <td>-</td>
@@ -283,8 +324,9 @@ et al. 2021)</span></td>
 <td>JFT-3B</td>
 </tr>
 <tr>
-<td>MaxViT-XL <span class="citation" data-cites="tu_maxvit_2022">(Tu et
-al. 2022)</span></td>
+<td>MaxViT-XL <span class="citation" data-cites="tu_maxvit_2022">(<a
+href="#ref-tu_maxvit_2022" role="doc-biblioref">Tu et al.
+2022</a>)</span></td>
 <td>475M</td>
 <td>88.7</td>
 <td>-</td>
@@ -292,8 +334,9 @@ al. 2022)</span></td>
 <td>ImageNet-21K</td>
 </tr>
 <tr>
-<td>CvT-21 <span class="citation" data-cites="wu_cvt_2021">(Wu et al.
-2021)</span></td>
+<td>CvT-21 <span class="citation" data-cites="wu_cvt_2021">(<a
+href="#ref-wu_cvt_2021" role="doc-biblioref">Wu et al.
+2021</a>)</span></td>
 <td>32M</td>
 <td>82.5</td>
 <td>-</td>
@@ -301,8 +344,9 @@ al. 2022)</span></td>
 <td>ImageNet-1K</td>
 </tr>
 <tr>
-<td>ConvNeXt-B <span class="citation"
-data-cites="liu_convnet_2022">(Zhuang Liu et al. 2022)</span></td>
+<td>ConvNeXt-B <span class="citation" data-cites="liu_convnet_2022">(<a
+href="#ref-liu_convnet_2022" role="doc-biblioref">Zhuang Liu et al.
+2022</a>)</span></td>
 <td>89M</td>
 <td>83.8</td>
 <td>52.7</td>
@@ -310,8 +354,9 @@ data-cites="liu_convnet_2022">(Zhuang Liu et al. 2022)</span></td>
 <td>ImageNet-1K</td>
 </tr>
 <tr>
-<td>MAE ViT-H <span class="citation" data-cites="he_masked_2021">(He et
-al. 2021)</span></td>
+<td>MAE ViT-H <span class="citation" data-cites="he_masked_2021">(<a
+href="#ref-he_masked_2021" role="doc-biblioref">He et al.
+2021</a>)</span></td>
 <td>632M</td>
 <td>87.8</td>
 <td>-</td>
@@ -319,8 +364,9 @@ al. 2021)</span></td>
 <td>ImageNet-1K, no labels</td>
 </tr>
 <tr>
-<td>DINO ViT-B/8 <span class="citation"
-data-cites="caron_dino_2021">(Caron et al. 2021)</span></td>
+<td>DINO ViT-B/8 <span class="citation" data-cites="caron_dino_2021">(<a
+href="#ref-caron_dino_2021" role="doc-biblioref">Caron et al.
+2021</a>)</span></td>
 <td>86M</td>
 <td>80.1 (linear)</td>
 <td>-</td>
@@ -328,8 +374,9 @@ data-cites="caron_dino_2021">(Caron et al. 2021)</span></td>
 <td>ImageNet-1K, no labels</td>
 </tr>
 <tr>
-<td>BEiT-L <span class="citation" data-cites="bao_beit_2022">(Bao et al.
-2022)</span></td>
+<td>BEiT-L <span class="citation" data-cites="bao_beit_2022">(<a
+href="#ref-bao_beit_2022" role="doc-biblioref">Bao et al.
+2022</a>)</span></td>
 <td>305M</td>
 <td>87.4</td>
 <td>53.3</td>
@@ -338,7 +385,8 @@ data-cites="caron_dino_2021">(Caron et al. 2021)</span></td>
 </tr>
 <tr>
 <td>SimMIM SwinV2-H <span class="citation"
-data-cites="xie_simmim_2022">(Xie et al. 2022)</span></td>
+data-cites="xie_simmim_2022">(<a href="#ref-xie_simmim_2022"
+role="doc-biblioref">Xie et al. 2022</a>)</span></td>
 <td>658M</td>
 <td>87.1</td>
 <td>-</td>
@@ -347,7 +395,9 @@ data-cites="xie_simmim_2022">(Xie et al. 2022)</span></td>
 </tr>
 <tr>
 <td>EfficientFormer-L7 <span class="citation"
-data-cites="li_efficientformer_2022">(Li et al. 2022)</span></td>
+data-cites="li_efficientformer_2022">(<a
+href="#ref-li_efficientformer_2022" role="doc-biblioref">Li et al.
+2022</a>)</span></td>
 <td>82M</td>
 <td>83.3</td>
 <td>-</td>
@@ -356,7 +406,8 @@ data-cites="li_efficientformer_2022">(Li et al. 2022)</span></td>
 </tr>
 <tr>
 <td>MobileViT-S <span class="citation"
-data-cites="mehta_mobilevit_2022">(Mehta and Rastegari 2022)</span></td>
+data-cites="mehta_mobilevit_2022">(<a href="#ref-mehta_mobilevit_2022"
+role="doc-biblioref">Mehta and Rastegari 2022</a>)</span></td>
 <td>5.6M</td>
 <td>78.4</td>
 <td>-</td>
@@ -591,7 +642,7 @@ href="https://doi.org/10.48550/arXiv.2105.12723">https://doi.org/10.48550/arXiv.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

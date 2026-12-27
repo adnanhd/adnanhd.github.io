@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-evidence-lower-bound">The evidence lower bound</a><a href="#the-mean-field-gaussian">The mean-field Gaussian</a><a href="#tighter-bounds">Tighter bounds</a><a href="#sampling">Sampling</a><a href="#one-peak-or-several">One peak or several</a><a href="#the-cold-posterior-effect">The cold posterior effect</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-evidence-lower-bound">The evidence lower bound</a><a href="#the-mean-field-gaussian">The mean-field Gaussian</a><a href="#tighter-bounds">Tighter bounds</a><a href="#sampling">Sampling</a><a href="#one-peak-or-several">One peak or several</a><a href="#the-cold-posterior-effect">The cold posterior effect</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Posterior Approximation: Variational Inference from Mean-Field to Cold Posteriors</h1>
             <div class="blog-meta">The ELBO, SVI, and the limits of Gaussian mean-field</div>
             <article class="blog-body">
@@ -93,21 +93,24 @@ and the distance to the prior
 Raising the right side of Eq. <a href="#eq:elbo">1</a> therefore
 lowers the divergence to the posterior. It is called the evidence lower
 bound, or ELBO, since it can never exceed the evidence.</p>
-<p><span class="citation" data-cites="jordan1999introduction">Jordan et
-al. (1999)</span> brought this method into machine learning for
-graphical models, where each factor of
+<p><span class="citation" data-cites="jordan1999introduction"><a href="#ref-jordan1999introduction"
+role="doc-biblioref">Jordan et
+al. (1999)</a></span> brought this method into machine
+learning for graphical models, where each factor of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
 could be updated by a formula, one after the other, over the full
-dataset. <span class="citation" data-cites="hoffman2013svi">Hoffman et
-al. (2013)</span> showed that a small random batch is enough. The data
-enter the ELBO as a sum, so a batch, scaled up to the size of the
-dataset, gives a correct gradient on average. They fitted topic models
-to 3.8 million Wikipedia articles this way, and variational training of
-neural networks has relied on such batches ever since.</p>
+dataset. <span class="citation" data-cites="hoffman2013svi"><a href="#ref-hoffman2013svi" role="doc-biblioref">Hoffman et
+al. (2013)</a></span>
+showed that a small random batch is enough. The data enter the ELBO as a
+sum, so a batch, scaled up to the size of the dataset, gives a correct
+gradient on average. They fitted topic models to 3.8 million Wikipedia
+articles this way, and variational training of neural networks has
+relied on such batches ever since.</p>
 <h2 id="the-mean-field-gaussian">The mean-field Gaussian<a class="heading-link" href="#the-mean-field-gaussian" aria-label="Link to this section"></a></h2>
 <p>Bayes by Backprop <span class="citation"
-data-cites="blundell_bbb_2015">(Blundell et al. 2015)</span> applies
-this to the weights of a network. Each weight gets a mean and a standard
+data-cites="blundell_bbb_2015">(<a href="#ref-blundell_bbb_2015"
+role="doc-biblioref">Blundell et al. 2015</a>)</span> applies this to
+the weights of a network. Each weight gets a mean and a standard
 deviation. Training draws a weight as the mean plus the standard
 deviation times random noise, and since the noise does not depend on the
 two numbers, backpropagation can adjust both. The independence between
@@ -146,26 +149,31 @@ the KL divergence</figcaption>
 <p>One can enlarge the family. A matrix-variate Gaussian lets the rows
 and columns of a weight matrix correlate, and a normalizing flow bends a
 Gaussian into other shapes through a chain of invertible maps <span
-class="citation" data-cites="rezende_normalizing_flows_2015">(Rezende
-and Mohamed 2015)</span>. <span class="citation"
-data-cites="louizos_mnf_2017">Louizos and Welling (2017)</span> used
+class="citation" data-cites="rezende_normalizing_flows_2015">(<a
+href="#ref-rezende_normalizing_flows_2015" role="doc-biblioref">Rezende
+and Mohamed 2015</a>)</span>. <span class="citation"
+data-cites="louizos_mnf_2017"><a
+href="#ref-louizos_mnf_2017" role="doc-biblioref">Louizos and Welling (2017)</a></span> used
 flows for the weights of a network. How much this gains has been
 measured on the variational autoencoder (VAE) <span class="citation"
-data-cites="kingma_vae_2014">(Kingma and Welling 2014)</span>, which
-applies the same bound to a hidden code for each image and lets a second
+data-cites="kingma_vae_2014">(<a href="#ref-kingma_vae_2014"
+role="doc-biblioref">Kingma and Welling 2014</a>)</span>, which applies
+the same bound to a hidden code for each image and lets a second
 network, the encoder, predict
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>.
-<span class="citation" data-cites="cremer_inference_2018">Cremer et al.
-(2018)</span> measured both sources of slack on CIFAR images reduced to
-3 bits. A flow cut the part due to the family from 14.75 to 1.60 nats.
-The part due to the encoder, which has to guess each
+<span class="citation" data-cites="cremer_inference_2018"><a href="#ref-cremer_inference_2018"
+role="doc-biblioref">Cremer et al. (2018)</a></span> measured both sources of slack on
+CIFAR images reduced to 3 bits. A flow cut the part due to the family
+from 14.75 to 1.60 nats. The part due to the encoder, which has to guess
+each
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
 in one pass, stayed at 37 to 42 nats, so a better family helped little
 where the encoder was the weak point.</p>
 <p>The bound can also be tightened with several samples per image <span
-class="citation" data-cites="burda_iwae_2016">(Burda et al.
-2016)</span>. The average is then taken inside the logarithm, and the
-bound approaches the evidence as the number of samples grows. At the
+class="citation" data-cites="burda_iwae_2016">(<a
+href="#ref-burda_iwae_2016" role="doc-biblioref">Burda et al.
+2016</a>)</span>. The average is then taken inside the logarithm, and
+the bound approaches the evidence as the number of samples grows. At the
 same time the signal in the encoder's gradient sinks into its noise.
 Better bounds and better posteriors are different goals, and a good
 value of the ELBO can hide a poor fit in the tails.</p>
@@ -174,25 +182,28 @@ value of the ELBO can hide a poor fit in the tails.</p>
 error. It walks through weight space in such a way that, in the long
 run, it visits every region as often as the posterior demands.
 Hamiltonian Monte Carlo (HMC) <span class="citation"
-data-cites="neal2011hmc">(Neal 2011)</span> makes long moves by
-following the gradient, then accepts or rejects each move to correct
-numerical errors. Every step of a move needs the gradient on the full
-dataset. Stochastic gradient Langevin dynamics (SGLD) <span
-class="citation" data-cites="welling_sgld_2011">(Welling and Teh
-2011)</span> uses small batches, adds noise to each update and drops the
-correction. It costs little more than ordinary training per step, but at
-any fixed step size it samples a distribution somewhat wider than the
-posterior. It also tends to stay near one peak. <span class="citation"
-data-cites="zhang_cyclical_sgmcmc_2020">Zhang et al. (2020)</span> raise
-and lower the step size in cycles, so that the chain can leave one peak
-and settle on another.</p>
-<p><span class="citation" data-cites="izmailov2021hmc">Izmailov et al.
-(2021)</span> ran full HMC on a ResNet-20, with 512 TPUs, to find out
-what the cheap methods are approximating. Table <a href="#tbl:hmc">1</a> gives the outcome, with all methods trained
-on the same images without augmentation. HMC is the most accurate on
-clean images, by 0.3 points over SGLD and by three over mean-field
-inference. On corrupted images it is the worst in the table, a little
-below even the single network.</p>
+data-cites="neal2011hmc">(<a href="#ref-neal2011hmc"
+role="doc-biblioref">Neal 2011</a>)</span> makes long moves by following
+the gradient, then accepts or rejects each move to correct numerical
+errors. Every step of a move needs the gradient on the full dataset.
+Stochastic gradient Langevin dynamics (SGLD) <span class="citation"
+data-cites="welling_sgld_2011">(<a href="#ref-welling_sgld_2011"
+role="doc-biblioref">Welling and Teh 2011</a>)</span> uses small
+batches, adds noise to each update and drops the correction. It costs
+little more than ordinary training per step, but at any fixed step size
+it samples a distribution somewhat wider than the posterior. It also
+tends to stay near one peak. <span class="citation"
+data-cites="zhang_cyclical_sgmcmc_2020"><a
+href="#ref-zhang_cyclical_sgmcmc_2020"
+role="doc-biblioref">Zhang et al. (2020)</a></span> raise and lower the step size in
+cycles, so that the chain can leave one peak and settle on another.</p>
+<p><span class="citation" data-cites="izmailov2021hmc"><a href="#ref-izmailov2021hmc" role="doc-biblioref">Izmailov et al. (2021)</a></span>
+ran full HMC on a ResNet-20, with 512 TPUs, to find out what the cheap
+methods are approximating. Table <a href="#tbl:hmc">1</a> gives the
+outcome, with all methods trained on the same images without
+augmentation. HMC is the most accurate on clean images, by 0.3 points
+over SGLD and by three over mean-field inference. On corrupted images it
+is the worst in the table, a little below even the single network.</p>
 <div class="blog-table"><table id="tbl:hmc">
 <caption><span class="blog-label">Table 1.</span> HMC and cheaper methods on CIFAR-10 and its corrupted version
 CIFAR-10-C</caption>
@@ -241,41 +252,48 @@ per chain</td>
 <h2 id="one-peak-or-several">One peak or several<a class="heading-link" href="#one-peak-or-several" aria-label="Link to this section"></a></h2>
 <p>If the fit will describe a single peak anyway, training can find the
 peak first. The Laplace approximation <span class="citation"
-data-cites="mackay1992practical">(MacKay 1992)</span> takes a trained
-network and reads the width of the Gaussian from the curvature of the
-loss at that point. Figure <a href="#fig:laplace-curvature">3</a> shows the result
-on a made-up posterior in one dimension. The Gaussian matches it well
-around the peak and knows nothing of the second peak to the right. The
-full curvature matrix is far too large for a modern network. <span
-class="citation" data-cites="ritter_laplace_2018">Ritter et al.
-(2018)</span> store it layer by layer as a product of two small
-matrices, and <span class="citation"
-data-cites="daxberger_laplace_redux_2021">Daxberger et al. (2021)</span>
-found that treating only the last layer this way usually works better
-than treating all of them. SWAG <span class="citation"
-data-cites="maddox_swag_2019">(Maddox et al. 2019)</span> needs no
-curvature. It keeps training at a constant learning rate, records the
-weights along the way, and fits a Gaussian to them. Unlike the
-mean-field fit, this Gaussian keeps the main correlations between
-weights.</p>
+data-cites="mackay1992practical">(<a href="#ref-mackay1992practical"
+role="doc-biblioref">MacKay 1992</a>)</span> takes a trained network and
+reads the width of the Gaussian from the curvature of the loss at that
+point. Figure <a href="#fig:laplace-curvature">3</a>
+shows the result on a made-up posterior in one dimension. The Gaussian
+matches it well around the peak and knows nothing of the second peak to
+the right. The full curvature matrix is far too large for a modern
+network. <span class="citation" data-cites="ritter_laplace_2018"><a href="#ref-ritter_laplace_2018"
+role="doc-biblioref">Ritter
+et al. (2018)</a></span> store it layer by layer as a
+product of two small matrices, and <span class="citation"
+data-cites="daxberger_laplace_redux_2021"><a
+href="#ref-daxberger_laplace_redux_2021"
+role="doc-biblioref">Daxberger et al. (2021)</a></span> found that treating only the last
+layer this way usually works better than treating all of them. SWAG
+<span class="citation" data-cites="maddox_swag_2019">(<a
+href="#ref-maddox_swag_2019" role="doc-biblioref">Maddox et al.
+2019</a>)</span> needs no curvature. It keeps training at a constant
+learning rate, records the weights along the way, and fits a Gaussian to
+them. Unlike the mean-field fit, this Gaussian keeps the main
+correlations between weights.</p>
 <figure id="fig:laplace-curvature">
 <img src="figures/laplace-curvature-cartoon.svg" />
 <figcaption><span class="blog-label">Figure 3.</span> Laplace approximation at one peak of a posterior with
 two</figcaption>
 </figure>
 <p>Deep ensembles <span class="citation"
-data-cites="lakshminarayanan_deep_ensembles_2017">(Lakshminarayanan et
-al. 2017)</span> repair the other error. They train about five networks
-from different random starting points and average the predictions. <span
-class="citation" data-cites="fort2019loss">Fort et al. (2019)</span>
-showed that such networks end up in separate valleys of the loss and
-compute clearly different functions, while the points along one training
-run do not. <span class="citation"
-data-cites="wilson_izmailov_2020">Wilson and Izmailov (2020)</span> read
-the ensemble as an approximate Bayesian average over several peaks, and
-combined the two ideas by fitting a SWAG Gaussian around every member.
-On corrupted CIFAR-10 images this has a better likelihood than a plain
-ensemble of the same training budget.</p>
+data-cites="lakshminarayanan_deep_ensembles_2017">(<a
+href="#ref-lakshminarayanan_deep_ensembles_2017"
+role="doc-biblioref">Lakshminarayanan et al. 2017</a>)</span> repair the
+other error. They train about five networks from different random
+starting points and average the predictions. <span class="citation"
+data-cites="fort2019loss"><a href="#ref-fort2019loss"
+role="doc-biblioref">Fort et al. (2019)</a></span> showed that such networks end up
+in separate valleys of the loss and compute clearly different functions,
+while the points along one training run do not. <span class="citation"
+data-cites="wilson_izmailov_2020"><a
+href="#ref-wilson_izmailov_2020" role="doc-biblioref">Wilson and Izmailov (2020)</a></span>
+read the ensemble as an approximate Bayesian average over several peaks,
+and combined the two ideas by fitting a SWAG Gaussian around every
+member. On corrupted CIFAR-10 images this has a better likelihood than a
+plain ensemble of the same training budget.</p>
 <p>Table <a href="#tbl:cost">2</a> sets the cost of these methods
 against one use of their uncertainty, telling CIFAR-10 images from
 photographs of house numbers. All rows come from one paper and one
@@ -285,9 +303,9 @@ because each prediction averages 30 sampled networks. The ensemble is
 clearly ahead, at up to five times the cost of one network.</p>
 <div class="blog-table"><table id="tbl:cost">
 <caption><span class="blog-label">Table 2.</span> Cost relative to one network, and detection of SVHN images
-<span class="citation"
-data-cites="daxberger_laplace_redux_2021">(Daxberger et al.
-2021)</span></caption>
+<span class="citation" data-cites="daxberger_laplace_redux_2021">(<a
+href="#ref-daxberger_laplace_redux_2021" role="doc-biblioref">Daxberger
+et al. 2021</a>)</span></caption>
 <thead>
 <tr>
 <th>Method</th>
@@ -337,18 +355,20 @@ data-cites="daxberger_laplace_redux_2021">(Daxberger et al.
 </table></div>
 <h2 id="the-cold-posterior-effect">The cold posterior effect<a class="heading-link" href="#the-cold-posterior-effect" aria-label="Link to this section"></a></h2>
 <p><span class="citation"
-data-cites="wenzel_cold_posteriors_2020">Wenzel et al. (2020)</span>
-reported an awkward fact. Sampled Bayesian networks reached the accuracy
-of ordinary training only when the posterior was sharpened by a
-temperature below one, so that the data counted for more than Bayes'
-rule allows. If the model and the prior were right, the untouched
-posterior should have predicted best.</p>
+data-cites="wenzel_cold_posteriors_2020"><a
+href="#ref-wenzel_cold_posteriors_2020"
+role="doc-biblioref">Wenzel et al. (2020)</a></span> reported an awkward fact. Sampled
+Bayesian networks reached the accuracy of ordinary training only when
+the posterior was sharpened by a temperature below one, so that the data
+counted for more than Bayes' rule allows. If the model and the prior
+were right, the untouched posterior should have predicted best.</p>
 <p>The fault could lie with the inference, with the prior over the
 weights, or with the likelihood. HMC made it possible to test the first.
 With accurate sampling and no data augmentation, <span class="citation"
-data-cites="izmailov2021hmc">Izmailov et al. (2021)</span> found no cold
-posterior effect at all, and their results changed little when they
-varied the width of the prior. That leaves augmentation as the main
+data-cites="izmailov2021hmc"><a
+href="#ref-izmailov2021hmc" role="doc-biblioref">Izmailov et al. (2021)</a></span> found
+no cold posterior effect at all, and their results changed little when
+they varied the width of the prior. That leaves augmentation as the main
 suspect. Ten crops of one photograph are treated as ten independent
 observations, which they are not, and the usual likelihood no longer
 describes the data. A temperature below one may simply compensate for
@@ -471,7 +491,7 @@ Learning."</span> <em>ICLR</em>.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

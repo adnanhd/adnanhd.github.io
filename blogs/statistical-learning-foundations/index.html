@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#empirical-risk-minimisation">Empirical risk minimisation</a><a href="#uniform-convergence">Uniform convergence</a><a href="#measures-of-capacity">Measures of capacity</a><a href="#support-vector-machines">Support vector machines</a><a href="#boosting-beyond-zero-error">Boosting beyond zero error</a><a href="#limits-for-deep-networks">Limits for deep networks</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#empirical-risk-minimisation">Empirical risk minimisation</a><a href="#uniform-convergence">Uniform convergence</a><a href="#measures-of-capacity">Measures of capacity</a><a href="#support-vector-machines">Support vector machines</a><a href="#boosting-beyond-zero-error">Boosting beyond zero error</a><a href="#limits-for-deep-networks">Limits for deep networks</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Classical Statistical Learning: ERM, Capacity Control, and Uniform Convergence</h1>
             <div class="blog-meta">The classical generalization theory deep learning inherited</div>
             <article class="blog-body">
@@ -76,19 +76,22 @@ and networks trained on it work well anyway.</p>
 <p>The risk of a function is its expected loss on a fresh example. The
 distribution of the data is unknown, so the learner minimises the
 average loss on the sample instead. This is empirical risk minimisation,
-or ERM <span class="citation" data-cites="vapnik_nature_1995">(Vapnik
-1995)</span>, and it covers most of supervised learning. With the
+or ERM <span class="citation" data-cites="vapnik_nature_1995">(<a
+href="#ref-vapnik_nature_1995" role="doc-biblioref">Vapnik
+1995</a>)</span>, and it covers most of supervised learning. With the
 squared loss it is least squares. With the negative log-probability of
 the labels as the loss it is maximum likelihood. Adding the logarithm of
 a prior gives maximum a posteriori estimation, which is the same
 procedure with a penalty on the parameters <span class="citation"
-data-cites="murphy_pml_intro_2022">(Murphy 2022)</span>.</p>
+data-cites="murphy_pml_intro_2022">(<a href="#ref-murphy_pml_intro_2022"
+role="doc-biblioref">Murphy 2022</a>)</span>.</p>
 <p>Statisticians study these methods as M-estimators, estimators defined
 by minimising or maximising a sample average. For a fixed model and a
 growing sample their behaviour is well understood <span class="citation"
-data-cites="vandervaart_asymptotic_1998">(Vaart 1998)</span>. Under mild
-conditions the estimate approaches the best parameter, its error shrinks
-like
+data-cites="vandervaart_asymptotic_1998">(<a
+href="#ref-vandervaart_asymptotic_1998" role="doc-biblioref">Vaart
+1998</a>)</span>. Under mild conditions the estimate approaches the best
+parameter, its error shrinks like
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt{n}</annotation></semantics></math>,
 and its fluctuations follow a normal law. None of this says how far the
 training error can be from the true one at a given
@@ -103,13 +106,16 @@ optimistic for the same reason that the luckiest of a hundred coin
 tossers looks skilled.</p>
 <p>The way out is to bound the gap between training error and true error
 for all functions of the class at once <span class="citation"
-data-cites="vapnik_chervonenkis_1971">(Vapnik and Chervonenkis
-1971)</span>. If no function in the class has a large gap, then the
-chosen one has none either, however it was chosen. In its modern form
-<span class="citation"
-data-cites="bartlett_mendelson_2002 mohri_foundations_2018">(Bartlett
-and Mendelson 2002; Mohri et al. 2018)</span> the result says that, with
-probability at least
+data-cites="vapnik_chervonenkis_1971">(<a
+href="#ref-vapnik_chervonenkis_1971" role="doc-biblioref">Vapnik and
+Chervonenkis 1971</a>)</span>. If no function in the class has a large
+gap, then the chosen one has none either, however it was chosen. In its
+modern form <span class="citation"
+data-cites="bartlett_mendelson_2002 mohri_foundations_2018">(<a
+href="#ref-bartlett_mendelson_2002" role="doc-biblioref">Bartlett and
+Mendelson 2002</a>; <a href="#ref-mohri_foundations_2018"
+role="doc-biblioref">Mohri et al. 2018</a>)</span> the result says that,
+with probability at least
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">1-\delta</annotation></semantics></math>
 over the draw of the sample, every function
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
@@ -130,9 +136,11 @@ training examples, and
 measures how rich the losses of the class are. The last term would be
 there for a single function too. It comes from the same family of
 concentration inequalities as Hoeffding's <span class="citation"
-data-cites="boucheron_concentration_2013">(Boucheron et al.
-2013)</span>. Everything that depends on the class sits in the middle
-term, and most of the theory is about making that term small.</p>
+data-cites="boucheron_concentration_2013">(<a
+href="#ref-boucheron_concentration_2013" role="doc-biblioref">Boucheron
+et al. 2013</a>)</span>. Everything that depends on the class sits in
+the middle term, and most of the theory is about making that term
+small.</p>
 <h2 id="measures-of-capacity">Measures of capacity<a class="heading-link" href="#measures-of-capacity" aria-label="Link to this section"></a></h2>
 <p>The first measure of capacity was the VC dimension, the size of the
 largest set of points that the class can label in every possible way.
@@ -146,15 +154,17 @@ falls roughly like
 A method follows from this, structural risk minimisation: arrange the
 classes from small to large, and pick the one for which training error
 and capacity term add up to the least <span class="citation"
-data-cites="vapnik_nature_1995">(Vapnik 1995)</span>.</p>
+data-cites="vapnik_nature_1995">(<a href="#ref-vapnik_nature_1995"
+role="doc-biblioref">Vapnik 1995</a>)</span>.</p>
 <p>The VC dimension looks at the worst data set imaginable. Rademacher
 complexity <span class="citation"
-data-cites="bartlett_mendelson_2002">(Bartlett and Mendelson
-2002)</span> looks at the sample in hand. It replaces the labels by coin
-flips and measures how well the class can follow them. A class that
-follows coin flips closely would reach a low training error on any
-labels, so for such a class a low training error proves nothing. The
-measure also stays finite for some classes in infinitely many
+data-cites="bartlett_mendelson_2002">(<a
+href="#ref-bartlett_mendelson_2002" role="doc-biblioref">Bartlett and
+Mendelson 2002</a>)</span> looks at the sample in hand. It replaces the
+labels by coin flips and measures how well the class can follow them. A
+class that follows coin flips closely would reach a low training error
+on any labels, so for such a class a low training error proves nothing.
+The measure also stays finite for some classes in infinitely many
 dimensions, for instance linear functions with a bounded norm.</p>
 <p>A bounded norm has a geometric meaning. For a linear classifier it
 corresponds to a wide margin, the distance between the decision boundary
@@ -163,19 +173,22 @@ the number of dimensions at all, so a classifier with a wide margin can
 work in an enormous feature space.</p>
 <h2 id="support-vector-machines">Support vector machines<a class="heading-link" href="#support-vector-machines" aria-label="Link to this section"></a></h2>
 <p>The support vector machine (SVM) does exactly that <span
-class="citation" data-cites="boser_guyon_vapnik_1992">(Boser et al.
-1992)</span>. It maximises the margin between two separable classes, and
-the optimisation touches the data only through inner products. Replace
-the inner product by a kernel, a function that returns the inner product
-in some larger feature space, and the boundary becomes nonlinear while
-the features themselves are never written down. A later version allows
-some points to violate the margin at a cost <span class="citation"
-data-cites="cortes_vapnik_1995">(Cortes and Vapnik 1995)</span>, which
-made the method usable on data that cannot be separated. Training became
-practical with the SMO algorithm <span class="citation"
-data-cites="platt_smo_1999">(Platt 1999)</span>, which updates two
-coefficients at a time. Its memory grows linearly with the number of
-examples
+class="citation" data-cites="boser_guyon_vapnik_1992">(<a
+href="#ref-boser_guyon_vapnik_1992" role="doc-biblioref">Boser et al.
+1992</a>)</span>. It maximises the margin between two separable classes,
+and the optimisation touches the data only through inner products.
+Replace the inner product by a kernel, a function that returns the inner
+product in some larger feature space, and the boundary becomes nonlinear
+while the features themselves are never written down. A later version
+allows some points to violate the margin at a cost <span
+class="citation" data-cites="cortes_vapnik_1995">(<a
+href="#ref-cortes_vapnik_1995" role="doc-biblioref">Cortes and Vapnik
+1995</a>)</span>, which made the method usable on data that cannot be
+separated. Training became practical with the SMO algorithm <span
+class="citation" data-cites="platt_smo_1999">(<a
+href="#ref-platt_smo_1999" role="doc-biblioref">Platt 1999</a>)</span>,
+which updates two coefficients at a time. Its memory grows linearly with
+the number of examples
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
 and its measured time grew like
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>N</mi><mn>1.9</mn></msup><annotation encoding="application/x-tex">N^{1.9}</annotation></semantics></math>
@@ -205,22 +218,25 @@ convolutional networks</caption>
 </thead>
 <tbody>
 <tr>
-<td>LeNet-1 <span class="citation"
-data-cites="cortes_vapnik_1995">(Cortes and Vapnik 1995)</span></td>
+<td>LeNet-1 <span class="citation" data-cites="cortes_vapnik_1995">(<a
+href="#ref-cortes_vapnik_1995" role="doc-biblioref">Cortes and Vapnik
+1995</a>)</span></td>
 <td>1.70</td>
 <td>no</td>
 <td>-</td>
 </tr>
 <tr>
 <td>SVM, Gaussian kernel <span class="citation"
-data-cites="scholkopf_smola_2002">(Schölkopf and Smola 2002)</span></td>
+data-cites="scholkopf_smola_2002">(<a href="#ref-scholkopf_smola_2002"
+role="doc-biblioref">Schölkopf and Smola 2002</a>)</span></td>
 <td>1.40</td>
 <td>no</td>
 <td>-</td>
 </tr>
 <tr>
 <td>SVM, polynomial of degree 4 <span class="citation"
-data-cites="cortes_vapnik_1995">(Cortes and Vapnik 1995)</span></td>
+data-cites="cortes_vapnik_1995">(<a href="#ref-cortes_vapnik_1995"
+role="doc-biblioref">Cortes and Vapnik 1995</a>)</span></td>
 <td>1.10</td>
 <td>no</td>
 <td>14000</td>
@@ -258,29 +274,31 @@ data-cites="cortes_vapnik_1995">(Cortes and Vapnik 1995)</span></td>
 </tbody>
 </table></div>
 <h2 id="boosting-beyond-zero-error">Boosting beyond zero error<a class="heading-link" href="#boosting-beyond-zero-error" aria-label="Link to this section"></a></h2>
-<p>AdaBoost <span class="citation"
-data-cites="freund_schapire_1997">(Freund and Schapire 1997)</span>
-combines many weak classifiers and gives more weight, in each round, to
-the examples that the previous rounds got wrong. As long as every weak
-classifier does a little better than chance, the training error falls
-exponentially with the number of rounds. Each round also makes the
-combined classifier larger, so by a count of its capacity it should
-overfit at some point. On the UCI Letter data the training error was
-already zero after 5 rounds, and the test error went on falling until
-round 1000.</p>
+<p>AdaBoost <span class="citation" data-cites="freund_schapire_1997">(<a
+href="#ref-freund_schapire_1997" role="doc-biblioref">Freund and
+Schapire 1997</a>)</span> combines many weak classifiers and gives more
+weight, in each round, to the examples that the previous rounds got
+wrong. As long as every weak classifier does a little better than
+chance, the training error falls exponentially with the number of
+rounds. Each round also makes the combined classifier larger, so by a
+count of its capacity it should overfit at some point. On the UCI Letter
+data the training error was already zero after 5 rounds, and the test
+error went on falling until round 1000.</p>
 <p>The explanation again uses the margin <span class="citation"
-data-cites="schapire_margin_1998">(Schapire et al. 1998)</span>. In a
-weighted vote, the margin of an example is the weight of the votes for
-the right label minus the weight against it. Once all training examples
-are classified correctly, further rounds still widen the narrowest
-margins. The bound on the test error depends on how the margins are
-distributed, and the number of rounds does not appear in it. This was
-the first well studied case of a model that keeps improving after it has
-fitted its training data perfectly.</p>
+data-cites="schapire_margin_1998">(<a href="#ref-schapire_margin_1998"
+role="doc-biblioref">Schapire et al. 1998</a>)</span>. In a weighted
+vote, the margin of an example is the weight of the votes for the right
+label minus the weight against it. Once all training examples are
+classified correctly, further rounds still widen the narrowest margins.
+The bound on the test error depends on how the margins are distributed,
+and the number of rounds does not appear in it. This was the first well
+studied case of a model that keeps improving after it has fitted its
+training data perfectly.</p>
 <h2 id="limits-for-deep-networks">Limits for deep networks<a class="heading-link" href="#limits-for-deep-networks" aria-label="Link to this section"></a></h2>
 <p>The first count of the capacity of a neural network <span
-class="citation" data-cites="baum_haussler_1989">(Baum and Haussler
-1989)</span> found that it grows slightly faster than the number of
+class="citation" data-cites="baum_haussler_1989">(<a
+href="#ref-baum_haussler_1989" role="doc-biblioref">Baum and Haussler
+1989</a>)</span> found that it grows slightly faster than the number of
 weights. For
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>7</mn></msup><annotation encoding="application/x-tex">10^7</annotation></semantics></math>
 weights this gives a VC dimension of about
@@ -385,7 +403,7 @@ Applications</em> 16 (2): 264-80.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

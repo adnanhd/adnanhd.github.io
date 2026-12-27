@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-exact-problem">The exact problem</a><a href="#entropy-and-sinkhorn">Entropy and Sinkhorn</a><a href="#one-dimensional-projections">One-dimensional projections</a><a href="#unequal-mass-separate-spaces">Unequal mass, separate spaces</a><a href="#potentials-as-networks">Potentials as networks</a><a href="#speed-and-accuracy">Speed and accuracy</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#the-exact-problem">The exact problem</a><a href="#entropy-and-sinkhorn">Entropy and Sinkhorn</a><a href="#one-dimensional-projections">One-dimensional projections</a><a href="#unequal-mass-separate-spaces">Unequal mass, separate spaces</a><a href="#potentials-as-networks">Potentials as networks</a><a href="#speed-and-accuracy">Speed and accuracy</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Optimal Transport: From Exact Linear Programs to Sinkhorn and Neural Potentials</h1>
             <div class="blog-meta">Four generations of OT solvers</div>
             <article class="blog-body">
@@ -101,22 +101,26 @@ solve this exactly. The optimal plan is sparse. It has at most
 nonzero entries, so on average a point is split over fewer than two
 targets.</p>
 <p>For continuous distributions the theory says more. <span
-class="citation" data-cites="brenier_polar_1991">Brenier (1991)</span>
+class="citation" data-cites="brenier_polar_1991"><a
+href="#ref-brenier_polar_1991" role="doc-biblioref">Brenier (1991)</a></span>
 proved that if the cost is the squared distance and the source has a
 density, the best plan sends every point to exactly one target, and the
 map that does so is the gradient of a convex function. <span
-class="citation" data-cites="gangbo_geometry_1996">Gangbo and McCann
-(1996)</span> extended this to other strictly convex costs. <span
-class="citation" data-cites="benamou_computational_2000">Benamou and
-Brenier (2000)</span> added time, and described the mass as a fluid that
-flows from one distribution to the other with the least effort. These
-results describe the answer, but they give a formula only in easy cases,
-such as two Gaussians, or two distributions on a line, where one sorts
-both sides and matches them.</p>
+class="citation" data-cites="gangbo_geometry_1996"><a
+href="#ref-gangbo_geometry_1996" role="doc-biblioref">Gangbo and McCann (1996)</a></span>
+extended this to other strictly convex costs. <span class="citation"
+data-cites="benamou_computational_2000"><a
+href="#ref-benamou_computational_2000"
+role="doc-biblioref">Benamou and Brenier (2000)</a></span> added time, and described the mass
+as a fluid that flows from one distribution to the other with the least
+effort. These results describe the answer, but they give a formula only
+in easy cases, such as two Gaussians, or two distributions on a line,
+where one sorts both sides and matches them.</p>
 <h2 id="entropy-and-sinkhorn">Entropy and Sinkhorn<a class="heading-link" href="#entropy-and-sinkhorn" aria-label="Link to this section"></a></h2>
-<p><span class="citation" data-cites="cuturi_sinkhorn_2013">Cuturi
-(2013)</span> changed the problem a little and made it much easier, with
-a term that favours plans with spread-out mass:</p>
+<p><span class="citation" data-cites="cuturi_sinkhorn_2013"><a
+href="#ref-cuturi_sinkhorn_2013" role="doc-biblioref">Cuturi (2013)</a></span>
+changed the problem a little and made it much easier, with a term that
+favours plans with spread-out mass:</p>
 <p><span class="blog-math" id="eq:entropic"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">min</mi><mrow><mi>P</mi><mo>≥</mo><mn>0</mn></mrow></munder><mspace width="0.278em"></mspace><munder><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><mi>ε</mi><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>P</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><mi>a</mi><msup><mi>b</mi><mi>⊤</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{equation}\label{eq:entropic}
 \min_{P \ge 0} \; \sum_{ij} C_{ij} P_{ij} + \varepsilon \, \mathrm{KL}(P \,\|\, a b^\top)
 \end{equation}</annotation></semantics></math><span class="blog-eq-num">(1)</span></span></p>
@@ -150,38 +154,46 @@ GPU does quickly. To come within
 of the true cost takes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>O</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mi>/</mi><msup><mi>δ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tilde{O}(n^2/\delta^2)</annotation></semantics></math>
 operations, where the tilde hides logarithms <span class="citation"
-data-cites="dvurechensky_computational_2018">(Dvurechensky et al.
-2018)</span>.</p>
+data-cites="dvurechensky_computational_2018">(<a
+href="#ref-dvurechensky_computational_2018"
+role="doc-biblioref">Dvurechensky et al. 2018</a>)</span>.</p>
 <p>Every step is also differentiable, so the transport cost can be used
 as a training loss <span class="citation"
-data-cites="genevay_learning_2017">(Genevay et al. 2018)</span>. The
-same fast plans serve to carry labelled data over to a new domain <span
-class="citation" data-cites="courty_optimal_2016">(Courty et al.
-2017)</span> and to compute the average of several distributions <span
-class="citation" data-cites="cuturi_fast_2014">(Cuturi and Doucet
-2014)</span>. Sinkformers <span class="citation"
-data-cites="sander_sinkformers_2022">(Sander et al. 2022)</span> run the
-iterations inside a Transformer, so that both the rows and the columns
-of the attention matrix sum to one.</p>
+data-cites="genevay_learning_2017">(<a href="#ref-genevay_learning_2017"
+role="doc-biblioref">Genevay et al. 2018</a>)</span>. The same fast
+plans serve to carry labelled data over to a new domain <span
+class="citation" data-cites="courty_optimal_2016">(<a
+href="#ref-courty_optimal_2016" role="doc-biblioref">Courty et al.
+2017</a>)</span> and to compute the average of several distributions
+<span class="citation" data-cites="cuturi_fast_2014">(<a
+href="#ref-cuturi_fast_2014" role="doc-biblioref">Cuturi and Doucet
+2014</a>)</span>. Sinkformers <span class="citation"
+data-cites="sander_sinkformers_2022">(<a
+href="#ref-sander_sinkformers_2022" role="doc-biblioref">Sander et al.
+2022</a>)</span> run the iterations inside a Transformer, so that both
+the rows and the columns of the attention matrix sum to one.</p>
 <p>The added term blurs the plan, and moving a distribution onto itself
 no longer costs zero. The Sinkhorn divergence <span class="citation"
-data-cites="genevay_learning_2017">(Genevay et al. 2018)</span> corrects
-this by subtracting half of each distribution's cost to itself, and
-needs three runs of the solver for it.</p>
+data-cites="genevay_learning_2017">(<a href="#ref-genevay_learning_2017"
+role="doc-biblioref">Genevay et al. 2018</a>)</span> corrects this by
+subtracting half of each distribution's cost to itself, and needs three
+runs of the solver for it.</p>
 <h2 id="one-dimensional-projections">One-dimensional projections<a class="heading-link" href="#one-dimensional-projections" aria-label="Link to this section"></a></h2>
 <p>Sinkhorn still visits all
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>n</mi><mn>2</mn></msup><annotation encoding="application/x-tex">n^2</annotation></semantics></math>
 pairs of points. On a line this is unnecessary, because sorting already
 gives the best plan. The sliced Wasserstein distance <span
-class="citation" data-cites="kolouri_sliced-wasserstein_2018">(Kolouri
-et al. 2018)</span> uses this in any dimension. It projects both clouds
-onto a random direction, sorts them, computes the distance on that line,
-and averages over
+class="citation" data-cites="kolouri_sliced-wasserstein_2018">(<a
+href="#ref-kolouri_sliced-wasserstein_2018" role="doc-biblioref">Kolouri
+et al. 2018</a>)</span> uses this in any dimension. It projects both
+clouds onto a random direction, sorts them, computes the distance on
+that line, and averages over
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
 directions, usually between 50 and 1000. Tree-sliced distances <span
-class="citation" data-cites="le_tree-wasserstein_2019">(Le et al.
-2019)</span> replace the line by a tree, where transport is just as easy
-to compute and more of the original geometry survives.</p>
+class="citation" data-cites="le_tree-wasserstein_2019">(<a
+href="#ref-le_tree-wasserstein_2019" role="doc-biblioref">Le et al.
+2019</a>)</span> replace the line by a tree, where transport is just as
+easy to compute and more of the original geometry survives.</p>
 <p>Slicing helps with statistics too. In
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
 dimensions the Wasserstein distance between a sample and the
@@ -199,17 +211,19 @@ it.</p>
 <p>So far both sides had the same total mass, and it was clear what it
 costs to move a point from one to the other. Neither is always true. A
 cell population, for example, grows between two measurements. Unbalanced
-transport <span class="citation"
-data-cites="chizat_unbalanced_2019">(Chizat et al. 2018)</span> lets the
-plan miss the prescribed row and column sums and adds a penalty for the
-mismatch, so mass can appear and disappear. A small change to Sinkhorn's
-updates solves it.</p>
+transport <span class="citation" data-cites="chizat_unbalanced_2019">(<a
+href="#ref-chizat_unbalanced_2019" role="doc-biblioref">Chizat et al.
+2018</a>)</span> lets the plan miss the prescribed row and column sums
+and adds a penalty for the mismatch, so mass can appear and disappear. A
+small change to Sinkhorn's updates solves it.</p>
 <p>Two graphs, or two point clouds of different dimension, have no
 common space in which to measure a distance from one to the other. The
 Gromov-Wasserstein distance <span class="citation"
-data-cites="memoli_gromovwasserstein_2011">(Mémoli 2011)</span> compares
-the distances inside each of them and looks for a plan that sends
-neighbours to neighbours. The objective becomes quadratic in
+data-cites="memoli_gromovwasserstein_2011">(<a
+href="#ref-memoli_gromovwasserstein_2011" role="doc-biblioref">Mémoli
+2011</a>)</span> compares the distances inside each of them and looks
+for a plan that sends neighbours to neighbours. The objective becomes
+quadratic in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
 and NP-hard in general. Practical solvers stop in a local minimum that
 depends on where they started.</p>
@@ -219,28 +233,35 @@ there is no matrix to write down. The dual of the linear program offers
 a way out. Its unknowns are two functions, the Kantorovich potentials,
 one on the source side and one on the target side, and a function can be
 trained on minibatches. <span class="citation"
-data-cites="genevay_stochastic_2016">Genevay et al. (2016)</span>
-optimised the entropic dual with stochastic gradients, and <span
-class="citation" data-cites="seguy_large-scale_2018">Seguy et al.
-(2018)</span> represented it by neural networks and fitted a further
-network to the transport map. The critic of a Wasserstein GAN <span
-class="citation" data-cites="arjovsky_wasserstein_2017">(Arjovsky et al.
-2017)</span> is a potential as well. Its slope may not exceed one, which
-the authors enforced by clipping the weights and <span class="citation"
-data-cites="gulrajani_improved_2017">Gulrajani et al. (2017)</span> by a
-penalty on the gradient.</p>
-<p><span class="citation" data-cites="makkuva_optimal_2020">Makkuva et
-al. (2020)</span> went back to Brenier's theorem. If the map is the
-gradient of a convex function, it is enough to learn a convex function.
-The input convex network of <span class="citation"
-data-cites="amos_input_2017">Amos et al. (2017)</span>, designed for
-structured prediction, keeps the weights between its layers non-negative
-and its activations convex and increasing, so its output is always
-convex in the input. <span class="citation"
-data-cites="korotin_neural_2023">Korotin et al. (2023)</span> train the
-potential and the map against each other. Like GANs, these methods solve
-a saddle-point problem, so they can oscillate and are sensitive to the
-learning rate.</p>
+data-cites="genevay_stochastic_2016"><a
+href="#ref-genevay_stochastic_2016"
+role="doc-biblioref">Genevay et al. (2016)</a></span> optimised the entropic dual with
+stochastic gradients, and <span class="citation"
+data-cites="seguy_large-scale_2018"><a
+href="#ref-seguy_large-scale_2018" role="doc-biblioref">Seguy et al. (2018)</a></span>
+represented it by neural networks and fitted a further network to the
+transport map. The critic of a Wasserstein GAN <span class="citation"
+data-cites="arjovsky_wasserstein_2017">(<a
+href="#ref-arjovsky_wasserstein_2017" role="doc-biblioref">Arjovsky et
+al. 2017</a>)</span> is a potential as well. Its slope may not exceed
+one, which the authors enforced by clipping the weights and <span
+class="citation" data-cites="gulrajani_improved_2017"><a href="#ref-gulrajani_improved_2017"
+role="doc-biblioref">Gulrajani et al. (2017)</a></span> by a penalty on the gradient.</p>
+<p><span class="citation" data-cites="makkuva_optimal_2020"><a href="#ref-makkuva_optimal_2020"
+role="doc-biblioref">Makkuva et
+al. (2020)</a></span> went back to Brenier's theorem. If
+the map is the gradient of a convex function, it is enough to learn a
+convex function. The input convex network of <span class="citation"
+data-cites="amos_input_2017"><a href="#ref-amos_input_2017"
+role="doc-biblioref">Amos et al. (2017)</a></span>, designed for structured
+prediction, keeps the weights between its layers non-negative and its
+activations convex and increasing, so its output is always convex in the
+input. <span class="citation" data-cites="korotin_neural_2023"><a href="#ref-korotin_neural_2023"
+role="doc-biblioref">Korotin
+et al. (2023)</a></span> train the potential and the map
+against each other. Like GANs, these methods solve a saddle-point
+problem, so they can oscillate and are sensitive to the learning
+rate.</p>
 <h2 id="speed-and-accuracy">Speed and accuracy<a class="heading-link" href="#speed-and-accuracy" aria-label="Link to this section"></a></h2>
 <p>The exact solvers are slow, and Sinkhorn and the sliced distances buy
 their speed with a small error. The neural solvers train for hours,
@@ -277,36 +298,43 @@ projections and accuracy
 </tr>
 <tr>
 <td>Gromov-Wasserstein <span class="citation"
-data-cites="memoli_gromovwasserstein_2011">(Mémoli 2011)</span></td>
+data-cites="memoli_gromovwasserstein_2011">(<a
+href="#ref-memoli_gromovwasserstein_2011" role="doc-biblioref">Mémoli
+2011</a>)</span></td>
 <td>2011</td>
 <td>NP-hard</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math></td>
 </tr>
 <tr>
 <td>Sinkhorn <span class="citation"
-data-cites="cuturi_sinkhorn_2013">(Cuturi 2013)</span></td>
+data-cites="cuturi_sinkhorn_2013">(<a href="#ref-cuturi_sinkhorn_2013"
+role="doc-biblioref">Cuturi 2013</a>)</span></td>
 <td>2013</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>O</mi><mo accent="true">̃</mo></mover><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mi>/</mi><msup><mi>δ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tilde{O}(n^2/\delta^2)</annotation></semantics></math></td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math></td>
 </tr>
 <tr>
 <td>Stochastic dual <span class="citation"
-data-cites="genevay_stochastic_2016">(Genevay et al. 2016)</span></td>
+data-cites="genevay_stochastic_2016">(<a
+href="#ref-genevay_stochastic_2016" role="doc-biblioref">Genevay et al.
+2016</a>)</span></td>
 <td>2016</td>
 <td>-</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></td>
 </tr>
 <tr>
 <td>Sinkhorn divergence <span class="citation"
-data-cites="genevay_learning_2017">(Genevay et al. 2018)</span></td>
+data-cites="genevay_learning_2017">(<a href="#ref-genevay_learning_2017"
+role="doc-biblioref">Genevay et al. 2018</a>)</span></td>
 <td>2018</td>
 <td>3 Sinkhorn runs</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math></td>
 </tr>
 <tr>
 <td>Sliced Wasserstein <span class="citation"
-data-cites="kolouri_sliced-wasserstein_2018">(Kolouri et al.
-2018)</span></td>
+data-cites="kolouri_sliced-wasserstein_2018">(<a
+href="#ref-kolouri_sliced-wasserstein_2018" role="doc-biblioref">Kolouri
+et al. 2018</a>)</span></td>
 <td>2018</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mi>n</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(L n \log n)</annotation></semantics></math></td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(L n)</annotation></semantics></math></td>
@@ -318,10 +346,14 @@ can be solved exactly. A training loss on minibatches is the usual place
 for a Sinkhorn divergence, and very large samples call for slicing. A
 learned potential is the choice when the map has to apply to points it
 has never seen. <span class="citation"
-data-cites="peyre_computational_2020">Peyré and Cuturi (2020)</span>
-cover the computational side in full, and <span class="citation"
-data-cites="santambrogio_optimal_2015">Santambrogio (2015)</span> is a
-short way into the theory.</p>
+data-cites="peyre_computational_2020"><a
+href="#ref-peyre_computational_2020"
+role="doc-biblioref">Peyré and Cuturi (2020)</a></span> cover the computational side in
+full, and <span class="citation"
+data-cites="santambrogio_optimal_2015"><a
+href="#ref-santambrogio_optimal_2015"
+role="doc-biblioref">Santambrogio (2015)</a></span> is a short way into the
+theory.</p>
 <h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
@@ -501,7 +533,7 @@ href="https://doi.org/10.48550/arXiv.1711.02283">https://doi.org/10.48550/arXiv.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

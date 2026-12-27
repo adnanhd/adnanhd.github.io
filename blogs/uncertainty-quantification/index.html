@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#two-kinds-of-uncertainty">Two kinds of uncertainty</a><a href="#dropout-at-test-time">Dropout at test time</a><a href="#deep-ensembles">Deep ensembles</a><a href="#prior-networks">Prior networks</a><a href="#calibration-and-coverage">Calibration and coverage</a><a href="#unfamiliar-inputs">Unfamiliar inputs</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#two-kinds-of-uncertainty">Two kinds of uncertainty</a><a href="#dropout-at-test-time">Dropout at test time</a><a href="#deep-ensembles">Deep ensembles</a><a href="#prior-networks">Prior networks</a><a href="#calibration-and-coverage">Calibration and coverage</a><a href="#unfamiliar-inputs">Unfamiliar inputs</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>Uncertainty Quantification: Predictive Variance, MC Dropout, and Deep Ensembles</h1>
             <div class="blog-meta">Aleatoric and epistemic uncertainty in deep models</div>
             <article class="blog-body">
@@ -65,8 +65,9 @@
 Many modern networks are not. On CIFAR-100, the confidence of a trained
 ResNet-110 differs from its accuracy by 16.53 percentage points on
 average, mostly because it is too sure of itself <span class="citation"
-data-cites="guo_calibration_2017">(Guo et al. 2017)</span>. On inputs of
-a kind it has never seen, the network is often just as sure. Uncertainty
+data-cites="guo_calibration_2017">(<a href="#ref-guo_calibration_2017"
+role="doc-biblioref">Guo et al. 2017</a>)</span>. On inputs of a kind it
+has never seen, the network is often just as sure. Uncertainty
 quantification is the attempt to get an honest number out of it, and a
 useful one also says why the network is unsure.</p>
 <h2 id="two-kinds-of-uncertainty">Two kinds of uncertainty<a class="heading-link" href="#two-kinds-of-uncertainty" aria-label="Link to this section"></a></h2>
@@ -97,30 +98,35 @@ obtain several plausible networks at a reasonable cost.</p>
 <h2 id="dropout-at-test-time">Dropout at test time<a class="heading-link" href="#dropout-at-test-time" aria-label="Link to this section"></a></h2>
 <p>The cheapest way uses a single network. Dropout switches off a random
 part of the units during training. <span class="citation"
-data-cites="gal_dropout_bayes_2016">Gal and Ghahramani (2016)</span>
+data-cites="gal_dropout_bayes_2016"><a
+href="#ref-gal_dropout_bayes_2016" role="doc-biblioref">Gal and Ghahramani (2016)</a></span>
 proposed to leave it on afterwards, run the same input through the
 network several times, and treat the answers as those of different
 networks. They showed that this corresponds to an approximate Bayesian
 posterior over the weights. <span class="citation"
-data-cites="kendall_gal_uncertainties_2017">Kendall and Gal
-(2017)</span> gave the network a second output for the noise variance,
-trained it with the Gaussian likelihood, and kept dropout on at test
-time. The second output is free to grow where the data are noisy, so the
-variance depends on the input, and Eq. <a href="#eq:variance">1</a> can be computed from a handful of
+data-cites="kendall_gal_uncertainties_2017"><a
+href="#ref-kendall_gal_uncertainties_2017"
+role="doc-biblioref">Kendall and Gal (2017)</a></span> gave the network a second output
+for the noise variance, trained it with the Gaussian likelihood, and
+kept dropout on at test time. The second output is free to grow where
+the data are noisy, so the variance depends on the input, and Eq. <a href="#eq:variance">1</a> can be computed from a handful of
 passes.</p>
 <p>The weak point of MC dropout, as the method is called, is its
 epistemic part. How far the passes spread depends on the dropout rate,
 which is fixed by hand, so the spread does not shrink as more data
 arrive <span class="citation"
-data-cites="osband_risk_vs_uncertainty_2016">(Osband 2016)</span>. A
-true posterior would become narrower.</p>
+data-cites="osband_risk_vs_uncertainty_2016">(<a
+href="#ref-osband_risk_vs_uncertainty_2016" role="doc-biblioref">Osband
+2016</a>)</span>. A true posterior would become narrower.</p>
 <h2 id="deep-ensembles">Deep ensembles<a class="heading-link" href="#deep-ensembles" aria-label="Link to this section"></a></h2>
 <p><span class="citation"
-data-cites="lakshminarayanan_deep_ensembles_2017">Lakshminarayanan et
-al. (2017)</span> trained five networks from different random starting
-points and averaged their predictions. Each has its own noise output,
-and their disagreement gives the epistemic part. Nothing else has to
-change, and random starts alone make the networks different enough.</p>
+data-cites="lakshminarayanan_deep_ensembles_2017"><a href="#ref-lakshminarayanan_deep_ensembles_2017"
+role="doc-biblioref">Lakshminarayanan et
+al. (2017)</a></span> trained five networks from
+different random starting points and averaged their predictions. Each
+has its own noise output, and their disagreement gives the epistemic
+part. Nothing else has to change, and random starts alone make the
+networks different enough.</p>
 <p>For a classifier, entropy takes the place of the variance. The
 entropy of the averaged prediction is the total uncertainty. The average
 entropy of the single predictions is the aleatoric part, and the
@@ -131,18 +137,20 @@ only 0.004. If each of them puts 90% on a different class, the total is
 1.099 nats, and disagreement accounts for 0.704 of it. The averaged
 prediction looks undecided in both cases. Only the split shows that the
 second input is foreign to the model.</p>
-<p><span class="citation" data-cites="ovadia_can_you_trust_2019">Ovadia
-et al. (2019)</span> compared these methods on data that drift away from
-the training set. Table <a href="#tbl:shift">1</a> gives the
-median over 80 corrupted versions of the CIFAR-10 test set. ECE, the
-expected calibration error, is the average distance between confidence
-and accuracy, written here as a fraction. The ensemble has the best
-likelihood. Dropout is as well calibrated as the ensemble and needs one
-training run where this ensemble needs ten.</p>
+<p><span class="citation" data-cites="ovadia_can_you_trust_2019"><a href="#ref-ovadia_can_you_trust_2019"
+role="doc-biblioref">Ovadia
+et al. (2019)</a></span> compared these methods on data
+that drift away from the training set. Table <a href="#tbl:shift">1</a> gives the median over 80 corrupted
+versions of the CIFAR-10 test set. ECE, the expected calibration error,
+is the average distance between confidence and accuracy, written here as
+a fraction. The ensemble has the best likelihood. Dropout is as well
+calibrated as the ensemble and needs one training run where this
+ensemble needs ten.</p>
 <div class="blog-table"><table id="tbl:shift">
 <caption><span class="blog-label">Table 1.</span> Median results on corrupted CIFAR-10 images with a ResNet-20
-<span class="citation" data-cites="ovadia_can_you_trust_2019">(Ovadia et
-al. 2019)</span></caption>
+<span class="citation" data-cites="ovadia_can_you_trust_2019">(<a
+href="#ref-ovadia_can_you_trust_2019" role="doc-biblioref">Ovadia et al.
+2019</a>)</span></caption>
 <thead>
 <tr>
 <th>Method</th>
@@ -180,36 +188,43 @@ al. 2019)</span></caption>
 </table></div>
 <h2 id="prior-networks">Prior networks<a class="heading-link" href="#prior-networks" aria-label="Link to this section"></a></h2>
 <p>Dropout and ensembles need several passes per input. <span
-class="citation" data-cites="malinin_prior_2018">Malinin and Gales
-(2018)</span> trained one network to do the work in a single pass. Its
-output is a distribution over class probabilities, where an ordinary
-classifier gives only one set of them. For an ambiguous input this
-distribution should be narrow and centred between the classes. For an
-unfamiliar input it should be flat, since any answer is possible. The
-network cannot learn the second case from ordinary training data, so it
-is also shown images from outside the task and taught to answer them
-with a flat distribution. The choice of those images is the difficulty,
-because the network learns what unfamiliar means only from them.</p>
+class="citation" data-cites="malinin_prior_2018"><a
+href="#ref-malinin_prior_2018" role="doc-biblioref">Malinin and Gales (2018)</a></span>
+trained one network to do the work in a single pass. Its output is a
+distribution over class probabilities, where an ordinary classifier
+gives only one set of them. For an ambiguous input this distribution
+should be narrow and centred between the classes. For an unfamiliar
+input it should be flat, since any answer is possible. The network
+cannot learn the second case from ordinary training data, so it is also
+shown images from outside the task and taught to answer them with a flat
+distribution. The choice of those images is the difficulty, because the
+network learns what unfamiliar means only from them.</p>
 <h2 id="calibration-and-coverage">Calibration and coverage<a class="heading-link" href="#calibration-and-coverage" aria-label="Link to this section"></a></h2>
 <p>If only the confidence of a finished classifier is wrong, much
 simpler tools will do. Temperature scaling <span class="citation"
-data-cites="guo_calibration_2017">(Guo et al. 2017)</span> divides the
-outputs before the softmax by one number, fitted on a validation set. It
-changes no decision of the classifier, and how much it has to correct
-depends on the architecture <span class="citation"
-data-cites="minderer_revisiting_2021">(Minderer et al. 2021)</span>. On
-the ResNet-110 above it lowers the calibration error from 16.53% to
-1.26%.<a href="#fn1" class="footnote-ref" id="fnref1"
-role="doc-noteref"><sup>1</sup></a> The fitted number belongs to the
-data it was fitted on, though. Under the corruptions of Table <a href="#tbl:shift">1</a> it still repairs most of the calibration,
-but its likelihood stays well behind that of the ensemble.</p>
+data-cites="guo_calibration_2017">(<a href="#ref-guo_calibration_2017"
+role="doc-biblioref">Guo et al. 2017</a>)</span> divides the outputs
+before the softmax by one number, fitted on a validation set. It changes
+no decision of the classifier, and how much it has to correct depends on
+the architecture <span class="citation"
+data-cites="minderer_revisiting_2021">(<a
+href="#ref-minderer_revisiting_2021" role="doc-biblioref">Minderer et
+al. 2021</a>)</span>. On the ResNet-110 above it lowers the calibration
+error from 16.53% to 1.26%.<a href="#fn1" class="footnote-ref"
+id="fnref1" role="doc-noteref"><sup>1</sup></a> The fitted number
+belongs to the data it was fitted on, though. Under the corruptions of
+Table <a href="#tbl:shift">1</a> it still repairs most of the
+calibration, but its likelihood stays well behind that of the
+ensemble.</p>
 <p>Conformal prediction <span class="citation"
-data-cites="vovk_algorithmic_2005 angelopoulos_gentle_2021">(Vovk et al.
-2005; Angelopoulos and Bates 2021)</span> gives up on correct
-probabilities and returns a set of classes. It measures on held-out
-examples how badly the classifier can miss, and makes the sets just
-large enough to contain the true class in, say, 90% of all cases. This
-holds for any model and any distribution of the data, with a finite
+data-cites="vovk_algorithmic_2005 angelopoulos_gentle_2021">(<a
+href="#ref-vovk_algorithmic_2005" role="doc-biblioref">Vovk et al.
+2005</a>; <a href="#ref-angelopoulos_gentle_2021"
+role="doc-biblioref">Angelopoulos and Bates 2021</a>)</span> gives up on
+correct probabilities and returns a set of classes. It measures on
+held-out examples how badly the classifier can miss, and makes the sets
+just large enough to contain the true class in, say, 90% of all cases.
+This holds for any model and any distribution of the data, with a finite
 number of examples, as long as the test data come from the same source
 as the held-out ones. A poor classifier still gets its 90%, but with
 large sets.</p>
@@ -222,9 +237,10 @@ pictures of house numbers (SVHN), and some score has to tell them apart.
 Results are given as AUROC, the probability that a random familiar image
 gets a better score than a random foreign one, with 50% for
 guessing.</p>
-<p><span class="citation" data-cites="hendrycks_baseline_2017">Hendrycks
-and Gimpel (2017)</span> set the baseline with the largest softmax
-probability. ODIN and the energy score use the same outputs in a
+<p><span class="citation" data-cites="hendrycks_baseline_2017"><a href="#ref-hendrycks_baseline_2017"
+role="doc-biblioref">Hendrycks
+and Gimpel (2017)</a></span> set the baseline with the largest
+softmax probability. ODIN and the energy score use the same outputs in a
 different way. The Mahalanobis score leaves the output layer and asks
 how far the image lies from the training classes in the feature space of
 the network. Table <a href="#tbl:ood">2</a> shows that this is the
@@ -243,39 +259,45 @@ CIFAR-10</caption>
 <tbody>
 <tr>
 <td>Largest softmax probability <span class="citation"
-data-cites="hendrycks_baseline_2017">(Hendrycks and Gimpel
-2017)</span></td>
+data-cites="hendrycks_baseline_2017">(<a
+href="#ref-hendrycks_baseline_2017" role="doc-biblioref">Hendrycks and
+Gimpel 2017</a>)</span></td>
 <td>WideResNet</td>
 <td>91.89</td>
 </tr>
 <tr>
-<td>ODIN <span class="citation" data-cites="liang_odin_2018">(Liang et
-al. 2018)</span></td>
+<td>ODIN <span class="citation" data-cites="liang_odin_2018">(<a
+href="#ref-liang_odin_2018" role="doc-biblioref">Liang et al.
+2018</a>)</span></td>
 <td>WideResNet</td>
 <td>91.96</td>
 </tr>
 <tr>
-<td>Energy <span class="citation" data-cites="liu_energy_2020">(Liu et
-al. 2020)</span></td>
+<td>Energy <span class="citation" data-cites="liu_energy_2020">(<a
+href="#ref-liu_energy_2020" role="doc-biblioref">Liu et al.
+2020</a>)</span></td>
 <td>WideResNet</td>
 <td>90.96</td>
 </tr>
 <tr>
 <td>Mahalanobis, last hidden layer <span class="citation"
-data-cites="lee_mahalanobis_2018">(Lee et al. 2018)</span></td>
+data-cites="lee_mahalanobis_2018">(<a href="#ref-lee_mahalanobis_2018"
+role="doc-biblioref">Lee et al. 2018</a>)</span></td>
 <td>WideResNet</td>
 <td>97.62</td>
 </tr>
 <tr>
 <td>Likelihood ratio <span class="citation"
-data-cites="ren_likelihood_2019">(Ren et al. 2019)</span></td>
+data-cites="ren_likelihood_2019">(<a href="#ref-ren_likelihood_2019"
+role="doc-biblioref">Ren et al. 2019</a>)</span></td>
 <td>PixelCNN++</td>
 <td>93.1</td>
 </tr>
 <tr>
 <td>Ensemble disagreement <span class="citation"
-data-cites="malinin_reverse_kl_2019">(Malinin and Gales
-2019)</span></td>
+data-cites="malinin_reverse_kl_2019">(<a
+href="#ref-malinin_reverse_kl_2019" role="doc-biblioref">Malinin and
+Gales 2019</a>)</span></td>
 <td>VGG-16</td>
 <td>89.5</td>
 </tr>
@@ -284,9 +306,11 @@ data-cites="malinin_reverse_kl_2019">(Malinin and Gales
 <p>House numbers are an easy test, since they look nothing like
 CIFAR-10. Against CIFAR-100, which has similar pictures of other things,
 the same baseline drops from 91.8% to 87.9% in a later study <span
-class="citation" data-cites="hendrycks_outlier_exposure_2019">(Hendrycks
-et al. 2019)</span>. That is closer to what a deployed model meets, and
-good numbers on SVHN alone say little about it.</p>
+class="citation" data-cites="hendrycks_outlier_exposure_2019">(<a
+href="#ref-hendrycks_outlier_exposure_2019"
+role="doc-biblioref">Hendrycks et al. 2019</a>)</span>. That is closer
+to what a deployed model meets, and good numbers on SVHN alone say
+little about it.</p>
 <h2 class="blog-refs-title" id="references">References<a class="heading-link" href="#references" aria-label="Link to this section"></a></h2>
 <div id="refs" class="references csl-bib-body hanging-indent"
 role="list">
@@ -412,7 +436,7 @@ role="doc-endnotes">
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);

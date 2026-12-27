@@ -46,10 +46,10 @@
         <main class="main-content">
         <nav class="main-nav" aria-label="Page navigation">
             <div class="nav-links">
-                <a href="../../index.html" class="nav-link" data-page="about">About</a>
-                <a href="../../cv/index.html" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
-                <a href="../../blogs/index.html" class="nav-link" data-page="blogs">Blogs</a>
-                <a href="../../timeline/index.html" class="nav-link" data-page="timeline">Timeline</a>
+                <a href="../../" class="nav-link" data-page="about">About</a>
+                <a href="../../cv/" class="nav-link" data-page="cv" aria-label="Curriculum Vitae"><span class="nav-long">Curriculum Vitae</span><span class="nav-short">CV</span></a>
+                <a href="../../blogs/" class="nav-link" data-page="blogs">Blogs</a>
+                <a href="../../timeline/" class="nav-link" data-page="timeline">Timeline</a>
             </div>
             <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme">
                 <i class="fas fa-sun"></i>
@@ -57,7 +57,7 @@
             </button>
         </nav>
         <div class="blog-page">
-            <div class="page-top"><a href="../../blogs/index.html" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#networks-that-fit-noise">Networks that fit noise</a><a href="#the-mcallester-bound">The McAllester bound</a><a href="#stochastic-and-deterministic-classifiers">Stochastic and
+            <div class="page-top"><a href="../../blogs/" class="blog-back">&larr; Back to blogs</a><details class="page-contents"><summary aria-label="Contents" title="Contents"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 2.5h2v2H1zm4 .25h10v1.5H5zM1 7h2v2H1zm4 .25h10v1.5H5zM1 11.5h2v2H1zm4 .25h10v1.5H5z"/></svg></summary><nav aria-label="Contents"><a href="#networks-that-fit-noise">Networks that fit noise</a><a href="#the-mcallester-bound">The McAllester bound</a><a href="#stochastic-and-deterministic-classifiers">Stochastic and
 deterministic classifiers</a><a href="#nonvacuous-bounds-for-networks">Nonvacuous bounds for
 networks</a><a href="#bounds-and-measured-gaps">Bounds and measured gaps</a><a href="#references">References</a></nav></details><script>addEventListener("click", (e) => { const d = document.querySelector(".page-contents"); if (d.open && (!d.contains(e.target) || e.target.closest("nav a"))) d.open = false; });</script></div>
             <h1>PAC-Bayes Generalization Bounds: From McAllester to Nonvacuous Bounds</h1>
@@ -73,17 +73,19 @@ has stayed close to a distribution
 that was fixed before the data arrived. In 2017 this idea produced a
 guarantee for a trained neural network that actually said something: an
 error of at most 16.1% on a two-class version of MNIST <span
-class="citation" data-cites="dziugaite_roy_2017">(Dziugaite and Roy
-2017)</span>. Most other bounds for networks of useful size come out
+class="citation" data-cites="dziugaite_roy_2017">(<a
+href="#ref-dziugaite_roy_2017" role="doc-biblioref">Dziugaite and Roy
+2017</a>)</span>. Most other bounds for networks of useful size come out
 above 100%, which is no limit at all. Such bounds are called
 vacuous.</p>
 <h2 id="networks-that-fit-noise">Networks that fit noise<a class="heading-link" href="#networks-that-fit-noise" aria-label="Link to this section"></a></h2>
 <p>The older theory bounds the error of every function a model could
 represent, and the bound grows with the size of that set. A simple
 experiment showed why this cannot explain deep learning <span
-class="citation" data-cites="zhang_rethinking_2017">(Zhang et al.
-2017)</span>. An Inception network was given the CIFAR-10 images with
-random labels, and it reached zero training error under the same
+class="citation" data-cites="zhang_rethinking_2017">(<a
+href="#ref-zhang_rethinking_2017" role="doc-biblioref">Zhang et al.
+2017</a>)</span>. An Inception network was given the CIFAR-10 images
+with random labels, and it reached zero training error under the same
 training procedure that generalises well on the real labels. A set of
 functions that can match arbitrary labels is too rich for any bound that
 looks at the set alone.</p>
@@ -91,20 +93,23 @@ looks at the set alone.</p>
 which uniform convergence, the principle behind the older bounds, gives
 a nearly vacuous answer even when it is applied only to the classifiers
 that gradient descent really returns <span class="citation"
-data-cites="nagarajan_kolter_2019">(Nagarajan and Kolter 2019)</span>.
-Part of the principle can be rescued by restricting it to a set of
-functions that depends on the algorithm <span class="citation"
-data-cites="negrea_defense_uc_2020">(Negrea et al. 2020)</span>. Either
-way, a useful bound needs to know something about the solution that
-training found.</p>
+data-cites="nagarajan_kolter_2019">(<a href="#ref-nagarajan_kolter_2019"
+role="doc-biblioref">Nagarajan and Kolter 2019</a>)</span>. Part of the
+principle can be rescued by restricting it to a set of functions that
+depends on the algorithm <span class="citation"
+data-cites="negrea_defense_uc_2020">(<a
+href="#ref-negrea_defense_uc_2020" role="doc-biblioref">Negrea et al.
+2020</a>)</span>. Either way, a useful bound needs to know something
+about the solution that training found.</p>
 <h2 id="the-mcallester-bound">The McAllester bound<a class="heading-link" href="#the-mcallester-bound" aria-label="Link to this section"></a></h2>
 <p>PAC stands for probably approximately correct: the error is small,
 except with a small probability
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
 that the sample was unlucky. The first bound of this kind appeared at
 the end of the 1990s <span class="citation"
-data-cites="mcallester_pac_1999">(McAllester 1999)</span>. In its usual
-modern form it says that, with probability at least
+data-cites="mcallester_pac_1999">(<a href="#ref-mcallester_pac_1999"
+role="doc-biblioref">McAllester 1999</a>)</span>. In its usual modern
+form it says that, with probability at least
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">1-\delta</annotation></semantics></math>
 over a sample of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
@@ -142,16 +147,18 @@ possible where the loss surface is flat.</p>
 <p>Two refinements followed early. One, made for Gaussian process
 classifiers, compares the training and true errors by the KL divergence
 between two coin flips instead of their difference <span
-class="citation" data-cites="seeger_pac_2002">(Seeger 2002)</span>. This
-is much tighter when the training error is close to zero. The other asks
-which
+class="citation" data-cites="seeger_pac_2002">(<a
+href="#ref-seeger_pac_2002" role="doc-biblioref">Seeger
+2002</a>)</span>. This is much tighter when the training error is close
+to zero. The other asks which
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
 makes the bound smallest for a given
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
-<span class="citation" data-cites="catoni_pac_2007">(Catoni
-2007)</span>. The answer is the prior reweighted by the exponential of
-the negative loss. Bayes' rule has the same form, and this is where the
-second half of the name comes from.</p>
+<span class="citation" data-cites="catoni_pac_2007">(<a
+href="#ref-catoni_pac_2007" role="doc-biblioref">Catoni
+2007</a>)</span>. The answer is the prior reweighted by the exponential
+of the negative loss. Bayes' rule has the same form, and this is where
+the second half of the name comes from.</p>
 <h2 id="stochastic-and-deterministic-classifiers">Stochastic and
 deterministic classifiers<a class="heading-link" href="#stochastic-and-deterministic-classifiers" aria-label="Link to this section"></a></h2>
 <p>The bound is about a classifier that redraws its weights for every
@@ -165,22 +172,25 @@ drawn from
 are wrong on it, so the error of the vote is at most twice the average
 error. The factor of two is wasteful, because voters that err on
 different examples correct each other. The C-bound <span
-class="citation" data-cites="lacasse_cbound_2007">(Lacasse et al.
-2007)</span> measures how often the voters disagree and gets a tighter
-result.</p>
+class="citation" data-cites="lacasse_cbound_2007">(<a
+href="#ref-lacasse_cbound_2007" role="doc-biblioref">Lacasse et al.
+2007</a>)</span> measures how often the voters disagree and gets a
+tighter result.</p>
 <p>For a network the margin does the same job. It is the lead of the
 right class over its closest rival. If random noise on the weights never
 changes the outputs by more than this lead, the noisy network and the
 original one make the same decisions. The argument leads to a bound
 governed by the product of the spectral norms of the layers, the largest
 factors by which each layer can stretch its input <span class="citation"
-data-cites="neyshabur_pac_bayes_2018">(Neyshabur et al. 2018)</span>. A
-bound of the same type had already been reached by a different route
-<span class="citation"
-data-cites="bartlett_foster_telgarsky_2017">(Bartlett et al.
-2017)</span>. Both are vacuous on convolutional networks of ordinary
-size, since a product over many layers becomes enormous as soon as the
-individual norms exceed one.</p>
+data-cites="neyshabur_pac_bayes_2018">(<a
+href="#ref-neyshabur_pac_bayes_2018" role="doc-biblioref">Neyshabur et
+al. 2018</a>)</span>. A bound of the same type had already been reached
+by a different route <span class="citation"
+data-cites="bartlett_foster_telgarsky_2017">(<a
+href="#ref-bartlett_foster_telgarsky_2017" role="doc-biblioref">Bartlett
+et al. 2017</a>)</span>. Both are vacuous on convolutional networks of
+ordinary size, since a product over many layers becomes enormous as soon
+as the individual norms exceed one.</p>
 <h2 id="nonvacuous-bounds-for-networks">Nonvacuous bounds for
 networks<a class="heading-link" href="#nonvacuous-bounds-for-networks" aria-label="Link to this section"></a></h2>
 <p>With a random initialisation as the centre of
@@ -188,8 +198,9 @@ networks<a class="heading-link" href="#nonvacuous-bounds-for-networks" aria-labe
 the KL term of a trained deep network is far too large, because training
 moves the weights a long way. The result of 2017 came from working on
 this term directly <span class="citation"
-data-cites="dziugaite_roy_2017">(Dziugaite and Roy 2017)</span>. The
-authors took a Gaussian
+data-cites="dziugaite_roy_2017">(<a href="#ref-dziugaite_roy_2017"
+role="doc-biblioref">Dziugaite and Roy 2017</a>)</span>. The authors
+took a Gaussian
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
 over the weights and ran gradient descent on the bound itself, so that
 the network gives up a little training error wherever this brings
@@ -204,11 +215,13 @@ The prior must not depend on the examples used to evaluate the bound,
 but it may learn from others. In one version the prior is learned under
 differential privacy, a constraint that keeps it nearly independent of
 any single example <span class="citation"
-data-cites="dziugaite_data_dependent_2018">(Dziugaite and Roy
-2018)</span>. In another the data are split <span class="citation"
-data-cites="perez_ortiz_tighter_2021">(Perez-Ortiz et al. 2021)</span>.
-For a CIFAR-10 network, 70 percent of the training set goes into the
-prior, and the rest certifies the result.</p>
+data-cites="dziugaite_data_dependent_2018">(<a
+href="#ref-dziugaite_data_dependent_2018" role="doc-biblioref">Dziugaite
+and Roy 2018</a>)</span>. In another the data are split <span
+class="citation" data-cites="perez_ortiz_tighter_2021">(<a
+href="#ref-perez_ortiz_tighter_2021" role="doc-biblioref">Perez-Ortiz et
+al. 2021</a>)</span>. For a CIFAR-10 network, 70 percent of the training
+set goes into the prior, and the rest certifies the result.</p>
 <p>Table <a href="#tbl:pb-bounds">1</a> shows how far this
 has come. The errors belong to the randomised classifiers, and the tasks
 differ in difficulty, so only the distance between the last two columns
@@ -228,8 +241,9 @@ measured test errors</caption>
 </thead>
 <tbody>
 <tr>
-<td><span class="citation" data-cites="dziugaite_roy_2017">(Dziugaite
-and Roy 2017)</span></td>
+<td><span class="citation" data-cites="dziugaite_roy_2017">(<a
+href="#ref-dziugaite_roy_2017" role="doc-biblioref">Dziugaite and Roy
+2017</a>)</span></td>
 <td>MNIST, two classes</td>
 <td>random initialisation</td>
 <td>0.161</td>
@@ -237,8 +251,9 @@ and Roy 2017)</span></td>
 </tr>
 <tr>
 <td><span class="citation"
-data-cites="dziugaite_data_dependent_2018">(Dziugaite and Roy
-2018)</span></td>
+data-cites="dziugaite_data_dependent_2018">(<a
+href="#ref-dziugaite_data_dependent_2018" role="doc-biblioref">Dziugaite
+and Roy 2018</a>)</span></td>
 <td>MNIST</td>
 <td>differentially private</td>
 <td>0.21</td>
@@ -246,26 +261,27 @@ data-cites="dziugaite_data_dependent_2018">(Dziugaite and Roy
 </tr>
 <tr>
 <td><span class="citation"
-data-cites="dziugaite_data_dependent_2018">(Dziugaite and Roy
-2018)</span></td>
+data-cites="dziugaite_data_dependent_2018">(<a
+href="#ref-dziugaite_data_dependent_2018" role="doc-biblioref">Dziugaite
+and Roy 2018</a>)</span></td>
 <td>MNIST</td>
 <td>differentially private</td>
 <td>0.65</td>
 <td>0.06</td>
 </tr>
 <tr>
-<td><span class="citation"
-data-cites="perez_ortiz_tighter_2021">(Perez-Ortiz et al.
-2021)</span></td>
+<td><span class="citation" data-cites="perez_ortiz_tighter_2021">(<a
+href="#ref-perez_ortiz_tighter_2021" role="doc-biblioref">Perez-Ortiz et
+al. 2021</a>)</span></td>
 <td>MNIST</td>
 <td>separate split</td>
 <td>0.0279</td>
 <td>0.0186</td>
 </tr>
 <tr>
-<td><span class="citation"
-data-cites="perez_ortiz_tighter_2021">(Perez-Ortiz et al.
-2021)</span></td>
+<td><span class="citation" data-cites="perez_ortiz_tighter_2021">(<a
+href="#ref-perez_ortiz_tighter_2021" role="doc-biblioref">Perez-Ortiz et
+al. 2021</a>)</span></td>
 <td>CIFAR-10</td>
 <td>separate split, 70%</td>
 <td>0.2377</td>
@@ -282,18 +298,22 @@ certificate works much like an ordinary test on held-out data.</p>
 training and test error by the mutual information between the sample and
 the learned weights, that is, by how much the weights reveal about the
 data <span class="citation"
-data-cites="russo_zou_2016 xu_raginsky_2017">(Russo and Zou 2016; Xu and
-Raginsky 2017)</span>. The bounds have been sharpened several times
-<span class="citation"
-data-cites="bu_zou_veeravalli_2020 haghifam_conditional_2020">(Bu et al.
-2020; Haghifam et al. 2020)</span>. Nobody has evaluated one on a deep
-convolutional network, because mutual information is very hard to
-estimate in millions of dimensions.</p>
+data-cites="russo_zou_2016 xu_raginsky_2017">(<a
+href="#ref-russo_zou_2016" role="doc-biblioref">Russo and Zou 2016</a>;
+<a href="#ref-xu_raginsky_2017" role="doc-biblioref">Xu and Raginsky
+2017</a>)</span>. The bounds have been sharpened several times <span
+class="citation"
+data-cites="bu_zou_veeravalli_2020 haghifam_conditional_2020">(<a
+href="#ref-bu_zou_veeravalli_2020" role="doc-biblioref">Bu et al.
+2020</a>; <a href="#ref-haghifam_conditional_2020"
+role="doc-biblioref">Haghifam et al. 2020</a>)</span>. Nobody has
+evaluated one on a deep convolutional network, because mutual
+information is very hard to estimate in millions of dimensions.</p>
 <p>Even a vacuous bound could be useful if it ranked networks correctly.
 This has been checked for more than forty measures on about ten thousand
 convolutional networks <span class="citation"
-data-cites="jiang_fantastic_2020">(Jiang et al. 2020)</span>, using
-Kendall's
+data-cites="jiang_fantastic_2020">(<a href="#ref-jiang_fantastic_2020"
+role="doc-biblioref">Jiang et al. 2020</a>)</span>, using Kendall's
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
 a rank correlation between -1 and 1. The best predictor of the gap was a
 sharpness measure that scales the noise on each weight by the size of
@@ -421,7 +441,7 @@ Representations (ICLR)</em>.
         </footer>
         </main>
         </div>
-        <script defer src="../../assets/js/data.js?v=1a991e94"></script>
+        <script defer src="../../assets/js/data.js?v=1c98a530"></script>
         <script>
             const saved = localStorage.getItem("theme");
             if (saved) document.documentElement.setAttribute("data-theme", saved);
