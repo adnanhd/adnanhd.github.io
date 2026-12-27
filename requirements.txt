@@ -1,5 +1,4 @@
-# Python dependencies for fetching Google Scholar publications
-scholarly>=1.7.0
+# Site build
 PyYAML>=6.0
 
 # Blog figure generator (figures/) -- not needed for the site build

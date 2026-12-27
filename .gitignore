@@ -1,15 +1,21 @@
 # IDEs
 .idea/
 
-# Hugo
-/resources/
-public/
-jsconfig.json
-node_modules/
-
-# Python
+# Python and test caches
 __pycache__/
 *.pyc
+.pytest_cache/
+.hypothesis/
+
+# LaTeX intermediates
+*.aux
+*.log
+*.out
 
 # Org-mode
 *.org
+!data/blogs/*.org
+
+# Pages and figures of `local: true` papers (python3 -m builder --local)
+/local/
+/assets/img/local/
