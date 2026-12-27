@@ -32,13 +32,14 @@ files:
 
 records:
   # --- shared pieces
-  news_item: {"date!": date, "text!": text}
-  link: {"name!": "enum:DOI,ISBN,arXiv,PDF,Thesis,Code,Data", "url!": url}
+  news_item: {"date!": date, "text!": text, topic: str, where: name}
+  # commit: the commit of a Code link's repository that the paper page shows and links to
+  # Lab: the page a lab keeps for the paper; the site's own page is the project page
+  link: {"name!": "enum:DOI,ISBN,arXiv,OpenReview,ECVA,PDF,Thesis,Code,Data,Lab,Video", "url!": url, commit: str}
   linked_name: {"name!": name, "url!": url}
   award:
     "name!": name
-    org: key:institutions
-    organization: name
+    org: key:institutions|name
     date: date|years
     show: list:enum:resume,timeline
     url: url
@@ -65,17 +66,17 @@ records:
     home: record:home
     metrics: {map: {map: int}}
     short_bio: text
-    research_interests: text
+    texts: {map: record:own_text}
+    "cv!": {"page!": list:key:page_sections, "pdf!": list:key:pdf_sections}
     research_keywords: {map: list:str, keys: key:coursework_groups}
     coursework_groups: {map: {"title!": name, "resume!": name}}
-    bio: text
     social: {map: str}
     custom_links: list:record:linked_name
 
   # Site switches in bio.yaml. `animations` (default false) turns on the
   # hover lifts, shadows, fills and transitions; prefers-reduced-motion
   # turns them off again. `home` shapes the About page; without it the
-  # page keeps the sidebar layout and the about, news, publications
+  # page keeps the sidebar layout and the bio, news, publications
   # (front only) and open_source sections.
   #   layout       site-wide. plain: no sidebar on any tab page (About,
   #                CV, Blogs, Timeline), one centred column under the top
@@ -84,15 +85,19 @@ records:
   #                identity card
   #   links        the plain header's links, in order (cv and resume are
   #                the PDFs, the rest come from `social`)
-  #   sections     the About page's sections, in order; open_source left
-  #                out moves to the Blogs page
+  #   sections     the About page's sections, in order: news,
+  #                publications, open_source, career (degrees and
+  #                positions in two lines) and the names of `texts`;
+  #                open_source left out moves to the Blogs page
   #   publications all: every paper, first-author works first; front:
   #                the papers whose show carries front
   home:
     layout: enum:plain,sidebar
     links: list:enum:email,cv,resume,github,google_scholar,linkedin,twitter,orcid,acm,ieee,dblp,semantic_scholar
-    sections: list:enum:about,news,publications,open_source,background
+    sections: list:key:home_sections
     publications: enum:all,front
+
+  own_text: {"title!": name, keywords: bool, "text!": text}
 
   # --- entries: education, experience, research, teaching
   education:
@@ -125,7 +130,7 @@ records:
       remote: bool
       course: key:courses
       project: key:projects
-    "show!": list:enum:timeline
+    "show!": list:enum:resume,timeline
     news: list:record:news_item
     description: text
     bullets: list:text
@@ -143,15 +148,17 @@ records:
   extracurricular:
     honors: list:record:award
     languages: list:record:spoken
+    certificates: list:record:certificate
     skills: {map: {"title!": name, "items!": list:name|record:linked_name}}
 
   spoken: {"name!": name, "level!": str}
+  certificate: {"name!": name, "org": key:institutions|name, "score": str, "date!": date, "expires": date, "url": url}
 
   # --- data/publications.yaml
   paper:
     "id!": str
     "kind!": enum:article,proceedings,chapter,thesis
-    stage: enum:accepted,published,preprint,submitted
+    stage: enum:accepted,in_press,published,preprint,submitted
     target: key:venues
     "data!":
       "title!": name
@@ -161,12 +168,19 @@ records:
       venue: key:venues|record:venue_ref
       "date!": date
     selected: bool
+    # local: true keeps a paper off the public site: only `python3 -m builder
+    # --local` builds its page, into local/, which git ignores
+    local: bool
     "show!": list:enum:front,resume,timeline
     source: key:positions
     image: url
     image_caption: text
+    image_motion: text
     news: {one_of: [bool, "list:record:news_item|record:news_event"]}
     links: list:record:link
+    bibtex: text
+    # BibTeX records of the works the page cites with [cite:@key]
+    references: text
     awards: list:record:paper_award
     body: text
   # news: true generates one item from the stage (published: accepted at
@@ -175,8 +189,8 @@ records:
   # {date, text} with generated ones; `where` overrides the venue's city
   # for that year, `topic` adds " on <topic>" after the linked short_title.
   news_event: {"date!": date, "event!": "enum:accepted,preprint", where: name, topic: str}
-  venue_ref: {id: key:venues, name: name, volume: str, detail: str, prefix: str, short: name, url: url, apa_name: str, apa_prefix: str, apa_detail: str}
-  paper_award: {"name!": name, "organization!": name, url: url, logo: url, description: text}
+  venue_ref: {id: key:venues, name: name, volume: str, detail: str, prefix: str, short: name, label: name, url: url, apa_name: str, apa_prefix: str, apa_detail: str}
+  paper_award: {"name!": name, "org!": key:institutions|name, url: url, logo: url, description: text}
 
   # --- data/blogs.yaml, works.yaml, social_posts.yaml
   blogs:
@@ -192,6 +206,7 @@ records:
     "name!": name
     short: name
     short_year: bool
+    label: name
     url: url
     double_blind: bool
     selected: bool
