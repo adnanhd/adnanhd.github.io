@@ -13,13 +13,14 @@ from .build_config import (
     AUTHOR_NAME,
     AUTHOR_NAME_ALT,
     BASE_DIR,
+    CV_SECTIONS,
     LINK_ICONS,
     LINK_NAMES,
     PRIMARY_LINKS,
     SECONDARY_CATEGORIES,
     URL_TEMPLATES,
 )
-from .build_utils import esc, format_date, logo_size, highlight_author, highlight_author_span, linkify_names_html, parse_date, slugify
+from .build_utils import apa_year, badge, certificate_line, cite, esc, format_date, logo_size, highlight_author, highlight_author_span, linkify_names_html, paper_groups, parse_date, section_runs, slugify, versioned, web_links, PRINTED_LINKS
 
 
 # ---------------------------------------------------------------------------
@@ -27,12 +28,9 @@ from .build_utils import esc, format_date, logo_size, highlight_author, highligh
 # ---------------------------------------------------------------------------
 
 def primary_affiliation(bio):
-    """First affiliation name, for meta/JSON-LD. Falls back to the legacy
-    singular `affiliation` field if the list isn't present."""
+    """First affiliation's institution name, for meta/JSON-LD."""
     affs = bio.get("affiliations") or []
-    if affs:
-        return affs[0].get("name", "")
-    return bio.get("affiliation", "")
+    return affs[0]["institution"] if affs else ""
 
 
 def _render_social_link(platform, uid, metrics_html="", label=None):
@@ -94,15 +92,11 @@ def render_sidebar(bio):
     # details; build the HTML here, append it at the very bottom.
     aff_items = []
     for aff in bio.get("affiliations") or []:
-        name = esc(aff.get("name", ""))
-        if not name:
-            continue
-        if aff.get("url"):
-            name = (f'<a href="{esc(aff["url"])}" target="_blank" '
-                    f'rel="noopener noreferrer">{name}</a>')
-        detail = esc(aff.get("detail", ""))
-        if detail and aff.get("map"):
-            detail = (f'<a href="{esc(aff["map"])}" target="_blank" '
+        name = esc(aff["institution"])
+        d = aff.get("detail") or {}
+        detail = esc(d.get("text", ""))
+        if detail and d.get("url"):
+            detail = (f'<a href="{esc(d["url"])}" target="_blank" '
                       f'rel="noopener noreferrer">{detail}</a>')
         detail_html = f'<span class="affiliation-detail">{detail}</span>' if detail else ""
         phone_html = ""
@@ -199,32 +193,57 @@ def render_sidebar(bio):
 # Bio
 # ---------------------------------------------------------------------------
 
-def render_bio(bio):
-    """Render About Me paragraphs. Bio text is trusted HTML (author-controlled)."""
-    paragraphs = bio.get("bio", "").split("\n\n")
-    return "\n".join(f"<p>{p.strip()}</p>" for p in paragraphs if p.strip())
+def _md_links_html(text):
+    """Escaped text with its markdown links as plain new-tab anchors."""
+    out, last = [], 0
+    for m in _MD_LINK_RE.finditer(text):
+        out.append(esc(text[last:m.start()]))
+        out.append(f'<a href="{esc(m.group(2))}" target="_blank" '
+                   f'rel="noopener noreferrer">{esc(m.group(1))}</a>')
+        last = m.end()
+    out.append(esc(text[last:]))
+    return "".join(out)
 
 
-def render_coursework(bio):
-    """One line per course group of bio.yaml selected_coursework, the
-    course codes linked to the catalog, as in the CV PDF. The lines take
-    the CV page's own detail-line style (resume-coursework, like the thesis
-    and advisor lines): small secondary text, a bold label, plain links."""
-    def _course(text):
-        out, last = [], 0
-        for m in _MD_LINK_RE.finditer(text):
-            out.append(esc(text[last:m.start()]))
-            out.append(f'<a href="{esc(m.group(2))}" target="_blank" '
-                       f'rel="noopener noreferrer">{esc(m.group(1))}</a>')
-            last = m.end()
-        out.append(esc(text[last:]))
-        return "".join(out)
+def _detail_lines(rows):
+    """(label, html) rows in the CV page's detail-line style
+    (resume-coursework, like the thesis and advisor lines): small
+    secondary text, a bold label, plain links."""
+    return "\n".join(f'<div class="resume-coursework"><strong>{esc(label)}:</strong> {html}</div>'
+                     for label, html in rows)
 
-    groups = bio.get("selected_coursework") or {}
-    return "\n".join(
-        f'<div class="resume-coursework"><strong>{esc(group)}:</strong> '
-        f'{", ".join(_course(c) for c in courses)}</div>'
-        for group, courses in groups.items() if courses)
+
+def render_coursework(data):
+    """One line per course group of derived.coursework, the course codes
+    linked to the catalog, as in the CV PDF."""
+    return _detail_lines((group, ", ".join(_md_links_html(c) for c in courses))
+                         for group, courses in data["derived"]["coursework"].items() if courses)
+
+
+def _cv_section(title, list_id, body, css=""):
+    """A section with its heading, or "" when it has nothing to show."""
+    css = f' class="{css}"' if css else ""
+    if not body:
+        return ""
+    return (f'<div class="content-section">\n<h2>{esc(title)}</h2>\n'
+            f'<div id="{list_id}"{css}>{body}</div></div>')
+
+
+def render_languages(data):
+    """The languages, as in cv.pdf."""
+    langs = (data.get("extracurricular") or {}).get("languages") or []
+    return _detail_lines((l["name"], esc(l["level"])) for l in langs)
+
+
+def render_certificates(data):
+    """The certificates, the text of certificate_line as in cv.pdf."""
+    rows = []
+    for c in (data.get("extracurricular") or {}).get("certificates") or []:
+        text = esc(certificate_line(c))
+        if c.get("url"):
+            text = f'<a href="{esc(c["url"])}" target="_blank" rel="noopener noreferrer">{text}</a>'
+        rows.append((c["name"], text))
+    return _detail_lines(rows)
 
 
 # Metric badges shown beneath the relevant sidebar link. Values are baked
@@ -379,7 +398,7 @@ def _render_awards(awards, compact=False):
     for a in awards:
         name = esc(a["name"])
         org = a.get("organization")
-        link = a.get("link")
+        link = a.get("url")
         org_html = "" if compact else (
             f' <span class="award-org">- {esc(org)}</span>' if org else "")
         body = (
@@ -445,7 +464,7 @@ def render_publication_card(paper):
                 f'preload="metadata" aria-label="{esc(paper["title"])}"></video>'
             )
         else:  # png / jpg / gif / webp all render through <img>
-            tag = f'<img src="{esc(media)}" alt="{esc(paper["title"])}" loading="lazy" />'
+            tag = f'<img src="{esc(versioned(media))}" alt="{esc(paper["title"])}" loading="lazy" />'
         parts.append(f'<div class="publication-image">{tag}</div>')
     parts.append("</div>")
 
@@ -475,19 +494,19 @@ def render_publication_card(paper):
         venue_full += f', {format_date(paper["date"])}'
     parts.append(f'<div class="publication-venue">{_link_venue_abbrev(esc(venue_full), paper)}</div>')
     parts.append(_render_awards(paper.get("awards")))
-    parts.append(_render_pub_links(paper.get("links")))
+    parts.append(_render_pub_links(web_links(paper)))
     parts.append("</div></div>")
     return "\n".join(parts)
 
 
 def render_compact_publication(paper):
     """Render a compact APA-style citation (CV page)."""
-    parts = ['<div class="publication-item-compact">']
+    parts = [f'<div class="publication-item-compact" id="pub-{esc(paper["id"])}">']
 
     authors_html = highlight_author(esc(paper.get("authors", "")))
     citation = authors_html
     if paper.get("date"):
-        citation += f" ({esc(str(paper['date'])[:4])})."  # APA: year only
+        citation += f" ({esc(apa_year(paper))})."
     # APA 7, the same reference as the CV PDF: standalone works (theses,
     # preprints, submitted manuscripts) italicise the title; papers in a
     # journal or proceedings italicise the venue.
@@ -496,7 +515,7 @@ def render_compact_publication(paper):
     title_html = f"<em>{title}</em>" if standalone else title
     if paper.get("stage") == "submitted":
         # Double-blind targets stay unnamed; only the APA bracket shows.
-        citation += f" {title_html} [Manuscript submitted for publication]."
+        citation += f' {title_html} <span class="plain-status">[Manuscript submitted for publication]</span>.'
     else:
         venue = paper.get("venue_apa_name") or paper.get("venue") or ""
         v = esc(venue)
@@ -529,27 +548,20 @@ def render_compact_publication(paper):
 
     # Print shows the links as plain text after the reference, separated
     # by middle dots as in the CV PDF; on screen they are the pills.
-    if paper.get("links") and paper.get("stage") != "submitted":
+    printed = [link for link in paper.get("links") or [] if link["name"] in PRINTED_LINKS]
+    if printed and paper.get("stage") != "submitted":
         inline = " &middot; ".join(
-            f'<a href="{esc(link["url"])}">{esc(link["name"])}</a>' for link in paper["links"])
+            f'<a href="{esc(link["url"])}">{esc(link["name"])}</a>' for link in printed)
         citation += f' <span class="pub-inline-links">{inline}</span>'
 
     parts.append('<div class="pub-compact-body">')
+    # The links as badges, where the reference ends.
+    if paper.get("stage") != "submitted" and web_links(paper):
+        citation += (' <span class="pub-badges">'
+                     + "".join(badge(link) for link in web_links(paper)) + "</span>")
     parts.append(f'<div class="pub-compact-reference">{citation}</div>')
     parts.append(_render_awards(paper.get("awards")))
     parts.append('</div>')
-
-    # Right column: a status badge (submitted work) or the link pills.
-    if paper.get("stage") == "submitted":
-        parts.append(_status_badge(paper))
-    elif paper.get("links"):
-        parts.append('<div class="publication-links">')
-        for link in paper["links"]:
-            parts.append(
-                f'<a href="{esc(link["url"])}" class="pub-link" target="_blank" '
-                f'rel="noopener noreferrer">{esc(link["name"])}</a>'
-            )
-        parts.append("</div>")
 
     parts.append("</div>")
     return "\n".join(parts)
@@ -563,7 +575,7 @@ def render_compact_publication(paper):
 HOME_DEFAULTS = {
     "layout": "sidebar",
     "links": ["email", "cv", "google_scholar", "github"],
-    "sections": ["about", "news", "publications", "open_source"],
+    "sections": ["bio", "news", "publications", "open_source"],
     "publications": "front",
 }
 
@@ -594,14 +606,15 @@ def home_papers(data, which):
 def _plain_status(paper):
     """Status word for the plain list: a submitted paper whose date (its
     deadline) is still ahead is to be submitted, one past it is under
-    review; a published paper dated ahead is accepted; preprints say so."""
+    review; a published paper dated ahead or in press is accepted; preprints
+    say so."""
     stage = paper.get("stage")
     ahead = parse_date(str(paper.get("date", ""))) > datetime.now()
     if stage == "submitted":
         return "To be submitted" if ahead else "Under review"
     if stage == "preprint":
         return "Preprint"
-    if stage == "published" and ahead:
+    if stage == "published" and (ahead or paper.get("in_press")):
         return "Accepted"
     return ""
 
@@ -650,8 +663,15 @@ def render_plain_publication(paper):
             thumb = (f'<video src="{esc(media)}" muted playsinline preload="metadata" '
                      f'aria-label="{esc(paper["title"])}"></video>')
         else:
-            thumb = (f'<img src="{esc(media)}" alt="{esc(paper["title"])}" '
+            thumb = (f'<img src="{esc(versioned(media))}" alt="{esc(paper["title"])}" '
                      f'data-caption="{esc(paper.get("image_caption", ""))}" />')
+            motion = paper.get("image_motion")
+            if motion:
+                # the animation in the list, the still for who wants less motion
+                # and as what opens at full size
+                still = esc(versioned(media))
+                thumb = (f'<picture><source srcset="{still}" media="(prefers-reduced-motion: reduce)" />'
+                         + thumb.replace(f'src="{still}"', f'src="{esc(versioned(motion))}" data-full="{still}"') + "</picture>")
     href = _plain_title_href(paper)
     title = esc(paper["title"])
     if href:
@@ -661,7 +681,7 @@ def render_plain_publication(paper):
         title = f'<span class="plain-pub-title">{title}</span>'
     links = " / ".join(
         f'<a href="{esc(l["url"])}" target="_blank" rel="noopener noreferrer">{esc(l["name"])}</a>'
-        for l in paper.get("links") or [] if l.get("url"))
+        for l in web_links(paper))
     links_html = f'<div class="plain-pub-links">{links}</div>' if links else ""
     # A thin coloured strip with the venue sits on top of the thumbnail,
     # as on the old cards; a submitted paper has none.
@@ -739,16 +759,15 @@ def render_home_address(bio):
     the link)."""
     rows = []
     for aff in bio.get("affiliations") or []:
-        name = aff.get("name", "")
-        if not name:
-            continue
+        name = aff["institution"]
         bits = []
-        detail = str(aff.get("detail") or "").strip()
+        d = aff.get("detail") or {}
+        detail = str(d.get("text") or "").strip()
         if detail:
             room = detail.split(":", 1)[-1].strip()  # "Office: A401" -> "A401"
             room = esc(room)
-            if aff.get("map"):
-                room = (f'<a href="{esc(aff["map"])}" target="_blank" rel="noopener noreferrer" '
+            if d.get("url"):
+                room = (f'<a href="{esc(d["url"])}" target="_blank" rel="noopener noreferrer" '
                         f'title="{esc(detail)}">{room}</a>')
             bits.append(f'<span class="home-office"><i class="fas fa-location-dot" '
                         f'aria-hidden="true"></i> {room}</span>')
@@ -763,7 +782,7 @@ def render_home_address(bio):
     return f'<address class="home-address">{"".join(rows)}</address>' if rows else ""
 
 
-def render_background(data):
+def render_career(data):
     """One line of degrees and one of positions, from education.yaml and
     experience.yaml."""
     def years(item):
@@ -792,6 +811,46 @@ def render_background(data):
     return "".join(lines)
 
 
+def render_text(data, name, page=""):
+    """A text of bio.yaml `texts`: each [@id] is that paper's venue and year and
+    leads to its line on the CV page, PAGE."""
+    text = data["bio"]["texts"][name]
+    body = cite(_md_links_html(text["text"].strip()), data, lambda pid, label:
+                f'<a href="{page}#pub-{pid}">{esc(label).replace(" ", "&nbsp;")}</a>')
+    if text.get("keywords"):
+        body += f'\n<strong>Keywords:</strong> {esc(", ".join(data["derived"]["keywords"]))}'
+    return "\n".join(f"<p>{p}</p>" for p in body.split("\n") if p.strip())
+
+
+def _text_section(data, names, page=""):
+    """The texts NAMES as one section, under the title of the first."""
+    return _cv_section(data["bio"]["texts"][names[0]]["title"], f"text-{names[0]}",
+                       "\n".join(render_text(data, name, page) for name in names), "bio-description")
+
+
+def render_cv_papers(data):
+    """Every paper, in the groups of cv.pdf."""
+    return "\n".join(f'<h3 class="pub-group">{esc(heading)}</h3>\n' + "\n".join(map(render_compact_publication, group))
+                     for heading, group in paper_groups(data))
+
+
+def render_cv_sections(data):
+    """The sections that bio.yaml `cv.page` names, in its order; an empty one is
+    left out."""
+    render = {"education": render_education, "coursework": render_coursework, "experience": render_experience,
+              "research": render_research, "teaching": render_teaching, "honors": render_honors,
+              "languages": render_languages, "certificates": render_certificates}
+    parts = []
+    for sec in section_runs(data["bio"]["cv"]["page"], data["bio"].get("texts") or {}):
+        if isinstance(sec, list):
+            parts.append(_text_section(data, sec))
+        elif sec == "publications":
+            parts.append(_cv_section(CV_SECTIONS[sec], "resume-papers", render_cv_papers(data), "publications-grid"))
+        else:
+            parts.append(_cv_section(CV_SECTIONS[sec], f"{sec}-list", render[sec](data)))
+    return "\n\n".join(p for p in parts if p)
+
+
 def render_open_source(data):
     return ('<div class="content-section"><h2>Open Source</h2>'
             f'<div id="selected-repos" class="repos-list">{render_works(data["works"])}</div></div>')
@@ -811,10 +870,9 @@ def render_home(data):
     cfg = home_config(bio)
     plain = cfg["layout"] == "plain"
     parts = [render_home_header(bio)] if plain else []
-    for sec in cfg["sections"]:
-        if sec == "about":
-            parts.append('<div class="content-section"><h2>About Me</h2>'
-                         f'<div id="about-me" class="bio-description">{render_bio(bio)}</div></div>')
+    for sec in section_runs(cfg["sections"], bio.get("texts") or {}):
+        if isinstance(sec, list):
+            parts.append(_text_section(data, sec, "?tab=cv"))
         elif sec == "news":
             news = render_news(data)
             if news:
@@ -840,8 +898,8 @@ def render_home(data):
                              'see all publications &rarr;</a></p></div>')
         elif sec == "open_source":
             parts.append(render_open_source(data))
-        elif sec == "background":
-            parts.append(f'<div class="content-section">{render_background(data)}'
+        elif sec == "career":
+            parts.append(f'<div class="content-section">{render_career(data)}'
                          '<p class="see-all-link"><a href="?tab=cv" class="nav-link-inline">'
                          'full CV &rarr;</a></p></div>')
     return "\n".join(parts)
@@ -940,8 +998,8 @@ def _render_resume_item(title, subtitle, date, description="", logo=None,
 
     if thesis and thesis.get("title"):
         t = esc(thesis["title"])
-        if thesis.get("link"):
-            t = (f'<a href="{esc(thesis["link"])}" target="_blank" '
+        if thesis.get("url"):
+            t = (f'<a href="{esc(thesis["url"])}" target="_blank" '
                  f'rel="noopener noreferrer">{t}</a>')
         parts.append(f'<div class="resume-thesis"><strong>{esc(thesis.get("label", "Thesis"))}:</strong> {t}</div>')
 
@@ -1058,7 +1116,8 @@ def render_honors(data):
     research / experience entry, plus standalone honors listed in
     extracurricular.yaml (scholarships, fellowships with no single
     parent). Sorted newest first."""
-    items = list((data.get("extracurricular") or {}).get("honors", []))
+    items = [{**h, "title": h["name"], "link": h.get("url")}
+             for h in (data.get("extracurricular") or {}).get("honors", [])]
     # Publication awards render as inline badges on the paper itself
     # (_render_awards), so they are intentionally excluded from the
     # aggregated Honors list to avoid duplication.
@@ -1084,7 +1143,7 @@ def render_honors(data):
                     "title": a["name"],
                     "organization": a.get("organization") or entry.get(sub_field, ""),
                     "date": a.get("date") or entry.get(date_field),
-                    "link": a.get("link"),
+                    "link": a.get("url"),
                     "logo": a.get("logo") or entry.get("logo"),
                     "description": desc or "",
                 })
@@ -1097,11 +1156,11 @@ def render_honors(data):
 # ---------------------------------------------------------------------------
 
 _NEWS_TAG_COLORS = {
-    "publication": "#10b981",   # green
-    "degree":      "#6c71c4",   # purple
-    "internship":  "#2aa198",   # teal
-    "award":       "#b58900",   # gold
-    "life-event":  "#8b5cf6",   # purple
+    "publication": "var(--primary-2)",
+    "degree":      "var(--secondary-2)",
+    "internship":  "var(--primary-3)",
+    "award":       "var(--secondary-1)",
+    "life-event":  "var(--secondary-3)",
 }
 
 
@@ -1161,7 +1220,9 @@ def render_news(data):
         date_html = f'<span class="news-date">{esc(format_date(n["date"], short=True))}:</span>'
         content_html = f' <span class="news-content">{_md_links(n["text"])}</span>'
         parts.append(
-            f'<li><div class="news-row">'
+            f'<li><div class="news-row"'
+            + (f' title="{esc(n["note"])}"' if n.get("note") else "")
+            + '>'
             f'{date_html}{content_html}</div></li>'
         )
     return "\n".join(parts)
@@ -1175,33 +1236,63 @@ def render_news(data):
 # on the LEFT; degrees sit on the RIGHT; experience / research render as
 # parallel position bars along the rail.
 _TIMELINE_TYPE_META = {
-    "publication": ("left",  "#10b981"),
-    "award":       ("left",  "#b58900"),  # orphan honors (no parent entry)
-    "degree":      ("right", "#6c71c4"),  # formal credentials -> right side
-    "experience":  ("right", "#2aa198"),  # processes: right column
-    "research":    ("right", "#859900"),
+    "publication": ("left",  "var(--primary-2)"),
+    "award":       ("left",  "var(--secondary-1)"),  # orphan honors (no parent entry)
+    "degree":      ("right", "var(--secondary-2)"),  # formal credentials -> right side
+    "experience":  ("right", "var(--primary-3)"),  # processes: right column
+    "research":    ("right", "var(--secondary-3)"),
 }
 
 # Order + labels for the timeline type-filter chips (only present types show).
 _TL_FILTER_ORDER = [
-    ("newsitem",    "News"),
-    ("publication", "Publications"),
-    ("position",    "Positions"),
-    ("degree",      "Education"),
-    ("award",       "Awards"),
+    ("research", "Research"),
+    ("degree",   "Education"),
 ]
-# Employment and unpaid research both answer "where was he": one chip.
+# Positions and their papers and awards make the Research chip.
 _TL_POSITION_TYPES = ("experience", "research")
+_TL_RESEARCH_TYPES = _TL_POSITION_TYPES + ("publication", "award")
+
+
+def _tl_labs(data):
+    """One (key, label, colour) per lab of a timelined position, for the
+    Lab menu: the acronym in parentheses of its name, or the name."""
+    _, pos_colors = position_colors(data)
+    labs = []
+    for section in ("experience", "research"):
+        for item in (data.get(section) or {}).get(section) or []:
+            if item.get("timelined") and item.get("id"):
+                name = _md_strip(item.get("company") or item.get("institution") or "")
+                m = re.search(r"\(([^)]+)\)", name)
+                labs.append((f"lab-{item['id']}", m.group(1) if m else name,
+                             pos_colors.get(item["id"], "")))
+    return labs
+
+
+def _tl_lab_line(parent):
+    """'ImageLab, METU · with Sinan Kalkan and Emre Akbas': a paper's lab and
+    advisors in one line, titles dropped."""
+    if not parent:
+        return ""
+    lab = _md_strip(parent.get("company") or parent.get("institution") or "")
+    m = re.match(r"[^(]*\(([^)]+)\)(.*)", lab)
+    if m:
+        lab = (m.group(1) + m.group(2)).strip()
+    names = [re.sub(r"\b(Assoc|Asst|Prof|Dr)\.\s*|Co-advisor:\s*", "", n).strip()
+             for n in _md_strip(parent.get("advisor") or "").split(",") if n.strip()]
+    line = esc(lab)
+    if names:
+        line += " &middot; with " + esc(" and ".join(names))
+    return line
 
 
 def _tl_keeps(e, key):
     """Does the `key` filter keep this event?"""
     if not key:
         return True
-    if key == "newsitem":
-        return bool(e.get("news_text") or e.get("has_news"))
-    if key == "position":
-        return e["type"] in _TL_POSITION_TYPES
+    if key.startswith("lab-"):
+        return e.get("pos_id") == key[4:]
+    if key == "research":
+        return e["type"] in _TL_RESEARCH_TYPES
     return e["type"] == key
 
 
@@ -1209,18 +1300,16 @@ def _tl_keeps_bar(item, key):
     """Does the `key` filter keep this position's bar?"""
     if not key:
         return True
-    if key == "position":
+    if key.startswith("lab-"):
+        return item.get("id") == key[4:]
+    if key == "research":
         return item.get("_section") in _TL_POSITION_TYPES
     return key == "degree" and item.get("_section") == "education"
 
 def _timeline_exp_event(item, ev_type):
     """Build a timeline event from an education/experience/research record.
-    The `id` field is the slug used to match a publication's `source:`
-    field, so a paper can be embedded inside the position card it came
-    out of. The id is `item.id` if explicitly set in YAML, otherwise
-    `slugify(title)` -- explicit ids are needed when several entries
-    share the same position title (e.g. multiple 'Undergraduate Research
-    Project' rows in research.yaml)."""
+    The entry's required `id` is the key a publication's `source:` names,
+    which gives the paper card the position's colour and meta rows."""
     title_link = None
     if ev_type in ("research", "experience"):
         # Position cards lead with the lab / institution name (linked to
@@ -1233,7 +1322,7 @@ def _timeline_exp_event(item, ev_type):
     else:
         title = item.get("degree") or item.get("position", "")
         subtitle = item.get("institution") or item.get("company", "")
-    item_id = item.get("id") or slugify(item.get("degree") or item.get("position", ""))
+    item_id = item["id"]
     return {
         "date": item.get("start_date"), "end_date": item.get("end_date"),
         "type": ev_type,
@@ -1290,7 +1379,8 @@ def _render_nested_pub(paper):
 # mapping; cards may push subsequent siblings further apart when their
 # rendered content exceeds the natural year-derived spacing.
 _TIMELINE_YEAR_PX = 120
-_TIMELINE_GAP_PX = 24  # min vertical gap between consecutive cards
+INDENT_STEP = 22  # px a left card steps in per lab
+_TIMELINE_GAP_PX = 44  # min vertical gap between consecutive cards
 
 
 def _estimate_card_height(e, slim=False):
@@ -1317,8 +1407,9 @@ def _estimate_card_height(e, slim=False):
         # Anything bigger here undercounts wraps and the per-lane
         # post-pass leaves siblings overlapping.
         # Single wide publication lane (~420px): generous lines.
-        title_cpl = 34
-        text_cpl = 46
+        shrink = 1 - e.get("_indent", 0) / 440  # an indented card is narrower
+        title_cpl = int(56 * shrink)   # the ~440px card of one lane
+        text_cpl = int(72 * shrink)
     h = pad + date_h + 4
     if e.get("news_text"):
         # date line + wrapped sentence + padding
@@ -1329,11 +1420,15 @@ def _estimate_card_height(e, slim=False):
         h += max(1, -(-len(e["authors"]) // text_cpl)) * text_lh
     if e.get("subtitle"):
         h += max(1, -(-len(e["subtitle"]) // text_cpl)) * text_lh
-    for label, value in e.get("meta_rows") or []:
+    if e["type"] == "publication":
+        lab = re.sub(r"<[^>]+>", "", str(e.get("lab_line") or ""))
+        h += max(1, -(-len(lab) // 58)) * 20 + 6  # the lab line; links sit in the head row
+        has_links = False
+    for label, value in ([] if e["type"] == "publication" else e.get("meta_rows") or []):
         # Meta rows wrap: label + value at 0.66em fits ~64 chars a line.
         txt = re.sub(r"<[^>]+>", "", f"{label} {value}")
         h += max(1, -(-len(txt) // 64)) * 15
-    has_links = (e.get("links") and any(l.get("url") for l in e["links"])) or e.get("link")
+    has_links = e["type"] != "publication" and (e.get("links") and any(l.get("url") for l in e["links"])) or e.get("link")
     if has_links:
         h += links_h
     # Entry's own attached awards (TUBITAK badge on CONTSEC, Best Paper
@@ -1384,7 +1479,7 @@ def _date_frac(date_str):
 
 
 def _render_timeline_card(e, top_px, height_px=None, lane=0, lanes=1, slim=False,
-                          bar_off=None, bar_top=None):
+                          bar_off=None, bar_top=None, dz=0.0):
     """Render a single timeline card with absolute positioning + lane info."""
     side, color = _TIMELINE_TYPE_META.get(e["type"], ("right", "var(--accent-color)"))
     if e.get("pos_color"):
@@ -1398,19 +1493,12 @@ def _render_timeline_card(e, top_px, height_px=None, lane=0, lanes=1, slim=False
     news_cls = " timeline-newsitem" if e.get("has_news") else ""
     if e["type"] in _TL_POSITION_TYPES:
         news_cls += " timeline-position"
-    date = esc(format_date(e["date"]))
+    short = e["type"] != "publication"
+    date = esc(format_date(e["date"], short=short, day=False) if short else format_date(e["date"]))
     if e.get("end_date"):
-        date += f' <span class="timeline-dash">-</span> {esc(format_date(e["end_date"]))}'
+        date += f' <span class="timeline-dash">-</span> {esc(format_date(e["end_date"], short=True, day=False))}'
 
-    logo = e.get("logo")
-    logo_html = ""
-    if logo:
-        w, h = logo_size(logo, 56, 20, 18)
-        # The slot is as wide as the widest logo (56px), so the text beside
-        # logos of different shapes starts at one x.
-        logo_html = (f'<span class="timeline-logo-slot"><img class="timeline-logo" src="{esc(logo)}" '
-                     f'alt="" loading="lazy" width="{w}" height="{h}" '
-                     f'style="width:{w}px;height:{h}px" /></span>')
+    logo_html = ""  # the timeline draws no logos
 
     if e.get("news_text"):
         # Atomic news moment: a dated one-liner, no title block.
@@ -1432,9 +1520,9 @@ def _render_timeline_card(e, top_px, height_px=None, lane=0, lanes=1, slim=False
         )
 
     title_html = esc(e["title"])
-    if e.get("title_link"):
+    if e.get("title_link") or (e["type"] != "publication" and e.get("link")):
         title_html = (
-            f'<a href="{esc(e["title_link"])}" target="_blank" '
+            f'<a href="{esc(e.get("title_link") or e["link"])}" target="_blank" '
             f'rel="noopener noreferrer">{title_html}</a>')
     body = [
         f'<span class="timeline-date">{date}</span>',
@@ -1442,35 +1530,31 @@ def _render_timeline_card(e, top_px, height_px=None, lane=0, lanes=1, slim=False
     ]
 
     if e["type"] == "publication":
-        body.append(
-            f'<div class="timeline-authors">'
-            f'{highlight_author(esc(e.get("authors", "")))}</div>'
-        )
-        if e.get("subtitle"):
-            body.append(f'<div class="timeline-venue"><em>{_md_to_html(e["subtitle"])}</em></div>')
-        body.append(_render_awards(e.get("awards"), compact=True))
-        for label, value in e.get("meta_rows") or []:
-            body.append(
-                f'<div class="timeline-meta">'
-                f'<span class="timeline-meta-label">{label}</span> {value}</div>')
+        # Date and venue, badges on the right; title; authors; lab line.
         links = [l for l in (e.get("links") or []) if l.get("url")]
-        if links:
-            link_html = "".join(
-                f'<a href="{esc(l["url"])}" target="_blank" rel="noopener noreferrer" '
-                f'class="timeline-link">{esc(l["name"])}</a>'
-                for l in links
-            )
-            body.append(f'<div class="timeline-links">{link_html}</div>')
+        head = date
+        if e.get("subtitle"):
+            head += f" &middot; {_md_to_html(e['subtitle'])}"
+        badges = " &middot; ".join(
+            f'<a href="{esc(l["url"])}" target="_blank" rel="noopener noreferrer">{esc(l["name"])}</a>'
+            for l in links)
+        body = [
+            f'<div class="timeline-head"><span class="timeline-date">{head}</span>'
+            f'<span class="timeline-badges">{badges}</span></div>',
+            f'<h4 class="timeline-title"><span>{title_html}</span></h4>',
+            f'<div class="timeline-authors">{highlight_author(esc(e.get("authors", "")))}</div>',
+            _render_awards(e.get("awards"), compact=True),
+        ]
+        if e.get("lab_line"):
+            body.append(f'<div class="timeline-lab-line" style="color: color-mix(in srgb, {color} 75%, var(--text-primary))">{e["lab_line"]}</div>')
     else:
         if e.get("subtitle"):
             body.append(f'<div class="timeline-org">{_md_to_html(e["subtitle"])}</div>')
+        for n in sorted(e.get("notes") or [], key=lambda n: str(n["date"])):
+            body.append(f'<div class="timeline-note"><span class="timeline-note-date">'
+                        f'{esc(format_date(n["date"], short=True, day=False))}</span> '
+                        f'{_md_links(n["text"])}</div>')
         body.append(_render_awards(e.get("awards"), compact=True))
-        if e.get("link"):
-            body.append(
-                f'<div class="timeline-links">'
-                f'<a href="{esc(e["link"])}" target="_blank" '
-                f'rel="noopener noreferrer" class="timeline-link">Link</a></div>'
-            )
         for child_pub in e.get("child_pubs") or []:
             body.append(_render_nested_pub(child_pub))
 
@@ -1483,6 +1567,8 @@ def _render_timeline_card(e, top_px, height_px=None, lane=0, lanes=1, slim=False
         f"top: {top_px:.1f}px; --dot-color: {color}; "
         f"--lane: {lane}; --lanes: {lanes}; --lane-recip: {lane_recip:.6f};"
     )
+    if e.get("_indent"):
+        style += f" --indent: {e['_indent']}px;"
     if height_px is not None:
         style += f" min-height: {height_px:.1f}px;"
     plain_cls = "" if e["type"] == "publication" else " timeline-plain"
@@ -1504,7 +1590,7 @@ def _render_timeline_card(e, top_px, height_px=None, lane=0, lanes=1, slim=False
     # the rail as its coloured bar, so it gets the arm but no dot: a dot
     # would read as a point event on its end date and compete with the news
     # item that marks the real moment.
-    span = bool(e.get("end_date"))
+    span = False  # every card meets the rail the same way: a dot on its date and an arm
     span_cls = " rail-marker-span" if span else ""
     hit = "" if span else '<i class="rail-dot-hit"></i>'
     # The arm of a period card has to start ON its bar, which sits to the
@@ -1514,31 +1600,31 @@ def _render_timeline_card(e, top_px, height_px=None, lane=0, lanes=1, slim=False
     # end: the bar then reads as running past the join, a soft T instead of
     # an L. The tip itself carries the day, so it can sit a few px off the
     # month line the card was anchored on.
-    drop = (bar_top - top_px + 9) if (span and bar_top is not None) else 0
-    if 0 < drop < 60:
-        bar_var += f" --arm-y: {drop:.0f}px;"
+    # The arm leaves the bar at its very tip, so bar and arm form one L.
+    drop = (bar_top - top_px) if (span and bar_top is not None) else 0
+    if span and bar_top is not None:
+        # A card set lower than its bar's tip meets the bar at its own head, a T.
+        bar_var += f" --arm-y: {max(drop, 10):.0f}px;"
     # The marker carries the same timeline-<type> class as its card so the
     # type filter (initTimelineFilter) hides a card together with its dot+arm.
+    # A card pushed below its date keeps its dot on the date; a Z arm joins them.
+    z_cls = " rail-marker-z" if dz >= 16 else ""
+    if z_cls:
+        bar_var += f" --dz: {dz:.0f}px;"
     rail_marker = (
-        f'<div class="rail-marker rail-marker-{side}{span_cls} timeline-{e["type"]}{news_cls}"{pos_attr} aria-hidden="true" '
+        f'<div class="rail-marker rail-marker-{side}{span_cls}{z_cls} timeline-{e["type"]}{news_cls}"{pos_attr} aria-hidden="true" '
         f'style="top: {top_px:.1f}px; --lane-ratio: {lane_ratio:.6f};{bar_var} '
-        f'--dot-color: {color};">{hit}</div>'
+        f'--dot-color: {color};">{hit}{"<b class=rail-z></b>" if z_cls else ""}</div>'
     )
     # rail-marker is placed AFTER the card so the `.timeline-item:hover +
     # .rail-marker` sibling combinator can light up the right dot.
     return card_html + rail_marker
 
 
-def render_timeline(data, only=""):
-    """Cartesian timeline: vertical axis is time, absolute Y per event.
-    Range entries (B.Sc., M.Sc., experience positions) get min-height
-    proportional to their duration so they visibly span their years.
-    """
-    events = []
-
-    # Index the raw section items by id; one stable colour per position
-    # paints its rail bar, its publications' borders / dots, and the
-    # hover linkage between them.
+def position_colors(data):
+    """Each position by id, and one stable palette tone per position that
+    appears on the timeline: it paints its rail bar, its publications'
+    borders and dots, and its label on a paper page."""
     raw_parents = {}
     for section in ("education", "experience", "research"):
         for item in (data.get(section) or {}).get(section) or []:
@@ -1549,8 +1635,7 @@ def render_timeline(data, only=""):
     # (a paper's source, a news owner, or a drawn bar), in an order
     # chosen so related labs land on clearly different hues. A position
     # can also pin its own colour with a `color:` field in its meta.
-    _POS_PALETTE = ["#268bd2", "#2aa198", "#cb4b16", "#6c71c4", "#dc322f",
-                    "#859900", "#d33682", "#b58900", "#0f766e", "#5b7eb0"]
+    _POS_PALETTE = [f"var(--pal-{i})" for i in (1, 4, 7, 2, 5, 8, 3, 6)]
     used = set()
     for paper in (data.get("publications") or {}).get("papers", []):
         if paper.get("source") and paper.get("stage") != "submitted":
@@ -1563,6 +1648,17 @@ def render_timeline(data, only=""):
     pos_colors = {}
     for i, pid in enumerate(ordered):
         pos_colors[pid] = raw_parents[pid].get("color") or _POS_PALETTE[i % len(_POS_PALETTE)]
+    return raw_parents, pos_colors
+
+
+def render_timeline(data, only=""):
+    """Cartesian timeline: vertical axis is time, absolute Y per event.
+    Range entries (B.Sc., M.Sc., experience positions) get min-height
+    proportional to their duration so they visibly span their years.
+    """
+    events = []
+
+    raw_parents, pos_colors = position_colors(data)
 
     for edu in (data.get("education") or {}).get("education", []):
         if edu.get("timelined"):
@@ -1580,15 +1676,19 @@ def render_timeline(data, only=""):
     # (Publication news are skipped: the paper card is that moment.)
     _NEWS_EVENT_TYPE = {"experience": "experience", "research": "research",
                         "education": "degree"}
+    cards = {e.get("pos_id"): e for e in events}
     for section, ev_type in _NEWS_EVENT_TYPE.items():
         for item in (data.get(section) or {}).get(section) or []:
             for n in item.get("news") or []:
                 if n.get("date") and n.get("text"):
+                    # A position's own news is a line of its card, not a dot of its own.
+                    if item.get("id") in cards:
+                        cards[item["id"]].setdefault("notes", []).append(n)
+                        continue
                     events.append({
                         "date": n["date"], "type": ev_type,
                         "title": _md_strip(n["text"])[:60],
                         "news_text": n["text"],
-                        "logo": item.get("logo"),
                         "pos_id": item.get("id"),
                         "pos_color": pos_colors.get(item.get("id")),
                     })
@@ -1650,6 +1750,7 @@ def render_timeline(data, only=""):
             "links": paper.get("links"),
             "awards": paper.get("awards"),
             "meta_rows": meta_rows,
+            "lab_line": _tl_lab_line(raw_parents.get(source)),
             "pos_id": source if source in raw_parents else None,
             "pos_color": pos_colors.get(source),
         })
@@ -1663,10 +1764,10 @@ def render_timeline(data, only=""):
             continue
         events.append({
             "date": h.get("date"), "type": "award",
-            "title": h.get("title", ""),
+            "title": h["name"],
             "subtitle": h.get("organization", ""),
             "logo": h.get("logo"),
-            "link": h.get("link"),
+            "link": h.get("url"),
         })
 
     # Annotate with fractional year positions; drop events with no date.
@@ -1689,10 +1790,8 @@ def render_timeline(data, only=""):
     # keeps, so the rail collapses instead of holding the gaps. The chip
     # row always lists every filter, whichever page you are on.
     chip_types = {e["type"] for e in card_events}
-    if any(e.get("news_text") or e.get("has_news") for e in card_events):
-        chip_types.add("newsitem")
-    if chip_types & set(_TL_POSITION_TYPES):
-        chip_types.add("position")
+    if chip_types & set(_TL_RESEARCH_TYPES):
+        chip_types.add("research")
     if only:
         card_events = [e for e in card_events if _tl_keeps(e, only)]
 
@@ -1812,6 +1911,16 @@ def render_timeline(data, only=""):
     PILL_CLEAR = 26  # half a year pill plus a dot: a January dot below it
     TOP_PAD = 34
     DOT_LIFT = 25   # dot centre sits this far below a card's top edge
+    SLACK = 90      # a card may sit this far below its date; a Z arm joins them
+
+    # Each lab's publications share one indent, newest lab flush left.
+    labs = []
+    for e in sorted(card_events, key=lambda e: e["_end"], reverse=True):
+        if e["type"] == "publication" and e.get("pos_id") and e["pos_id"] not in labs:
+            labs.append(e["pos_id"])
+    for e in card_events:
+        if e["type"] == "publication" and e.get("pos_id") in labs:
+            e["_indent"] = labs.index(e["pos_id"]) * INDENT_STEP
 
     for idx, (col, _) in enumerate(columns):
         for e in col:
@@ -1828,6 +1937,8 @@ def render_timeline(data, only=""):
     all_fracs = [e["_end"] for e in card_events] + span_dates
     yr_max = int(max(all_fracs))
     yr_min = int(min(all_fracs))
+    # The newest year runs only up to its newest month, with no pill above.
+    top_month = min(int((max(all_fracs) - yr_max) * 12 + 1e-6) + 1, 12)
 
     # Events keyed by (year, month), day-sorted ascending.
     from collections import defaultdict as _dd2
@@ -1851,7 +1962,7 @@ def render_timeline(data, only=""):
         Empty months ask for nothing and stay collapsed."""
         if not events:
             return -1e9
-        return max(lane_cursor.get(e.get("_colkey"), -1e9) + GAP + DOT_LIFT
+        return max(lane_cursor.get(e.get("_colkey"), -1e9) + GAP + DOT_LIFT - SLACK
                    for e in events)
 
     def _place(line, events):
@@ -1867,9 +1978,10 @@ def render_timeline(data, only=""):
             ck = e.get("_colkey")
             y = max(col_next.get(ck, line), lane_cursor.get(ck, -1e9) + GAP)
             e["_top_px"] = y - DOT_LIFT
+            e["_dot_px"] = col_next.get(ck, line) if ck not in col_next else y
             lane_cursor[ck] = e["_top_px"] + e["_est_h"]
             col_next[ck] = y + MIN_MONTH
-            last = max(last, y)
+            last = max(last, e["_dot_px"])
         return last
 
     # Newest year on top. Each pill heads its own year; beneath it the
@@ -1881,9 +1993,10 @@ def render_timeline(data, only=""):
         cursor = max(cursor, TOP_PAD - 34)
         # The pill above a block is the BOUNDARY: start of year Y+1,
         # end of year Y - months below it belong to year Y.
-        year_label_y[Y + 1] = cursor
+        if Y < yr_max:
+            year_label_y[Y + 1] = cursor
         prev = max(cursor + YEAR_GAP - MIN_MONTH, carry)  # Dec: YEAR_GAP below
-        for M in range(12, 1, -1):
+        for M in range(top_month if Y == yr_max else 12, 1, -1):
             evs = by_month.get((Y, M), [])
             line = max(prev + MIN_MONTH, _needs(evs))
             month_header_y[(Y, M)] = line
@@ -1932,6 +2045,13 @@ def render_timeline(data, only=""):
 
     chips = [_chip("", "All")]
     chips += [_chip(k, label) for k, label in _TL_FILTER_ORDER if k in chip_types]
+    labs = _tl_labs(data)
+    if labs:
+        opts = "".join(
+            f'<option value="{k}" style="color: {c}"{" selected" if k == only else ""}>{esc(n)}</option>'
+            for k, n, c in labs)
+        chips.append(f'<select class="timeline-lab" aria-label="Lab">'
+                     f'<option value="">Lab</option>{opts}</select>')
     controls = (
         f'<div class="timeline-controls">{"".join(chips)}</div>'
         if len(chips) > 1 else ""
@@ -2016,8 +2136,8 @@ def render_timeline(data, only=""):
     # over the months it covers inside that block.
     spans = []
     for pid, item in raw_parents.items():
-        if not _tl_keeps_bar(item, only):
-            continue
+        if not _tl_keeps_bar(item, only) or not item.get("timelined"):
+            continue  # a bar only for a position that has its card
         sfrac = _date_frac(item.get("start_date"))
         efrac = _date_frac(item.get("end_date")) or sfrac
         if sfrac is None:
@@ -2047,15 +2167,20 @@ def render_timeline(data, only=""):
         dates = f'{format_date(item.get("start_date"), short=True, day=False)} - '                 f'{format_date(item.get("end_date"), short=True, day=False)}'
         who = _md_strip(item.get("company") or item.get("institution", ""))
         tip = esc(f'{who} - {role} ({dates})')
-        offset = 14 + sp["_lane"] * 7
+        offset = sp["_lane"] * 6  # the first on the rail, concurrent ones beside it
         bar_offsets[sp["_pid"]] = offset
-        color = pos_colors.get(sp["_pid"], "#6c71c4")
+        color = pos_colors.get(sp["_pid"], "var(--primary-2)")
         # Exact endpoints: each tip at its date's own coordinate, nudged
         # 4px off the boundary line so it reads inside its month.
         y0 = _y_at_date(sp["_end"])
         y1 = _y_at_date(sp["_start"])
         if y0 is None or y1 is None:
             continue
+        # The bar starts level with its card's dot, so dot, arm and bar meet.
+        card = next((c for c in card_events if c.get("pos_id") == sp["_pid"]
+                     and c["type"] != "publication" and c.get("end_date")), None)
+        if card is not None and "_top_px" in card:
+            y0 = card["_top_px"] + DOT_LIFT
         top, hgt = min(y0, y1), abs(y1 - y0)
         bar_tops[sp["_pid"]] = top
         parts.append(
@@ -2077,6 +2202,7 @@ def render_timeline(data, only=""):
             e, top_px, height_px, lane=e.get("_lane", 0), lanes=n_lanes,
             slim=slim, bar_off=bar_offsets.get(e.get("pos_id")),
             bar_top=bar_tops.get(e.get("pos_id")),
+            dz=max(0.0, top_px + DOT_LIFT - e.get("_dot_px", top_px + DOT_LIFT)),
         ))
 
     parts.append('</div>')
@@ -2117,38 +2243,9 @@ def _effective_tags(tags, parent_map):
 
 
 def render_blog_controls(blogs_data):
-    """Render the blog search box + tag filter chips (tag-inheritance aware)."""
-    bd = blogs_data or {}
-    blogs = bd.get("blogs", [])
-    if not blogs:
-        return ""
-    parent_map = _tag_parent_map(bd.get("tag_tree"))
-    all_tags = set()
-    for blog in blogs:
-        all_tags |= _effective_tags(blog.get("tags") or [], parent_map)
-
-    # Every tag keeps its chip; the box above narrows the row instead of
-    # the build deciding which tags matter.
-    chips = []
-    for tag in sorted(all_tags):
-        chips.append(
-            f'<button class="blog-filter" data-tag="{esc(tag)}">{esc(_pretty_tag(tag))}</button>'
-        )
-    filters = (
-        '<div class="blog-filters">'
-        '<input type="search" id="tag-search" class="tag-search" '
-        'placeholder="Filter tags..." aria-label="Filter tags" />'
-        f'<div class="tag-chips">{"".join(chips)}</div>'
-        '<button class="tags-toggle" type="button" aria-expanded="false">more</button>'
-        '</div>'
-    ) if all_tags else ""
-    return (
-        '<div class="blog-controls">'
-        '<input type="search" id="blog-search" class="blog-search" '
-        'placeholder="Search posts..." aria-label="Search blog posts" />'
-        f'{filters}'
-        '</div>'
-    )
+    """The one search box above the blog list."""
+    return ('<input type="search" id="blog-search" class="blog-search" '
+            'placeholder="Search posts or #tag" aria-label="Search blog posts" />')
 
 
 def render_blogs(blogs_data, selected_only=False):
@@ -2164,31 +2261,90 @@ def render_blogs(blogs_data, selected_only=False):
         msg = "No selected blogs yet." if selected_only else "No blog posts yet. Check back soon!"
         return f'<p style="color: var(--text-secondary);">{msg}</p>'
 
-    parts = []
-    for blog in blogs:
-        own_tags = sorted(blog.get("tags") or [])
-        eff_tags = sorted(_effective_tags(own_tags, parent_map))
-        data_tags = " ".join(eff_tags)
-        head = " ".join([blog.get("title", ""), blog.get("description", "")] + eff_tags).lower()
-        # Fold the post's full text into the search haystack: unique
-        # words from the generated page, so the search box reaches the
-        # article bodies, not just the ten listing lines.
-        page = None
+    return "\n".join(_blog_row(b, parent_map) for b in blogs)
 
-        # One plain bullet per post: "18 Mar 2020: Title #tag #tag",
-        # title links to the post page, #tags drive the filter above.
-        # Filter/search metadata rides on the <li>.
-        inline_tags = " ".join(
-            f'<a href="#" class="blog-tag-inline" data-tag="{esc(t)}">#{esc(t)}</a>'
-            for t in own_tags
-        )
-        parts.append(
-            f'<li class="blog-item" data-tags="{esc(data_tags)}" data-head="{esc(head)}">'
-            f'<span class="blog-date">{esc(format_date(blog.get("date", ""), short=True))}</span>'
-            f': <a href="{esc(blog["path"])}" class="blog-link">{esc(blog["title"])}</a>'
-            f' {inline_tags}</li>'
-        )
-    return "\n".join(parts)
+
+def _blog_row(blog, parent_map):
+    """One post as a row of the blog list: date, title, #tags, description.
+    Every view of the list shows the same row."""
+    own_tags = sorted(blog.get("tags") or [])
+    eff_tags = sorted(_effective_tags(own_tags, parent_map))
+    head = " ".join([blog.get("title", ""), blog.get("description", "")] + eff_tags).lower()
+    tags = " ".join(f'<a href="#" class="blog-tag-inline" data-tag="{esc(t)}">#{esc(t)}</a>'
+                    for t in own_tags)
+    return (f'<li class="blog-item" data-tags="{esc(" ".join(eff_tags))}" data-head="{esc(head)}">'
+            f'<span class="blog-date">{esc(format_date(str(blog.get("date", ""))[:10], short=True))}</span>'
+            f'<a href="{esc(blog["path"])}" class="blog-link">{esc(blog["title"])}</a>'
+            f'<span class="blog-item-tags">{tags}</span>'
+            '</li>')
+
+
+def _blog_heading(level, slug, text, n):
+    """A title between rows of a grouped view, linked to itself."""
+    return (f'<h{level} class="blog-group" id="{slug}"><a href="#{slug}">{esc(text)}</a>'
+            f' <span class="blog-topic-count">{n}</span></h{level}>')
+
+
+def render_blog_topics(blogs_data):
+    """The Topics view: the list sorted by topic, with a title for each top
+    topic of the tag tree and each sub-topic that has posts."""
+    bd = blogs_data or {}
+    tree = bd.get("tag_tree") or {}
+    parent_map = _tag_parent_map(tree)
+    blogs = sorted(bd.get("blogs", []), key=lambda b: parse_date(str(b.get("date", ""))), reverse=True)
+
+    def name(t):
+        return t.replace("-", " ").capitalize().replace(" ml", " ML")
+
+    def has(b, t):
+        return t in _effective_tags(b.get("tags") or [], parent_map)
+
+    def rows(posts):
+        return '<ul class="blog-list">' + "".join(_blog_row(b, parent_map) for b in posts) + "</ul>"
+
+    out = []
+    for root in (t for t in tree if t not in parent_map):
+        posts = [b for b in blogs if has(b, root)]
+        if not posts:
+            continue
+        out.append(_blog_heading(3, f"topic-{root}", name(root), len(posts)))
+        subs = [c for c in tree.get(root) or [] if c in tree and any(has(b, c) for b in posts)]
+        for c in subs:
+            sub = [b for b in posts if has(b, c)]
+            out.append(_blog_heading(4, f"topic-{c}", name(c), len(sub)) + rows(sub))
+        rest = [b for b in posts if not any(has(b, c) for c in subs)]
+        if rest:
+            out.append((_blog_heading(4, f"topic-{root}-other", "Other", len(rest)) if subs else "") + rows(rest))
+    return "".join(out)
+
+
+def render_blog_years(blogs_data):
+    """The Years view: the list sorted by date, with a title for each year
+    and each month."""
+    parent_map = _tag_parent_map((blogs_data or {}).get("tag_tree"))
+    blogs = sorted((blogs_data or {}).get("blogs", []),
+                   key=lambda b: parse_date(str(b.get("date", ""))), reverse=True)
+    years = {}
+    for b in blogs:
+        d = parse_date(str(b.get("date", ""))[:10])
+        years.setdefault(d.year, {}).setdefault(d.strftime("%B"), []).append(b)
+    out = []
+    for y, months in years.items():
+        out.append(_blog_heading(3, f"year-{y}", str(y), sum(len(ps) for ps in months.values())))
+        for m, ps in months.items():
+            out.append(_blog_heading(4, f"year-{y}-{m.lower()}", m, len(ps))
+                       + '<ul class="blog-list">' + "".join(_blog_row(b, parent_map) for b in ps) + "</ul>")
+    return "".join(out)
+
+
+# Names of the views of the blog list, in the order of their links.
+BLOG_VIEWS = (("list", "List"), ("topics", "Topics"), ("years", "Years"))
+
+
+def render_blog_views():
+    """The links that switch the blog list between its views."""
+    return ('<nav class="blog-views" aria-label="View">' + " &middot; ".join(
+        f'<a href="?view={k}" data-view="{k}">{n}</a>' for k, n in BLOG_VIEWS) + "</nav>")
 
 
 # tech tag -> (brand colour, Devicon class). Tags not listed render as plain chips.
@@ -2386,7 +2542,7 @@ def render_timeline_views(data):
     """Every filter's rail, pre-built, in the one page. `?filter=<key>`
     picks which one is shown; the others sit hidden next to it."""
     views = [f'<div class="timeline-view" data-filter="">{render_timeline(data)}</div>']
-    for key, _label in _TL_FILTER_ORDER:
+    for key, _label in _TL_FILTER_ORDER + [(k, n) for k, n, _ in _tl_labs(data)]:
         html = render_timeline(data, only=key)
         if "timeline-item" not in html:
             continue                       # nothing under this filter

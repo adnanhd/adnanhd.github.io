@@ -21,43 +21,34 @@ from .build_config import BASE_DIR, OUTPUT_PATH, TEMPLATE_PATH
 from .build_html import (
     generate_rss,
     generate_sitemap,
-    render_coursework,
     render_blog_controls,
     render_blogs,
-    render_compact_publication,
-    render_education,
-    render_experience,
+    render_blog_topics,
+    render_blog_views,
+    render_blog_years,
     render_blogs_open_source,
+    render_cv_sections,
     render_home,
     home_config,
-    render_honors,
     render_json_ld,
-    render_research,
     primary_affiliation,
     render_sidebar,
     render_social_posts,
-    render_teaching,
     render_timeline_views,
 )
 from . import check_lines
-from .build_utils import parse_date
 from .build_projects import generate_project_pages
 from .build_cv import build_cv_pdf
 from .build_resume import build_resume_pdf
-from .build_utils import esc, file_hash, load_data
+from .build_utils import BIBTEX_DIR, esc, file_hash, load_data
 
 
 def main():
-    data = load_data()
+    # --local also builds the pages of the `local: true` papers, into local/
+    data = load_data(local="--local" in sys.argv[1:])
     bio = data["bio"]
 
     template = TEMPLATE_PATH.read_text()
-
-    # Publications for the CV page: every paper in one list, newest
-    # first; the home page already shows the selected ones.
-    pubs = list((data.get("publications") or {}).get("papers", []))
-    pubs.sort(key=lambda p: -parse_date(p.get("date")).toordinal())
-    resume_html = "\n".join(render_compact_publication(p) for p in pubs)
 
     # Printed CV: the name block the plain layout no longer shows on screen.
     email = (bio.get("social") or {}).get("email", "")
@@ -92,16 +83,13 @@ def main():
         "{{TWITTER_HANDLE}}": esc(f"@{twitter_id}" if twitter_id else ""),
         "{{JSON_LD}}": render_json_ld(bio),
         "{{SIDEBAR}}": render_sidebar(bio),
-        "{{COURSEWORK}}": render_coursework(bio),
-        "{{RESUME_PAPERS}}": resume_html,
+        "{{CV_SECTIONS}}": render_cv_sections(data),
         "{{SELECTED_BLOGS}}": render_blogs(data["blogs"], selected_only=True),
         "{{ALL_BLOGS}}": render_blogs(data["blogs"], selected_only=False),
+        "{{BLOG_TOPICS}}": render_blog_topics(data["blogs"]),
+        "{{BLOG_YEARS}}": render_blog_years(data["blogs"]),
+        "{{BLOG_VIEWS}}": render_blog_views(),
         "{{BLOG_CONTROLS}}": render_blog_controls(data["blogs"]),
-        "{{EDUCATION}}": render_education(data),
-        "{{EXPERIENCE}}": render_experience(data),
-        "{{RESEARCH}}": render_research(data),
-        "{{TEACHING}}": render_teaching(data),
-        "{{HONORS}}": render_honors(data),
         "{{TIMELINE}}": render_timeline_views(data),
         "{{SOCIAL_POSTS}}": render_social_posts(data),
     }
@@ -123,6 +111,15 @@ def main():
 
     # Project landing pages (publications + works)
     generate_project_pages(data, motion=motion)
+
+    # BibTeX records: .txt, which the host serves as text a browser shows.
+    bib_dir = BASE_DIR / BIBTEX_DIR
+    shutil.rmtree(bib_dir, ignore_errors=True)
+    bib_dir.mkdir(parents=True)
+    records = [p for p in (data.get("publications") or {}).get("papers", []) if p.get("bibtex")]
+    for p in records:
+        (bib_dir / f"{p['id']}.txt").write_text(p["bibtex"] + "\n")
+    print(f"Built {bib_dir} ({len(records)} records)")
 
     # Search index over the generated post and project pages (pagefind).
     # The blog search box queries it at runtime, so the listing no longer

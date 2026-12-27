@@ -41,12 +41,9 @@
 
 % Section: bold heading with a thin rule underneath
 \titleformat{\section}{\Large\bfseries}{}{0em}{}[{\color{rulegray}\titlerule[0.4pt]}]
-\titlespacing*{\section}{0pt}{8pt}{5pt}
+\titlespacing*{\section}{0pt}{6pt}{4pt}
 \titleformat{\subsection}{\normalsize\bfseries\itshape}{}{0em}{}
 \titlespacing*{\subsection}{0pt}{8pt}{4pt}
-% Keep a heading with at least a few lines of its section
-\let\oldsection\section
-\renewcommand{\section}{\Needspace*{12\baselineskip}\oldsection}
 
 % Left date column width
 \newlength{\datew}
@@ -70,11 +67,19 @@
   {\color{rulegray}\vrule width 0.4pt height \ht\cvbox depth \dp\cvbox}\hspace{0.25cm}%
   \usebox{\cvbox}\par\vskip 6pt\relax}
 
-% \cvfield{label}{value}: right-aligned label for the personal-info block
+% \cvfield{label}{value}: right-aligned label for the skills, languages and certificates
 \newcommand{\cvfield}[2]{%
   \noindent
   \begin{minipage}[t]{4.2cm}\raggedleft #1:\end{minipage}\hspace{0.5cm}%
   \begin{minipage}[t]{\dimexpr\textwidth-4.7cm\relax}\raggedright #2\end{minipage}\par\vspace{2pt}}
+
+% \cvpair{label}{value}{label}{value}: two fields of the personal-info block on one line
+\newcommand{\cvpair}[4]{%
+  \noindent{\small
+  \begin{minipage}[t]{2.3cm}\raggedleft #1:\end{minipage}\hspace{0.65cm}%
+  \begin{minipage}[t]{9.2cm}\raggedright #2\end{minipage}%
+  \begin{minipage}[t]{1.5cm}\raggedleft #3:\end{minipage}\hspace{0.25cm}%
+  \begin{minipage}[t]{\dimexpr\textwidth-13.95cm\relax}\raggedright #4\end{minipage}}\par\vspace{2pt}}
 
 % \cvaward{date}{text}: award line with a wider, right-aligned date column
 \newcommand{\cvaward}[2]{%
@@ -92,42 +97,7 @@
   {\LARGE\bfseries {{NAME}}}\\[2pt]
 \end{center}
 
-\section*{Personal Information}
-{{PERSONAL}}
-
-\section*{Research Experience}
-{{EMPLOYMENT}}
-
-\section*{Education}
-{{EDUCATION}}
-
-% Three lines long, so it needs less room kept free than a full section.
-\Needspace*{5\baselineskip}\oldsection*{Selected Graduate Coursework}
-{{COURSEWORK}}
-
-% A paragraph and a keyword line, so it fits where a full section would not.
-\Needspace*{10\baselineskip}\oldsection*{Research Interests}
-% Set the paragraph a line shorter when the spacing allows, so no lone
-% word is left on its last line.
-\looseness=-1
-{{INTERESTS}}
-
-\section*{Publications}
-{{PUBLICATIONS}}
-
-\section*{Undergraduate Research Experience}
-{{RESEARCH}}
-
-\section*{Teaching Experience}
-{{TEACHING}}
-
-\section*{Honors and Scholarships}
-{{AWARDS}}
-
-\section*{Computer Skills}
-{{SKILLS}}
-
-\section*{Languages}
-{{LANGUAGES}}
+% The sections of bio.yaml `cv.pdf`, in its order
+{{SECTIONS}}
 
 \end{document}

@@ -68,3 +68,22 @@ SECONDARY_CATEGORIES = {
     "Academic Profiles": ["acm", "ieee", "dblp", "semantic_scholar", "orcid"],
     "Social": ["twitter", "email"],
 }
+
+# The sections that bio.yaml names, beside its own `texts`: those of the About
+# page in `home.sections`; those of the CV, with their headings, in `cv.page` and
+# `cv.pdf`, the PDF_ONLY ones in the latter alone.
+HOME_SECTIONS = ("news", "publications", "open_source", "career")
+CV_SECTIONS = {
+    "personal": "Personal Information",
+    "education": "Education",
+    "coursework": "Selected Graduate Coursework",
+    "experience": "Research Experience",
+    "research": "Undergraduate Research Experience",
+    "publications": "Publications",
+    "teaching": "Teaching Experience",
+    "honors": "Honors and Scholarships",
+    "skills": "Computer Skills",
+    "languages": "Languages",
+    "certificates": "Certificates",
+}
+PDF_ONLY = {"personal", "skills"}

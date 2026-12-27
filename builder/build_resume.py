@@ -18,7 +18,7 @@ from .build_config import (
     RESUME_OUTPUT_PATH,
     RESUME_TEMPLATE_PATH,
 )
-from .build_utils import format_date, parse_date, logo_size
+from .build_utils import apa_year, format_date, parse_date, logo_size, pdf_links
 
 
 def _short_date(value):
@@ -142,50 +142,9 @@ def _logo_path(item):
     return ""
 
 
-# Canonical display label for known publication-link synonyms. Anything
-# not recognised keeps its given name and sorts after the known ones.
-_LINK_LABELS = {
-    "doi": "DOI",
-    "arxiv": "arXiv",
-    "paper": "PDF",
-    "pdf": "PDF",
-    "ecva": "PDF",
-    "github": "Code",
-    "gitlab": "Code",
-    "code": "Code",
-    "kaggle": "Data",
-    "dataset": "Data",
-    "data": "Data",
-    "thesis": "Thesis",
-    "isbn": "ISBN",
-}
-_LINK_ORDER = ["DOI", "ISBN", "arXiv", "PDF", "Thesis", "Code", "Data"]
-
 def _status_label(paper):
     """Badge text for a submitted paper, or '' for any other stage."""
     return "Manuscript submitted for publication" if paper.get("stage") == "submitted" else ""
-
-
-def _ordered_links(links):
-    """Normalize link labels to a canonical vocabulary, drop duplicate
-    labels (first URL wins), and sort by a fixed priority (permanent
-    identifier, then content, then artefacts) so every publication
-    shows its links in the same order."""
-    seen = {}
-    for l in links:
-        url = l.get("url")
-        if not url:
-            continue
-        name = (l.get("name") or "").strip()
-        label = _LINK_LABELS.get(name.lower(), name)
-        if label and label not in seen:
-            seen[label] = url
-
-    def sort_key(label):
-        rank = _LINK_ORDER.index(label) if label in _LINK_ORDER else len(_LINK_ORDER)
-        return (rank, label.lower())
-
-    return [(label, seen[label]) for label in sorted(seen, key=sort_key)]
 
 
 # ---------------------------------------------------------------------------
@@ -210,8 +169,8 @@ def render_education(data):
         thesis = edu.get("thesis") or {}
         if thesis.get("title"):
             t = tex_escape(thesis["title"])
-            if thesis.get("link"):
-                t = f"\\href{{{tex_url(thesis['link'])}}}{{\\textcolor{{linkblue}}{{{t}}}}}"
+            if thesis.get("url"):
+                t = f"\\href{{{tex_url(thesis['url'])}}}{{\\textcolor{{linkblue}}{{{t}}}}}"
             sub.append(f"\\textbf{{{tex_escape(thesis.get('label', 'Thesis'))}:}} {t}")
         if edu.get("advisor"):
             sub.append(f"\\textbf{{Advisor:}} {tex_linkify_names(_tex_with_links(edu['advisor']))}")
@@ -224,7 +183,7 @@ def render_education(data):
 
 
 def render_experience(data):
-    items = (data.get("experience") or {}).get("experience", [])
+    items = [e for e in (data.get("experience") or {}).get("experience", []) if e.get("resume")]
     parts = []
     for exp in items:
         logo = _logo_tex(exp)
@@ -265,7 +224,7 @@ def render_publications(data):
         # display title used elsewhere on the site.
         title = tex_escape(paper.get("title_apa") or paper.get("title", ""))
         venue = tex_escape(paper.get("venue_short") or paper.get("venue", ""))
-        year = tex_escape(str(paper.get("date", ""))[:4])  # APA: year only
+        year = tex_escape(apa_year(paper))
         # Format: Author, A. B. (Year). Title. *Venue*. [Award] [links]
         # The title is plain; the venue is italic (APA). Links stay inline
         # and are colored; a bare "|" renders as an em-dash in text mode,
@@ -293,7 +252,7 @@ def render_publications(data):
         for a in (paper.get("awards") or []):
             if a.get("name"):
                 ref += f" \\textcolor{{awardcolor}}{{\\faAward\\ {tex_escape(a['name'])}}}"
-        links = _ordered_links(paper.get("links", []))
+        links = pdf_links(paper, data["bio"].get("site_url", ""))
         if links:
             link_strs = [
                 f"\\href{{{tex_url(url)}}}{{\\textcolor{{linkblue}}{{{tex_escape(label)}}}}}"
@@ -314,10 +273,10 @@ def _aggregate_honors(data):
     surfaces e.g. a paper's Best Paper award. Sorted newest first."""
     items = []
     for h in (data.get("extracurricular") or {}).get("honors", []):
-        if not h.get("title") or h.get("resume") is False:
+        if h.get("resume") is False:
             continue
         items.append({
-            "title": h.get("title", ""),
+            "title": h["name"],
             "organization": h.get("organization", ""),
             "date": h.get("date"),
             "logo": h.get("logo"),
@@ -360,12 +319,10 @@ def render_honors(data):
 
 
 def render_skills(data):
-    skills = (data.get("extracurricular") or {}).get("skills")
-    if not skills:
-        return ""
-    # Grouped form: a mapping of category -> [items] renders one bold-
-    # labelled line per category. A flat list (legacy) renders a single
-    # "Skills: ..." line.
+    """The resume's research-area lines (derived.research_areas); the
+    technical skills groups stay in the CV's Computer Skills."""
+    areas = data["derived"]["research_areas"]
+
     def _fmt(item):
         icon = _SKILL_ICONS.get(str(item).strip().lower())
         label = tex_escape(item)
@@ -374,27 +331,18 @@ def render_skills(data):
     def _joined(items):
         return ", ".join(_fmt(s) for s in items)
 
-    # A research-area category carries the linked codes of the coursework
-    # group mapped to it (bio.yaml resume_coursework_categories), so the
-    # courses sit beside the area they ground instead of on lines of their own.
-    bio = data.get("bio") or {}
-    groups = bio.get("selected_coursework") or {}
+    # A research area carries the linked codes of the coursework group
+    # mapped to it (derived.coursework_areas), so the courses sit beside
+    # the area they ground instead of on lines of their own.
+    groups = data["derived"]["coursework"]
     codes = {}
-    for group, category in (bio.get("resume_coursework_categories") or {}).items():
+    for group, area in data["derived"]["coursework_areas"].items():
         links = [m.group(0) for course in groups.get(group) or [] for m in _MD_LINK.finditer(course)]
         if links:
-            codes[category] = f" ({_tex_with_links(', '.join(links))})"
-
-    if isinstance(skills, dict):
-        # The resume shows the research areas only; the technical categories
-        # (languages, libraries, DevOps) stay in the CV's Computer Skills.
-        lines = []
-        for category, items in skills.items():
-            if not items or category not in codes:
-                continue
-            lines.append(f"\\textbf{{{tex_escape(category)}{codes.get(category, '')}}}{{: {_joined(items)}}}")
-        return " \\\\\n     ".join(lines)
-    return f"\\textbf{{Skills}}{{: {_joined(skills)}}}"
+            codes[area] = f" ({_tex_with_links(', '.join(links))})"
+    lines = [f"\\textbf{{{tex_escape(area)}{codes[area]}}}{{: {_joined(items)}}}"
+             for area, items in areas.items() if items and area in codes]
+    return " \\\\\n     ".join(lines)
 
 
 # ---------------------------------------------------------------------------

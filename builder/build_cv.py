@@ -13,11 +13,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .build_config import BASE_DIR, CV_OUTPUT_PATH, CV_TEMPLATE_PATH
+from .build_config import BASE_DIR, CV_OUTPUT_PATH, CV_SECTIONS, CV_TEMPLATE_PATH
 from .build_resume import (
     _logo_path,
     tex_linkify_names,
-    _ordered_links,
     _status_label,
     _tex_with_links,
     is_standalone,
@@ -25,7 +24,7 @@ from .build_resume import (
     tex_escape,
     tex_url,
 )
-from .build_utils import format_date, parse_date
+from .build_utils import apa_year, certificate_line, cite, format_date, linked, paper_groups, parse_date, pdf_links, section_runs
 
 
 def _year(value):
@@ -74,14 +73,15 @@ def render_personal(data):
     social = bio.get("social") or {}
     rows = []
     aff = (bio.get("affiliations") or [{}])[0]
-    addr = ", ".join(x for x in [aff.get("name"), aff.get("detail"), bio.get("location")] if x)
+    addr = ", ".join(x for x in [aff.get("institution"), (aff.get("detail") or {}).get("text"),
+                                 bio.get("location")] if x)
     if addr:
         rows.append(("Address", tex_escape(addr)))
     if social.get("email"):
         rows.append(("Email", _href(f"mailto:{social['email']}", tex_escape(social["email"]))))
     if bio.get("site_url"):
         site = bio["site_url"]
-        rows.append(("Personal Website", _href(site, tex_escape(re.sub(r"^https?://", "", site)))))
+        rows.append(("Website", _href(site, tex_escape(re.sub(r"^https?://", "", site)))))
     if social.get("google_scholar"):
         url = f"https://scholar.google.com/citations?user={social['google_scholar']}"
         rows.append(("Google Scholar", _href(url, tex_escape(re.sub(r"^https?://", "", url)))))
@@ -89,7 +89,11 @@ def render_personal(data):
         rows.append(("GitHub", _href(f"https://github.com/{social['github']}", tex_escape(f"github.com/{social['github']}"))))
     if social.get("orcid"):
         rows.append(("ORCID", _href(f"https://orcid.org/{social['orcid']}", tex_escape(social["orcid"]))))
-    return "\n".join(f"\\cvfield{{{k}}}{{{v}}}" for k, v in rows)
+    # Two to a line, the long values on the left.
+    rows.sort(key=lambda r: r[0] in ("ORCID", "GitHub", "Website"))
+    half = (len(rows) + 1) // 2
+    pairs = zip(rows[:half], rows[half:] + [("", "")] * (2 * half - len(rows)))
+    return "\n".join(f"\\cvpair{{{a}}}{{{x}}}{{{b}}}{{{y}}}" for (a, x), (b, y) in pairs)
 
 
 def _labels(tex):
@@ -110,12 +114,17 @@ def render_employment(data):
     # Newest first by end date ('Present' sorts to the top), start date
     # breaking ties.
     items.sort(key=lambda r: (parse_date(r.get("end_date")), parse_date(r.get("start_date"))), reverse=True)
-    parts = []
+    parts, named = [], set()
     for exp in items:
         # Line 1: role, lab (its short name) -- dates. Line 2: supervisor --
         # the institution and the place, the city not repeated when the
-        # institution's name already carries it.
-        body = (f"\\textbf{{{tex_escape(exp.get('position', ''))}}}, {_tex_with_links(exp['org_unit'])}"
+        # institution's name already carries it. A lab named in full above is
+        # short in the entries below.
+        unit = exp["org_unit"]
+        if unit in named:
+            unit = re.sub(r"^.* \((\[[^]]+\]\([^)]+\))\)$", r"\1", unit)
+        named.add(exp["org_unit"])
+        body = (f"\\textbf{{{tex_escape(exp.get('position', ''))}}}, {_tex_with_links(unit)}"
                 f"\\hfill {_month_range(exp.get('start_date'), exp.get('end_date'))}")
         sup = (f"\\textbf{{Supervisor:}} {_labels(tex_linkify_names(_tex_with_links(exp['advisor'])))}" if exp.get("advisor") else "")
         body += f"\\\\ {sup}\\hfill\\emph{{{tex_escape(exp['place_inst'])}}}"
@@ -142,26 +151,27 @@ def render_education(data):
         thesis = edu.get("thesis") or {}
         if thesis.get("title"):
             t = tex_escape(thesis["title"])
-            if thesis.get("link"):
-                t = _href(thesis["link"], t)
+            if thesis.get("url"):
+                t = _href(thesis["url"], t)
             body += f"\\\\ \\textbf{{{tex_escape(thesis.get('label', 'Thesis'))}:}} {t}"
         parts.append(_entry(edu, "", body))
     return "\n".join(parts)
 
 
-def render_interests(data):
-    bio = data["bio"]
-    text = tex_escape(bio.get("research_interests") or bio.get("short_bio") or "")
-    keywords = bio.get("research_keywords") or []
-    if text and keywords:
-        text += ("\n\n\\smallskip\n\\textbf{Keywords:} "
-                 + tex_escape(", ".join(keywords)))
-    return text
+def render_text(data, name):
+    """A text of bio.yaml `texts`: each [@id] is that paper's venue and year and leads to its line in the list."""
+    text = data["bio"]["texts"][name]
+    body = cite(_tex_with_links(text["text"].strip()), data, lambda pid, label:
+                f"\\hyperlink{{pub-{pid}}}{{\\textcolor{{linkblue}}{{{tex_escape(label).replace(' ', '~')}}}}}")
+    if text.get("keywords"):
+        body += "\n\n\\smallskip\n\\textbf{Keywords:} " + tex_escape(", ".join(data["derived"]["keywords"]))
+    # A line shorter where the spacing allows it, so that no lone word is left on the last one.
+    return "\\looseness=-1\n" + body
 
 
 def render_coursework(data):
     """One bold-labelled line per course group, the course codes linked."""
-    groups = data["bio"].get("selected_coursework") or {}
+    groups = data["derived"]["coursework"]
     return " \\\\\n".join(
         f"\\textbf{{{tex_escape(group)}:}} {', '.join(_tex_with_links(c) for c in courses)}"
         for group, courses in groups.items() if courses)
@@ -173,8 +183,7 @@ def _all_awards(data):
     inline badges on the reference. The `resume` flag is ignored."""
     items = []
     for h in (data.get("extracurricular") or {}).get("honors", []):
-        if h.get("title"):
-            items.append({"title": h["title"], "organization": h.get("organization", ""), "date": h.get("date")})
+        items.append({"title": h["name"], "organization": h.get("organization", ""), "date": h.get("date")})
     sources = [
         ("education", "education", "institution", "start_date"),
         ("experience", "experience", "company", "start_date"),
@@ -207,11 +216,11 @@ def render_awards(data):
     return "\n".join(parts)
 
 
-def _render_pub_item(paper, number):
+def _render_pub_item(paper, number, site):
     authors = tex_bold_author(tex_escape(paper.get("authors", "")))
     title = tex_escape(paper.get("title_apa") or paper.get("title", ""))
     venue = tex_escape(paper.get("venue_apa_name") or paper.get("venue", "") or paper.get("venue_short", ""))
-    year = tex_escape(_year(paper.get("date", "")))
+    year = tex_escape(apa_year(paper))
     # APA: Authors (Year). Title. *Venue*. -- except standalone works
     # (thesis, preprint, manuscript under review): *Title*. Venue.
     standalone = is_standalone(paper)
@@ -261,7 +270,7 @@ def _render_pub_item(paper, number):
     # DOI as a full URL, else the arXiv id; the ISBN (already part of
     # venue_detail) becomes a hyperlink. Remaining links (PDF, Code,
     # Data, ...) stay as a trailing parenthesised list.
-    links = _ordered_links(paper.get("links", []))
+    links = pdf_links(paper, site)
     doi = next((url for label, url in links if label == "DOI"), None)
     arx = next((url for label, url in links if label == "arXiv"), None)
     # APA 7 writes identifiers as full https URLs; an arXiv paper takes its
@@ -280,31 +289,23 @@ def _render_pub_item(paper, number):
     for a in (paper.get("awards") or []):
         if a.get("name"):
             ref += f" \\textcolor{{awardcolor}}{{\\faAward\\ {tex_escape(a['name'])}}}"
-    return f"  \\item[{number}.] {ref}"
+    # The target stands above the line, which a jump then leaves in view.
+    target = f"\\raisebox{{2\\baselineskip}}[0pt][0pt]{{\\hypertarget{{pub-{paper['id']}}}{{}}}}"
+    return f"  \\item[{number}.] {target}{ref}"
 
 
 def render_publications(data):
     """Publications grouped by kind (peer-reviewed / preprints / under
     review / theses), each group newest first and numbered in reverse
     within itself."""
-    pubs = list((data.get("publications") or {}).get("papers", []))
-    pubs.sort(key=lambda p: -parse_date(p.get("date")).toordinal())
+    pubs = (data.get("publications") or {}).get("papers", [])
     parts = []
-    def group_of(p):
-        if p.get("kind") == "thesis":
-            return "thesis"
-        return "selected" if p.get("selected") else "other"
-
-    for key, heading in (("selected", "Selected publications"), ("other", "Other publications"),
-                         ("thesis", "Theses")):
-        group = [p for p in pubs if group_of(p) == key]
-        if not group:
-            continue
+    for heading, group in paper_groups(data):
         parts.append(f"\\subsection*{{{heading}}}")
         parts.append("\\begin{cvlist}")
         n = len(group)
         for i, paper in enumerate(group):
-            parts.append(_render_pub_item(paper, n - i))
+            parts.append(_render_pub_item(paper, n - i, data["bio"].get("site_url", "")))
         parts.append("\\end{cvlist}")
     if any(p.get("stage") == "submitted" and p.get("venue_double_blind") for p in pubs):
         parts.append("\\smallskip\\noindent{\\footnotesize\\textsuperscript{\\dag} "
@@ -364,20 +365,13 @@ def render_teaching(data):
 
 
 def render_skills(data):
+    """Computer Skills: one line per extracurricular.yaml skills group; the
+    research areas live in the texts of bio.yaml."""
     skills = (data.get("extracurricular") or {}).get("skills") or {}
-    # Research-area categories (those echoed in the research keywords, or
-    # carrying a coursework group on the resume) already live in the
-    # Research Interests section; the CV's Computer Skills keeps only the
-    # genuinely technical ones.
-    keywords = {k.lower() for k in data["bio"].get("research_keywords") or []}
-    keywords |= {c.lower() for c in (data["bio"].get("resume_coursework_categories") or {}).values()}
-    if isinstance(skills, dict):
-        return "\n".join(
-            f"\\cvfield{{{tex_escape(cat)}}}{{{', '.join(_tex_with_links(i) for i in items)}}}"
-            for cat, items in skills.items()
-            if items and cat.lower() not in keywords
-        )
-    return tex_escape(", ".join(skills))
+    return "\n".join(
+        f"\\cvfield{{{tex_escape(g['title'])}}}{{{', '.join(_tex_with_links(linked(i)) for i in g['items'])}}}"
+        for g in skills.values() if g["items"]
+    )
 
 
 def render_languages(data):
@@ -386,6 +380,18 @@ def render_languages(data):
         f"\\cvfield{{{tex_escape(l.get('name', ''))}}}{{{tex_escape(l.get('level', ''))}}}"
         for l in langs if l.get("name")
     )
+
+
+def render_certificates(data):
+    """One line per certificate, the text of certificate_line."""
+    certs = (data.get("extracurricular") or {}).get("certificates") or []
+    lines = []
+    for c in certs:
+        value = tex_escape(certificate_line(c))
+        if c.get("url"):
+            value = f"\\href{{{tex_url(c['url'])}}}{{{value}}}"
+        lines.append(f"\\cvfield{{{tex_escape(c['name'])}}}{{{value}}}")
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------------------
@@ -424,6 +430,27 @@ def _prepare_logo(logo, tmpdir):
 # PDF compilation
 # ---------------------------------------------------------------------------
 
+# The lines that must be free for a section to begin on a page; twelve for one not named here.
+ROOM = {"coursework": 5, "languages": 4, "certificates": 4}
+
+
+def render_sections(data):
+    """The sections that bio.yaml `cv.pdf` names, in its order; an empty one is left out."""
+    render = {"personal": render_personal, "education": render_education, "coursework": render_coursework,
+              "experience": render_employment, "research": render_research, "publications": render_publications,
+              "teaching": render_teaching, "honors": render_awards, "skills": render_skills,
+              "languages": render_languages, "certificates": render_certificates}
+    texts, parts = data["bio"].get("texts") or {}, []
+    for sec in section_runs(data["bio"]["cv"]["pdf"], texts):
+        if isinstance(sec, list):
+            title, room, body = texts[sec[0]]["title"], 10, "\n\n".join(render_text(data, name) for name in sec)
+        else:
+            title, room, body = CV_SECTIONS[sec], ROOM.get(sec, 12), render[sec](data)
+        if body.strip():
+            parts.append(f"\\Needspace*{{{room}\\baselineskip}}\\section*{{{tex_escape(title)}}}\n{body}")
+    return "\n\n".join(parts)
+
+
 def build_cv_pdf(data):
     """Generate cv.pdf from cv_template.tex and the YAML data."""
     if not CV_TEMPLATE_PATH.exists():
@@ -435,26 +462,11 @@ def build_cv_pdf(data):
 
     replacements = {
         "{{NAME}}": tex_escape(data["bio"]["name"]),
-        "{{PERSONAL}}": render_personal(data),
-        "{{EMPLOYMENT}}": render_employment(data),
-        "{{EDUCATION}}": render_education(data),
-        "{{INTERESTS}}": render_interests(data),
-        "{{COURSEWORK}}": render_coursework(data),
-        "{{AWARDS}}": render_awards(data),
-        "{{PUBLICATIONS}}": render_publications(data),
-        "{{RESEARCH}}": render_research(data),
-        "{{TEACHING}}": render_teaching(data),
-        "{{SKILLS}}": render_skills(data),
-        "{{LANGUAGES}}": render_languages(data),
+        "{{SECTIONS}}": render_sections(data),
         "{{UPDATED}}": datetime.date.today().strftime("%B %Y"),
     }
     output = CV_TEMPLATE_PATH.read_text()
     for placeholder, tex in replacements.items():
-        if not tex.strip() and placeholder not in ("{{NAME}}", "{{UPDATED}}"):
-            # Empty section: drop its heading (and any wrapping list) too.
-            output = re.sub(
-                r"\\section\*\{[^}]*\}\n(?:\\begin\{cvlist\}\n)?" + re.escape(placeholder)
-                + r"\n(?:\\end\{cvlist\}\n)?", "", output)
         output = output.replace(placeholder, tex)
 
     with tempfile.TemporaryDirectory() as tmpdir:

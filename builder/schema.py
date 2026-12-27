@@ -6,7 +6,8 @@ name is an error. A spec is either a string or a dict:
 
   str, text, name, int, bool, url, date, dates, years, term, apa, any
   key:<pool>          a key of a pool (authors, venues, courses,
-                      institutions, papers, positions, coursework_groups)
+                      institutions, papers, positions, coursework_groups,
+                      home_sections, page_sections, pdf_sections)
   enum:a,b,c          one of the listed words
   list:<spec>         a list whose items match <spec>
   record:<name>       a record defined under `records:`
@@ -17,10 +18,13 @@ name is an error. A spec is either a string or a dict:
 
 `name` is plain text (no markdown link), `text` may carry markdown.
 """
+import difflib
 import re
 import sys
 
 import yaml
+
+from .build_config import CV_SECTIONS, HOME_SECTIONS, PDF_ONLY
 
 PATTERNS = {
     "date": r"^\d{4}(-\d{2}(-\d{2}([ T]\d{2}:\d{2}(:\d{2})?)?)?)?$",
@@ -41,7 +45,11 @@ def _pools(data):
     positions = set()
     for sec in ("education", "experience", "research", "teaching"):
         positions |= {e.get("id") for e in (data.get(sec) or {}).get(sec) or []}
+    texts = set((data.get("bio") or {}).get("texts") or {})
     return {
+        "home_sections": set(HOME_SECTIONS) | texts,
+        "page_sections": set(CV_SECTIONS) - PDF_ONLY | texts,
+        "pdf_sections": set(CV_SECTIONS) | texts,
         "authors": keys("authors", "authors"),
         "venues": keys("venues", "venues"),
         "courses": keys("courses", "courses"),
@@ -109,7 +117,8 @@ class Validator:
         if spec.startswith("key:"):
             pool = spec[4:]
             if not isinstance(value, str) or value not in self.pools[pool]:
-                raise Invalid(f"{where}: {value!r} is not a key in {pool}")
+                near = difflib.get_close_matches(str(value), [k for k in self.pools[pool] if k], 1)
+                raise Invalid(f"{where}: {value!r} is not a key in {pool}" + (f"; the closest is {near[0]!r}" if near else ""))
             return
         if spec.startswith("enum:"):
             if not isinstance(value, str) or value not in spec[5:].split(","):

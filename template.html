@@ -101,8 +101,10 @@
                             <h2>Blog Posts</h2>
                             <a class="rss-badge" href="/feed.xml" target="_blank" rel="noopener noreferrer" title="Subscribe via RSS" aria-label="Subscribe via RSS"><i class="fas fa-rss"></i> RSS</a>
                         </div>
-                        {{BLOG_CONTROLS}}
+                        <div class="blog-bar">{{BLOG_VIEWS}}<span id="blog-count" class="blog-count"></span>{{BLOG_CONTROLS}}</div>
                         <ul id="blog-posts" class="blog-list">{{ALL_BLOGS}}</ul>
+                        <div id="blog-topics" hidden>{{BLOG_TOPICS}}</div>
+                        <div id="blog-years" hidden>{{BLOG_YEARS}}</div>
                     </div>
 
                     {{BLOGS_OPEN_SOURCE}}
@@ -114,40 +116,7 @@
                 <section id="cv" class="page-section" aria-label="Curriculum Vitae" tabindex="-1">
                     {{CV_PRINT_HEADER}}
                     <p class="see-all-link"><a href="cv.pdf" class="nav-link-inline" target="_blank" rel="noopener noreferrer">see full CV (PDF) &rarr;</a></p>
-                    <div class="content-section">
-                        <h2>Research Experience</h2>
-                        <div id="experience-list">{{EXPERIENCE}}</div>
-                    </div>
-
-                    <div class="content-section">
-                        <h2>Publications</h2>
-                        <div id="resume-papers" class="publications-grid">{{RESUME_PAPERS}}</div>
-                    </div>
-
-                    <div class="content-section">
-                        <h2>Education</h2>
-                        <div id="education-list">{{EDUCATION}}</div>
-                    </div>
-
-                    <div class="content-section">
-                        <h2>Selected Graduate Coursework</h2>
-                        <div id="coursework-list">{{COURSEWORK}}</div>
-                    </div>
-
-                    <div class="content-section">
-                        <h2>Undergraduate Research Experience</h2>
-                        <div id="research-list">{{RESEARCH}}</div>
-                    </div>
-
-                    <div class="content-section">
-                        <h2>Teaching Experience</h2>
-                        <div id="teaching-list">{{TEACHING}}</div>
-                    </div>
-
-                    <div class="content-section">
-                        <h2>Honors and Scholarships</h2>
-                        <div id="honors-list">{{HONORS}}</div>
-                    </div>
+                    {{CV_SECTIONS}}
                 </section>
 
                 <!-- Timeline Page (reached only via News links - no nav entry) -->
