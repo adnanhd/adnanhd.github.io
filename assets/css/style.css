@@ -844,7 +844,9 @@ a:hover {
     position: relative;
     max-width: 920px;
     margin: 8px auto 48px;
-    --rail-gap: 36px;
+    /* rail to card: the month labels, then the tracks of the Z arms */
+    --left-gap: calc(50px + 6px * var(--left-tracks, 0));
+    --right-gap: calc(44px + 6px * var(--right-tracks, 0));
     --lane-gap: 8px;
     /* --n-left, --n-right, --n-total, --total-recip are set inline by
        the build (from the greedy-lane assignment). All lanes - LEFT
@@ -858,7 +860,7 @@ a:hover {
     --n-total: 2;
     --total-recip: 0.5;
     --lane-w: calc(
-        (100% - 2 * var(--rail-gap) - (var(--n-total) - 2) * var(--lane-gap))
+        (100% - var(--left-gap) - var(--right-gap) - (var(--n-total) - 2) * var(--lane-gap))
         * var(--total-recip)
     );
     --left-side-w: calc(
@@ -867,7 +869,7 @@ a:hover {
     --right-side-w: calc(
         var(--n-right) * var(--lane-w) + (var(--n-right) - 1) * var(--lane-gap)
     );
-    --rail-x: calc(var(--left-side-w) + var(--rail-gap));
+    --rail-x: calc(var(--left-side-w) + var(--left-gap));
 }
 
 .timeline::before {
@@ -887,19 +889,17 @@ a:hover {
    in Python as fractions of each band's height. */
 .timeline-month-label {
     position: absolute;
-    left: calc(var(--rail-x) - 34px);
-    width: 26px;
-    text-align: right;
+    /* level with the month's dots; an arm breaks off on either side of it */
+    right: calc(100% - var(--rail-x) + 11px);
+    padding: 0 2px;
+    line-height: 1.2;
     transform: translateY(-50%);
+    background: var(--bg-primary);
     font-size: 0.58em;
     color: var(--text-muted);
     letter-spacing: 0.03em;
     pointer-events: none;
-    z-index: 0;
-}
-
-.timeline-month-label.is-crossed {
-    visibility: hidden;
+    z-index: 1;
 }
 
 .timeline-month-tick {
@@ -982,14 +982,14 @@ a:hover {
 .timeline-left {
     --card-w: calc((var(--left-side-w) - (var(--lanes) - 1) * var(--lane-gap)) * var(--lane-recip));
     width: var(--card-w);
-    right: calc(100% - var(--rail-x) + var(--rail-gap) + var(--lane) * (var(--card-w) + var(--lane-gap)));
+    right: calc(100% - var(--rail-x) + var(--left-gap) + var(--lane) * (var(--card-w) + var(--lane-gap)));
     left: auto;
 }
 
 .timeline-right {
     --card-w: calc((var(--right-side-w) - (var(--lanes) - 1) * var(--lane-gap)) * var(--lane-recip));
     width: var(--card-w);
-    left: calc(var(--rail-x) + var(--rail-gap) + var(--lane) * (var(--card-w) + var(--lane-gap)));
+    left: calc(var(--rail-x) + var(--right-gap) + var(--lane) * (var(--card-w) + var(--lane-gap)));
     right: auto;
 }
 
@@ -1039,11 +1039,11 @@ a:hover {
 }
 .rail-marker-right::before {
     left: calc(var(--rail-x) + 7px);
-    width: calc((var(--rail-gap) - 7px) + var(--lane-ratio) * (var(--right-side-w) + var(--lane-gap)));
+    width: calc((var(--right-gap) - 7px) + var(--lane-ratio) * (var(--right-side-w) + var(--lane-gap)));
 }
 .rail-marker-left::before {
     right: calc(100% - var(--rail-x) + 7px);
-    width: calc((var(--rail-gap) - 7px) + var(--lane-ratio) * (var(--left-side-w) + var(--lane-gap)));
+    width: calc((var(--left-gap) - 7px) + var(--lane-ratio) * (var(--left-side-w) + var(--lane-gap)));
 }
 /* Period cards (a position, a degree) are drawn on the rail as their
    coloured bar, so the marker drops its dot - which would read as a point
@@ -1052,7 +1052,7 @@ a:hover {
 .rail-marker-span.rail-marker-right::before {
     top: var(--arm-y, 24px);
     left: calc(var(--rail-x) + var(--bar-off, 14px));
-    width: calc((var(--rail-gap) - var(--bar-off, 14px))
+    width: calc((var(--right-gap) - var(--bar-off, 14px))
                 + var(--lane-ratio) * (var(--right-side-w) + var(--lane-gap)));
     background: var(--dot-color, var(--border-color));
 }
@@ -1162,7 +1162,7 @@ a:hover {
 }
 
 /* Publication cards wear their position's colour on the left edge. */
-.timeline-publication[data-pos] {
+.timeline-item.timeline-publication[data-pos] {
     border-left: 2px solid var(--dot-color, var(--accent-color));
 }
 .timeline-item.pos-hot {
@@ -5146,7 +5146,7 @@ html {
 }
 .timeline-menu-list label { display: block; cursor: pointer; }
 .timeline-menu-list label:has(input:disabled) { opacity: 0.45; cursor: default; }
-.timeline-item[hidden], .tl-posbar[hidden] { display: none !important; }
+.timeline-item[hidden], .rail-marker[hidden], .tl-posbar[hidden] { display: none !important; }
 
 /* A paper card of the timeline: date and venue with badges, title, authors, lab. */
 .timeline-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -5229,12 +5229,14 @@ html {
 
 /* Z arm: the dot stays on its date, the card sits --dz lower; the arm runs
    out from the dot, drops half way to the card, then runs on to it. */
+.rail-marker-z { --zx: calc(36px + 6px * var(--track, 0)); }   /* rail to the climb */
+.rail-marker-z.rail-marker-left { --zx: calc(42px + 6px * var(--track, 0)); }
 .rail-marker-z::after { top: calc(18px - var(--dz)); }
 .rail-z {
     position: absolute;
     top: calc(24px - var(--dz));
     height: var(--dz);
-    width: calc(var(--rail-gap) - 13px);
+    width: calc(var(--zx) - 9px);
     border-top: 2px solid var(--dot-color);
     box-sizing: content-box;
     pointer-events: none;
@@ -5242,14 +5244,22 @@ html {
 .rail-marker-right .rail-z { left: calc(var(--rail-x) + 7px); border-right: 2px solid var(--dot-color); }
 .rail-marker-left .rail-z { right: calc(100% - var(--rail-x) + 7px); border-left: 2px solid var(--dot-color); }
 .rail-marker-z.rail-marker-right::before {
-    left: calc(var(--rail-x) + var(--rail-gap) - 6px);
-    width: calc(6px + var(--lane-ratio) * (var(--right-side-w) + var(--lane-gap)));
+    left: calc(var(--rail-x) + var(--zx) - 2px);
+    width: calc(var(--right-gap) - var(--zx) + 2px + var(--lane-ratio) * (var(--right-side-w) + var(--lane-gap)));
 }
 .rail-marker-z.rail-marker-left::before {
-    right: calc(100% - var(--rail-x) + var(--rail-gap) - 6px);
-    width: calc(6px + var(--lane-ratio) * (var(--left-side-w) + var(--lane-gap)));
+    right: calc(100% - var(--rail-x) + var(--zx) - 2px);
+    width: calc(var(--left-gap) - var(--zx) + 2px + var(--lane-ratio) * (var(--left-side-w) + var(--lane-gap)));
 }
 .rail-marker-z .rail-dot-hit { top: calc(11px - var(--dz)); }
+.rail-marker-z::before { box-shadow: none; }   /* its halo would cut the climb */
+/* A card moved above its date: the arm climbs from the dot to the card. */
+.rail-marker-zup .rail-z {
+    top: 24px;
+    height: calc(-1 * var(--dz));
+    border-top: 0;
+    border-bottom: 2px solid var(--dot-color);
+}
 
 /* Every arm, on either side, takes the colour of its dot. */
 .rail-marker::before { background: var(--dot-color, var(--border-color)); }

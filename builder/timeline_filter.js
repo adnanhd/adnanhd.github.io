@@ -19,6 +19,8 @@
     const pos = new Set();
     cards.forEach((c) => {
       c.hidden = !keeps(c, conf, lab);
+      const dot = c.nextElementSibling;              // the card's dot and arm
+      if (dot && dot.classList.contains("rail-marker")) dot.hidden = c.hidden;
       if (!c.hidden && c.dataset.pos) pos.add(c.dataset.pos);
     });
     bars.forEach((b) => { b.hidden = (conf.length || lab.length) && !pos.has(b.dataset.pos); });

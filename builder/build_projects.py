@@ -601,7 +601,7 @@ def generate_project_pages(data, motion=""):
         # then where and when it appeared; the links follow.
         meta = (f'<div class="paper-authors">{_authors_html(p.get("author_list") or [])}</div>'
                 f'<div class="paper-venue">'
-                + " &middot; ".join(x for x in [where, None if submitted else esc(p.get("city") or ""), esc(format_date(p.get("date", "")))] if x)
+                + " &middot; ".join(x for x in [where, None if submitted else esc(p.get("city") or ""), esc(format_date(p.get("date", ""), day=False))] if x)
                 + '</div>' + _lab_html(p, positions, tones))
         slug = p["id"]
         folder = "local" if p.get("local") else "projects"
