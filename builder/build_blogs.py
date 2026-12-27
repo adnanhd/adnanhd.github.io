@@ -310,7 +310,7 @@ def build_blog(spec):
     json_ld = json.dumps(ld, indent=2, ensure_ascii=False)
 
     from .build_projects import PLAIN_TOP, PLAIN_BOTTOM
-    from .build_utils import versioned
+    from .build_utils import drop_index_html, versioned
     page = BLOG_SHELL.format(
         title=spec.title, title_attr=escape(spec.title),
         description_attr=escape(spec.description), meta=spec.meta, body=body,
@@ -320,7 +320,7 @@ def build_blog(spec):
         top=PLAIN_TOP, bottom=PLAIN_BOTTOM.format(name=AUTHOR, js=versioned("assets/js/data.js", BASE_DIR)),
     )
     page = _normalize_punctuation(page)
-    (out_dir / "index.html").write_text(page)
+    (out_dir / "index.html").write_text(drop_index_html(page))
     print(f"Built blogs/{spec.slug}/index.html ({len(page):,} bytes)")
 
 
