@@ -12,6 +12,14 @@ function initTimelineFilter() {
   views.forEach((v) => {
     v.hidden = (v.getAttribute("data-filter") || "") !== want;
   });
+  // The Lab menu opens the rail of the lab it names.
+  document.querySelectorAll(".timeline-lab").forEach((s) => {
+    s.addEventListener("change", () => {
+      const url = new URL("index.html", window.location.href);
+      if (s.value) url.searchParams.set("filter", s.value);
+      window.location.href = url.href;
+    });
+  });
 }
 
 function initTheme() {
@@ -43,34 +51,174 @@ function initCategoryToggles() {
   });
 }
 
+// The Copy button of a paper page's BibTeX block.
+function initBibtexCopy() {
+  document.querySelectorAll(".bibtex-copy").forEach((button) => {
+    button.addEventListener("click", () => {
+      const record = button.closest(".bibtex-block").querySelector("code").textContent;
+      navigator.clipboard.writeText(record).then(() => {
+        button.classList.add("copied");
+        setTimeout(() => { button.classList.remove("copied"); }, 1500);
+      });
+    });
+  });
+}
+
 function initImageLightbox() {
   var overlay = document.createElement("div");
   overlay.className = "lightbox-overlay";
-  overlay.innerHTML = '<figure class="lightbox-figure"><img class="lightbox-img" />' +
+  overlay.innerHTML = '<button type="button" class="lightbox-close" aria-label="Close">&times;</button>' +
+    '<figure class="lightbox-figure"><img class="lightbox-img" alt="" />' +
     '<figcaption class="lightbox-caption"></figcaption></figure>';
   document.body.appendChild(overlay);
 
   var lbImg = overlay.querySelector(".lightbox-img");
   var lbCap = overlay.querySelector(".lightbox-caption");
+  var lbClose = overlay.querySelector(".lightbox-close");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var source = null, running = [], opened = 0;
+
+  // A caption holds TeX between \( and \); MathJax is fetched on first need
+  // and typesets the caption when it arrives.
+  function setCaption(text) {
+    var ready = window.MathJax && MathJax.typesetPromise;
+    if (ready) MathJax.typesetClear([lbCap]);
+    lbCap.textContent = text;
+    if (text.indexOf("\\(") < 0) return;
+    if (ready) {
+      MathJax.typesetPromise([lbCap]);
+    } else if (!document.querySelector('script[src*="mathjax"]')) {
+      var tag = document.createElement("script");
+      tag.async = true;
+      tag.src = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js";
+      document.head.appendChild(tag);
+    }
+  }
+
+  // The transform that lays the enlarged image over its thumbnail.
+  function overThumb() {
+    var a = source.getBoundingClientRect(), b = lbImg.getBoundingClientRect();
+    if (!a.width || !b.width) return "scale(0.9)";
+    return "translate(" + (a.left + a.width / 2 - b.left - b.width / 2) + "px, " +
+      (a.top + a.height / 2 - b.top - b.height / 2) + "px) scale(" + (a.width / b.width) + ")";
+  }
+
+  // The image grows from its thumbnail while the backdrop, caption and close
+  // button fade in; `back` plays the same in reverse.
+  function play(back) {
+    if (!lbImg.animate) return [];
+    var timing = { duration: reduce.matches ? 0 : 280, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+                   direction: back ? "reverse" : "normal", fill: "forwards" };
+    var fade = [{ opacity: 0 }, { opacity: 1 }];
+    return [
+      lbImg.animate([{ transform: overThumb() }, { transform: "none" }], timing),
+      overlay.animate([{ backgroundColor: "rgba(0, 0, 0, 0)" }, { backgroundColor: "rgba(0, 0, 0, 0.9)" }], timing),
+      lbCap.animate(fade, timing),
+      lbClose.animate(fade, timing)
+    ];
+  }
+
+  function stop() {
+    running.forEach(function (a) { a.cancel(); });
+    running = [];
+  }
+
+  function hide() {
+    overlay.classList.remove("active", "table-mode");
+    stop();
+  }
+
+  function open(img) {
+    var ticket = ++opened;
+    stop();
+    overlay.classList.remove("table-mode");
+    source = img;
+    lbImg.src = img.dataset.full || img.currentSrc || img.src;
+    lbImg.alt = img.alt;
+    setCaption(img.dataset.caption || img.alt);
+    function show() {
+      if (ticket !== opened) return;
+      overlay.classList.add("active");
+      running = play(false);
+    }
+    if (lbImg.complete && lbImg.naturalWidth) show();
+    else lbImg.addEventListener("load", show, { once: true });
+  }
+
+  function close() {
+    opened++;
+    if (!overlay.classList.contains("active")) return;
+    if (overlay.classList.contains("table-mode")) { hide(); return; }
+    stop();
+    running = play(true);
+    if (running.length) running[0].onfinish = hide;
+    else hide();
+  }
 
   // Publication figures (card layout, plain home list, project pages);
   // the caption is the paper's own figure caption, else its title.
   document.querySelectorAll(".publication-image img, .plain-pub-thumb img, .project-image").forEach(function (img) {
     img.style.cursor = "zoom-in";
-    img.addEventListener("click", function () {
-      lbImg.src = img.src;
-      lbImg.alt = img.alt;
-      lbCap.textContent = img.dataset.caption || img.alt;
-      overlay.classList.add("active");
-    });
+    img.addEventListener("click", function () { open(img); });
+    // a thumbnail is too small for a mark in its corner
+    if (!img.matches(".project-image")) return;
+    var frame = document.createElement("span");
+    frame.className = "callout-frame";
+    img.replaceWith(frame);
+    frame.appendChild(img);
+    frame.appendChild(corner("Enlarge the figure", function () { open(img); }));
   });
 
-  overlay.addEventListener("click", function () {
-    overlay.classList.remove("active");
+  // The mark in the corner of whatever enlarges, as on the interactive figures.
+  function corner(label, enlarge) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "widget-expand";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      enlarge();
+    });
+    return button;
+  }
+
+  // A captioned table opens in the same overlay as a copy of itself: real
+  // text, so it can be selected and copied. A click inside it does not close.
+  var lbTable = document.createElement("div");
+  lbTable.className = "lightbox-table";
+  lbImg.insertAdjacentElement("afterend", lbTable);
+  lbTable.addEventListener("click", function (e) { e.stopPropagation(); });
+
+  function openTable(box) {
+    opened++;
+    stop();
+    var copy = box.querySelector("table").cloneNode(true);
+    var cap = copy.querySelector("caption");
+    if (window.MathJax && MathJax.typesetClear) MathJax.typesetClear([lbCap]);
+    lbCap.textContent = "";
+    if (cap) {
+      while (cap.firstChild) lbCap.appendChild(cap.firstChild);
+      cap.remove();
+    }
+    lbTable.replaceChildren(copy);
+    overlay.classList.add("active", "table-mode");
+  }
+
+  // A drag that selects text in the table is not a click to open it.
+  document.querySelectorAll(".blog-table[id]").forEach(function (box) {
+    box.style.cursor = "zoom-in";
+    box.addEventListener("click", function () {
+      if (!String(window.getSelection())) openTable(box);
+    });
+    box.appendChild(corner("Enlarge the table", function () { openTable(box); }));
   });
+
+  overlay.addEventListener("click", close);
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") overlay.classList.remove("active");
+    if (e.key === "Escape") close();
   });
 }
 
@@ -146,203 +294,90 @@ function initTimelineAnchors() {
 }
 
 function initBlogFilter() {
+  // One plain box filters the rows of every view: a post stays when each
+  // word is in its title, summary or tags, or pagefind finds it in the text.
+  // A #tag puts the tag in the box.
   const search = document.getElementById("blog-search");
-  const tagBox = document.getElementById("tag-search");
-  const chips = document.querySelectorAll(".blog-filter");
-  const list = document.getElementById("blog-posts");
-  const items = [...document.querySelectorAll("#blog-posts .blog-item")];
-  if (!items.length) return;
-  const active = new Set();
-  let ranked = null;          // urls in relevance order, or null for "no query"
-  let excerpts = {};          // url -> the matched passage, already marked up
-
-  // Say so in plain words when a query or a tag leaves nothing.
-  function note() {
-    let box = document.getElementById("blog-empty");
-    if (!box) {
-      box = document.createElement("p");
-      box.id = "blog-empty";
-      box.className = "blog-empty";
-      list.parentElement.insertBefore(box, list.nextSibling);
-    }
-    const left = items.filter((i) => i.style.display !== "none").length;
-    const q = ((search && search.value) || "").trim();
-    const tags = [...active].join(", ");
-    box.hidden = left > 0;
-    box.textContent = q
-      ? 'No results for "' + q + '"' + (tags ? " in " + tags : "") + "."
-      : "No posts tagged " + tags + ".";
-  }
-
-  // pagefind reports "/blogs/foo/", the listing links "../blogs/foo/index.html"
-  // and the site may sit under a subpath, so compare the tail of the path.
-  const norm = (u) => {
-    const path = new URL(u, window.location.href).pathname
-      .replace(/index\.html$/, "").replace(/\/$/, "");
-    return path.split("/").slice(-2).join("/");
-  };
-
-  const tagged = (item) => {
-    const tags = " " + (item.getAttribute("data-tags") || "") + " ";
-    return !active.size ||
-      [...active].some((t) => tags.indexOf(" " + t + " ") !== -1);
-  };
-
-  function render() {
-    items.forEach((item) => {
-      const href = norm(item.querySelector(".blog-link").getAttribute("href"));
-      const hit = !ranked || ranked.indexOf(href) !== -1;
-      item.style.display = hit && tagged(item) ? "" : "none";
-      // show the passage that matched, with the words marked
-      let ex = item.querySelector(".blog-excerpt");
-      if (hit && excerpts[href]) {
-        if (!ex) {
-          ex = document.createElement("p");
-          ex.className = "blog-excerpt";
-          item.appendChild(ex);
-        }
-        ex.innerHTML = "..." + excerpts[href] + "...";
-      } else if (ex) {
-        ex.remove();
-      }
-    });
-    note();
-    if (ranked) {
-      // pagefind hands back the best match first, so follow its order
-      ranked.forEach((href) => {
-        const row = items.find(
-          (i) => norm(i.querySelector(".blog-link").getAttribute("href")) === href);
-        if (row) list.appendChild(row);
-      });
-    } else {
-      items.forEach((i) => list.appendChild(i));   // back to date order
-    }
-  }
-
-  // The full text lives in the pagefind index next to the posts; until it
-  // loads (or if it is missing) the row's own title/summary/tags answer.
+  const items = [...document.querySelectorAll(".blog-item")];
+  if (!search || !items.length) return;
+  const count = document.getElementById("blog-count");
+  document.querySelectorAll("ul.blog-list").forEach((ul) =>
+    [...ul.children].forEach((li, k) => { li._order = k; }));
+  const norm = (u) => new URL(u, window.location.href).pathname
+    .replace(/index\.html$/, "").replace(/\/$/, "").split("/").slice(-2).join("/");
   let lib = null, tried = false;
   async function index() {
     if (lib || tried) return lib;
     tried = true;
     try {
-      // resolve against the page, not against this script's own folder
       const root = document.documentElement.getAttribute("data-root") || "";
-      const url = new URL(root + "pagefind/pagefind.js", document.baseURI).href;
-      lib = await import(url);
-      await lib.options({ excerptLength: 40 });
-    } catch (e) {
-      lib = null;
-    }
+      lib = await import(new URL(root + "pagefind/pagefind.js", document.baseURI).href);
+    } catch (e) { lib = null; }
     return lib;
   }
-
-  function fallback(q) {
-    const terms = q.split(/\s+/);
-    return items
-      .filter((i) => terms.every(
-        (t) => (i.getAttribute("data-head") || "").indexOf(t) !== -1))
-      .map((i) => norm(i.querySelector(".blog-link").getAttribute("href")));
-  }
-
-  let timer = null;
   async function apply() {
-    const q = ((search && search.value) || "").trim().toLowerCase();
-    if (!q) {
-      ranked = null;
-      excerpts = {};
-      render();
-      return;
+    const q = search.value.trim().toLowerCase();
+    let found = new Set();
+    if (q && !q.startsWith("#")) {
+      const pf = await index();
+      if (pf) {
+        const res = await pf.search(q);
+        (await Promise.all(res.results.map((r) => r.data()))).forEach((d) => found.add(norm(d.url)));
+      }
     }
-    const pf = await index();
-    if (!pf) {
-      ranked = fallback(q);
-      excerpts = {};
-      render();
-      return;
-    }
-    const res = await pf.search(q);
-    // ten is plenty on screen, and each one carries the passage it matched
-    const data = await Promise.all(res.results.slice(0, 10).map((r) => r.data()));
-    ranked = data.map((d) => norm(d.url));
-    excerpts = {};
-    data.forEach((d) => { excerpts[norm(d.url)] = d.excerpt; });
-    render();
-  }
-
-  function queue() {
-    clearTimeout(timer);
-    timer = setTimeout(apply, 120);
-  }
-
-  // Tags are addressable and stack: ?tab=blogs&tags=optimization,papers
-  function sync(writeUrl) {
-    const row = document.querySelector(".tag-chips");
-    chips.forEach((c) =>
-      c.classList.toggle("active", active.has(c.getAttribute("data-tag"))),
-    );
-    // chosen tags move to the front, so they stay visible on the one row
-    if (row) {
-      [...chips]
-        .filter((c) => active.has(c.getAttribute("data-tag")))
-        .forEach((c) => row.insertBefore(c, row.firstChild));
-      [...chips]
-        .filter((c) => !active.has(c.getAttribute("data-tag")))
-        .sort((a, b) => a.textContent.localeCompare(b.textContent))
-        .forEach((c) => row.appendChild(c));
-    }
-    render();
-    if (writeUrl) {
-      const picked = [...active].join(",");
-      history.replaceState(null, "",
-        (picked ? "?tags=" + picked : window.location.pathname) + window.location.hash);
-    }
-  }
-
-  function toggle(tag) {
-    if (!tag) return;
-    if (active.has(tag)) active.delete(tag);
-    else active.add(tag);
-    sync(true);
-  }
-
-  if (search) search.addEventListener("input", queue);
-
-  // The tag row is long, so it has its own box: typing narrows the chips,
-  // and a selected chip always stays on screen.
-  if (tagBox) {
-    tagBox.addEventListener("input", () => {
-      const t = tagBox.value.trim().toLowerCase();
-      chips.forEach((c) => {
-        const tag = c.getAttribute("data-tag") || "";
-        c.hidden = t && !active.has(tag) && tag.indexOf(t) === -1;
-      });
+    const terms = q.split(/\s+/).filter(Boolean);
+    items.forEach((i) => {
+      const head = (i.getAttribute("data-head") || "") + " " +
+        (i.getAttribute("data-tags") || "").split(" ").map((t) => "#" + t).join(" ");
+      const hit = !q || terms.every((t) => head.indexOf(t) !== -1) ||
+        found.has(norm(i.querySelector(".blog-link").getAttribute("href")));
+      i.hidden = !hit;
+      i._rank = !q ? 0 : terms.every((t) => head.indexOf(t) !== -1) ? 1 : 2;
+    });
+    // within each list, rows that match by title or tag come first, rows
+    // found only in the text after them; with no query, date order again
+    document.querySelectorAll("ul.blog-list").forEach((ul) => {
+      [...ul.children].sort((a, b) => (a._rank - b._rank) || (a._order - b._order))
+        .forEach((li) => ul.appendChild(li));
+    });
+    const shown = new Set([...document.querySelectorAll("#blog-posts .blog-item:not([hidden])")]
+      .map((i) => i.querySelector(".blog-link").getAttribute("href"))).size;
+    count.textContent = !q ? "" : shown ? shown + (shown === 1 ? " post" : " posts") : "No posts match";
+    // a title whose rows are all hidden goes too
+    document.querySelectorAll(".blog-group").forEach((h) => {
+      let n = h.nextElementSibling, any = false;
+      while (n && !n.matches(".blog-group")) {
+        if (n.querySelector(".blog-item:not([hidden])")) any = true;
+        n = n.nextElementSibling;
+      }
+      if (h.tagName === "H3") {
+        n = h.nextElementSibling;
+        while (n && !(n.matches(".blog-group") && n.tagName === "H3")) {
+          if (n.querySelector && n.querySelector(".blog-item:not([hidden])")) any = true;
+          n = n.nextElementSibling;
+        }
+      }
+      h.hidden = !any;
     });
   }
-
-  const more = document.querySelector(".tags-toggle");
-  if (more) {
-    more.addEventListener("click", () => {
-      const row = document.querySelector(".tag-chips");
-      const open = row.classList.toggle("expanded");
-      more.setAttribute("aria-expanded", open ? "true" : "false");
-      more.textContent = open ? "less" : "more";
-    });
+  let timer = null;
+  // The query lives in the address (?q=), so it survives a jump and a reload.
+  function keep() {
+    const u = new URL(window.location.href);
+    if (search.value.trim()) u.searchParams.set("q", search.value.trim());
+    else u.searchParams.delete("q");
+    history.replaceState(null, "", u.pathname + u.search + u.hash);
   }
-
-  chips.forEach((c) =>
-    c.addEventListener("click", () => toggle(c.getAttribute("data-tag"))),
-  );
-  document.querySelectorAll("#blog-posts .blog-tag-inline").forEach((a) =>
+  search.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { keep(); apply(); }, 120); });
+  const q0 = new URLSearchParams(window.location.search).get("q");
+  if (q0) { search.value = q0; apply(); }
+  document.querySelectorAll(".blog-tag-inline").forEach((a) =>
     a.addEventListener("click", (ev) => {
       ev.preventDefault();
-      toggle(a.getAttribute("data-tag"));
-    }),
-  );
-
-  (new URLSearchParams(window.location.search).get("tags") || "")
-    .split(",").filter(Boolean).forEach((t) => active.add(t));
-  sync(false);
+      search.value = "#" + a.getAttribute("data-tag");
+      keep();
+      apply();
+    }));
 }
 
 function initLinkableBoxes() {
@@ -547,6 +582,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initTimelineFilter();
   initCategoryToggles();
   initImageLightbox();
+  initBibtexCopy();
   initLinkableHeaders();
   initTimelinePosHover();
   initTimelineAnchors();
@@ -557,25 +593,26 @@ document.addEventListener("DOMContentLoaded", () => {
   initAppointment();
 });
 
-
-// In-page links (#resume-papers, ...) stop with the section's title just
-// under the sticky top bar: each target's scroll margin is the bar's
-// measured height, the title block above the target, and a 12px gap.
-// Measured on load and on resize, so it holds at any zoom or width.
+// Blog list views: List, Topics, Cards; the choice is kept in ?view=.
 (function () {
-    function setAnchorMargins() {
-        const nav = document.querySelector(".main-nav");
-        const navH = nav ? nav.getBoundingClientRect().height : 0;
-        document.querySelectorAll(".content-section > h2 + [id]").forEach(function (target) {
-            const title = target.previousElementSibling;
-            const above = target.getBoundingClientRect().top - title.getBoundingClientRect().top;
-            target.style.scrollMarginTop = (navH + above + 12) + "px";
-        });
-        if (location.hash && document.readyState === "complete") {
-            const el = document.getElementById(location.hash.slice(1));
-            if (el) el.scrollIntoView();
-        }
-    }
-    window.addEventListener("load", setAnchorMargins);
-    window.addEventListener("resize", setAnchorMargins);
+  var nav = document.querySelector(".blog-views");
+  if (!nav) return;
+  var list = document.getElementById("blog-posts"), topics = document.getElementById("blog-topics"),
+      years = document.getElementById("blog-years");
+  function show(v) {
+    list.hidden = v === "topics" || v === "years";
+    topics.hidden = v !== "topics";
+    years.hidden = v !== "years";
+    nav.querySelectorAll("a").forEach(function (a) { a.classList.toggle("active", a.dataset.view === v); });
+  }
+  nav.addEventListener("click", function (ev) {
+    var a = ev.target.closest("a[data-view]");
+    if (!a) return;
+    ev.preventDefault();
+    const u = new URL(location.href);
+    u.searchParams.set("view", a.dataset.view);
+    history.replaceState(null, "", u.pathname + u.search + location.hash);
+    show(a.dataset.view);
+  });
+  show(new URLSearchParams(location.search).get("view") || "list");
 })();

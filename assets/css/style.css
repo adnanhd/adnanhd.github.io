@@ -11,50 +11,86 @@ sub {
     line-height: 0;
 }
 
-/* CSS Variables for Light/Dark Theme */
+/* The palette: one primary and one secondary colour, each in four tones
+   (1 darkest); every colour of the site comes from it. */
 :root {
+    --primary: #0066cc;
+    --primary-1: #003d7a;
+    --primary-2: #0066cc;
+    --primary-3: #4d94db;
+    --primary-4: #99c2eb;
+    --secondary: #027f39;
+    --secondary-1: #01471f;
+    --secondary-2: #027f39;
+    --secondary-3: #3fa66a;
+    --secondary-4: #9fd4b3;
     --bg-primary: #ffffff;
     --bg-secondary: #f8f9fa;
     --text-primary: #1a1a1a;
-    --text-secondary: #4a4a4a;
-    --text-tertiary: #6b6b6b;
-    --text-muted: #999999;
+    --text-secondary: var(--text-primary);
+    --text-tertiary: var(--text-primary);
+    --text-muted: var(--text-primary);
     --border-color: #e0e0e0;
-    --accent-color: #0066cc;
+    --accent-color: var(--primary);
     --hover-bg: #f0f0f0;
-    --link-color: #0066cc;
-    --visited-color: #8b5cf6;
+    --link-color: var(--primary);
+    --visited-color: var(--primary);
+    /* Emphasis in running text is the secondary colour, so it is not
+       taken for a link. */
+    --emphasis-color: var(--secondary);
 }
 
 /* Dark theme via data-attribute (manual override) */
 [data-theme="dark"] {
+    --primary: #6db3ff;
+    --primary-1: #b6d9ff;
+    --primary-2: #6db3ff;
+    --primary-3: #3d8fe0;
+    --primary-4: #1f5fa3;
+    --secondary: #6cc681;
+    --secondary-1: #b5e3c0;
+    --secondary-2: #6cc681;
+    --secondary-3: #3f9f58;
+    --secondary-4: #24673a;
     --bg-primary: #1a1a1a;
     --bg-secondary: #121212;
     --text-primary: #e0e0e0;
-    --text-secondary: #b0b0b0;
-    --text-tertiary: #999;
-    --text-muted: #999;
+    --text-secondary: var(--text-primary);
+    --text-tertiary: var(--text-primary);
+    --text-muted: var(--text-primary);
     --border-color: #333;
-    --accent-color: #6db3ff;
+    --accent-color: var(--primary);
     --hover-bg: #2a2a2a;
-    --link-color: #6db3ff;
-    --visited-color: #a78bfa;
+    --link-color: var(--primary);
+    --visited-color: var(--primary);
+    --emphasis-color: var(--secondary);
 }
 
 /* Dark theme via system preference (when no manual override) */
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
+        --primary: #6db3ff;
+        --primary-1: #b6d9ff;
+        --primary-2: #6db3ff;
+        --primary-3: #3d8fe0;
+        --primary-4: #1f5fa3;
+        --secondary: #6cc681;
+        --secondary-1: #b5e3c0;
+        --secondary-2: #6cc681;
+        --secondary-3: #3f9f58;
+        --secondary-4: #24673a;
         --bg-primary: #1a1a1a;
         --bg-secondary: #121212;
         --text-primary: #e0e0e0;
-        --text-secondary: #b0b0b0;
-        --text-tertiary: #999;
-        --text-muted: #999;
+        --text-secondary: var(--text-primary);
+        --text-tertiary: var(--text-primary);
+        --text-muted: var(--text-primary);
         --border-color: #333;
-        --accent-color: #6db3ff;
+        --accent-color: var(--primary);
         --hover-bg: #2a2a2a;
-        --link-color: #6db3ff;
-        --visited-color: #a78bfa;
+        --link-color: var(--primary);
+        --visited-color: var(--primary);
+        --emphasis-color: var(--secondary);
     }
 }
 
@@ -276,7 +312,7 @@ a:hover {
 .main-content {
     flex: 1;
     min-width: 0;
-    max-width: 1180px;
+    max-width: 960px;
     /* Anchored to the sidebar rather than centred in the leftover space:
        centring makes the column drift on every zoom step. */
     margin: 0;
@@ -291,10 +327,7 @@ a:hover {
     align-items: center;
     padding: 28px 56px;
     border-bottom: 1px solid var(--border-color);
-    position: sticky;
-    top: 0;
     background-color: var(--bg-primary);
-    z-index: 100;
 }
 
 .nav-links {
@@ -350,11 +383,11 @@ a:hover {
 }
 
 .theme-toggle .fa-sun {
-    color: #fbbf24;
+    color: var(--text-primary);
 }
 
 .theme-toggle .fa-moon {
-    color: #60a5fa;
+    color: var(--primary);
 }
 
 /* Light theme - show moon on right, hide sun */
@@ -730,8 +763,10 @@ a:hover {
     font-size: 1em;
 }
 
+/* Date in a fixed column; a wrapped line starts under the text. */
 .news-row {
-    display: block;
+    display: grid;
+    grid-template-columns: 5.4em 1fr;
     color: inherit;
     text-decoration: none;
     padding: 2px 6px;
@@ -763,7 +798,7 @@ a:hover {
 }
 
 .news-link {
-    font-weight: 700;
+    font-weight: inherit;
     color: var(--accent-color);
     text-decoration: none;
 }
@@ -807,7 +842,7 @@ a:hover {
    width on the RIGHT. Container height is set inline by the builder. */
 .timeline {
     position: relative;
-    max-width: 1140px;
+    max-width: 920px;
     margin: 8px auto 48px;
     --rail-gap: 36px;
     --lane-gap: 8px;
@@ -1019,7 +1054,7 @@ a:hover {
     left: calc(var(--rail-x) + var(--bar-off, 14px));
     width: calc((var(--rail-gap) - var(--bar-off, 14px))
                 + var(--lane-ratio) * (var(--right-side-w) + var(--lane-gap)));
-    background: color-mix(in srgb, var(--dot-color, var(--border-color)) 45%, transparent);
+    background: var(--dot-color, var(--border-color));
 }
 
 /* Start-of-range marker: small hollow dot exactly at the start date,
@@ -1114,17 +1149,16 @@ a:hover {
    research span, fanned left of the rail, tooltip on hover. */
 .tl-posbar {
     position: absolute;
-    width: 4px;
-    margin-left: -2px;
-    border-radius: 2px;
-    background: color-mix(in srgb, var(--dot-color, var(--accent-color)) 55%, transparent);
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 0;
+    background: var(--dot-color, var(--accent-color));
     z-index: 0;
     cursor: help;
 }
 .tl-posbar:hover,
 .tl-posbar.pos-hot {
     background: var(--dot-color, var(--accent-color));
-    width: 6px;
 }
 
 /* Publication cards wear their position's colour on the left edge. */
@@ -1214,7 +1248,7 @@ a:hover {
     flex-wrap: wrap;
     gap: 8px;
     margin: 0 auto 20px;
-    max-width: 1140px;
+    max-width: 920px;
 }
 .timeline-filter {
     /* links to the pre-built per-filter rails, styled as chips */
@@ -1462,6 +1496,24 @@ a:hover {
 .pub-compact-reference strong {
     color: var(--text-primary);
     font-weight: 600;
+}
+
+/* The paper's line that a citation in a text leads to. */
+.publication-item-compact {
+    scroll-margin-top: 40px;
+}
+.publication-item-compact:target {
+    background: var(--hover-bg);
+}
+
+/* The groups of the CV page's papers. */
+#resume-papers .pub-group {
+    margin: 12px 0 0;
+    font-size: 0.95em;
+    font-style: italic;
+}
+#resume-papers .pub-group:first-child {
+    margin-top: 0;
 }
 
 .publication-item-compact .publication-links {
@@ -1736,9 +1788,9 @@ a:hover {
     text-transform: uppercase;
     letter-spacing: 0.5px;
     vertical-align: middle;
-    color: #b45309;
-    background-color: rgba(217, 119, 6, 0.12);
-    border: 1px solid rgba(217, 119, 6, 0.35);
+    color: var(--secondary);
+    background-color: transparent;
+    border: 1px solid var(--secondary);
 }
 
 /* Blog and Work Items */
@@ -1789,7 +1841,7 @@ a:hover {
     background: color-mix(in srgb, var(--accent-color) 18%, transparent);
 }
 
-.blog-list .blog-link {
+.blog-list .blog-link, .blog-topic .blog-link {
     display: inline;
     color: var(--link-color);
     text-decoration: none;
@@ -1807,7 +1859,7 @@ a:hover {
 .blog-tag-inline:hover {
     color: var(--accent-color);
 }
-.blog-list .blog-link:hover {
+.blog-list .blog-link:hover, .blog-topic .blog-link:hover {
     text-decoration: underline;
 }
 
@@ -2006,21 +2058,20 @@ a:hover {
     color: var(--accent-color);
 }
 
-/* Lightbox overlay for zoomable publication images */
+/* Lightbox for the publication figures. data.js grows the image from its
+   thumbnail and fades the rest, whatever the motion switch says. */
 .lightbox-overlay {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 1000;
-    background: rgba(0, 0, 0, 0.8);
+    background: rgba(0, 0, 0, 0.9);
     align-items: center;
     justify-content: center;
-    cursor: zoom-out;
 }
 
 .lightbox-overlay.active {
     display: flex;
-    animation: lightbox-fade-in 0.2s ease;
 }
 
 .lightbox-img {
@@ -2028,17 +2079,12 @@ a:hover {
     max-height: 90vh;
     border-radius: 8px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-    animation: lightbox-zoom-in 0.25s ease;
 }
 
-@keyframes lightbox-fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-@keyframes lightbox-zoom-in {
-    from { transform: scale(0.85); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
+.lightbox-close {
+    position: fixed;
+    top: 16px;
+    right: 20px;
 }
 
 /* CV on narrow screens (print keeps its own row layout). */
@@ -2065,9 +2111,13 @@ a:hover {
     }
     .resume-logo {
         width: auto;
-        height: auto;
+        height: 28px;
         align-self: flex-start;
         justify-content: flex-start;
+    }
+    .resume-logo img {
+        max-height: 28px;
+        width: auto;
     }
     .resume-logo:empty {
         display: none;
@@ -2657,7 +2707,7 @@ footer {
 
 /* ---- Blog pages (generated from org notes by builder.build_blogs) ---- */
 .blog-page {
-    max-width: 1080px;
+    max-width: 960px;
     margin: 0 auto;
     padding: 48px 20px;
     min-height: 100vh;
@@ -2673,6 +2723,82 @@ footer {
 
 .blog-back:hover {
     color: var(--accent-color);
+}
+
+/* The line that leads back, with the contents of the page at its right end. */
+.page-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.page-contents {
+    position: relative;
+}
+
+.page-contents > summary {
+    display: block;
+    padding: 4px;
+    border-radius: 6px;
+    color: var(--text-tertiary);
+    line-height: 0;
+    cursor: pointer;
+    list-style: none;
+}
+
+.page-contents > summary::-webkit-details-marker {
+    display: none;
+}
+
+.page-contents > summary svg {
+    fill: currentColor;
+}
+
+.page-contents > summary:hover,
+.page-contents[open] > summary {
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+}
+
+.page-contents > nav {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 20;
+    width: max-content;
+    max-width: min(340px, calc(100vw - 32px));
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-primary);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.page-contents > nav a {
+    display: block;
+    padding: 4px 10px;
+    border-radius: 5px;
+    color: var(--text-primary);
+    font-size: 0.9em;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.page-contents > nav a.sub {
+    padding-left: 24px;
+    color: var(--text-secondary);
+}
+
+.page-contents > nav a:hover {
+    background: var(--bg-secondary);
+}
+
+@media print {
+    .page-contents {
+        display: none;
+    }
 }
 
 .blog-page > h1 {
@@ -2720,10 +2846,11 @@ footer {
 
 .blog-body a {
     color: var(--link-color);
+    text-decoration: none;
 }
 
 .blog-body a:hover {
-    color: var(--accent-color);
+    text-decoration: underline;
 }
 
 .blog-body strong {
@@ -2738,11 +2865,23 @@ footer {
     margin: 1.5em auto;
 }
 
+/* the lines of a caption are of one length, with no short last one */
+.blog-body figcaption,
+.blog-body .blog-table caption {
+    text-wrap: balance;
+}
+
 .blog-body figcaption {
     font-size: 0.85em;
     color: var(--text-muted);
     text-align: center;
     margin-top: 0.5em;
+}
+
+/* the text goes on at some distance from the caption */
+.blog-body > figure,
+.blog-body section > figure {
+    margin: 0 0 1.6em;
 }
 
 .blog-body math {
@@ -2976,6 +3115,1002 @@ footer {
     margin-top: 22px;
 }
 
+/* A paper page prints its links under the title line, above the figure. */
+.project-page .blog-meta + .publication-links {
+    margin: -20px 0 28px;
+}
+
+/* A paper's page opens as project pages of papers do: the title, the
+   authors by full name, where it appeared and the links, centred over
+   the body. */
+.paper-page > h1 {
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+.paper-page > .blog-meta {
+    text-align: center;
+}
+
+.paper-authors {
+    color: var(--text-primary);
+    font-size: 1.12em;
+    line-height: 1.6;
+}
+
+.paper-venue {
+    margin-top: 4px;
+}
+
+.paper-page > .publication-links {
+    justify-content: center;
+}
+
+/* A paper page: the lead sits under the links and above the main figure;
+   what the reader must not miss (the main message, formula and result) is in
+   a highlighted block. */
+.project-lead {
+    max-width: 46em;
+    margin: 22px auto 26px;
+    text-align: center;
+    font-size: 1.15em;
+    line-height: 1.6;
+    color: var(--text-primary);
+}
+
+/* The results of a paper as a row of boxes under its lead, each with a link
+   to the part of the page that shows it. */
+.project-highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    margin: 0 0 30px;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+.project-highlights .highlight {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 18px;
+}
+.project-highlights .highlight + .highlight { border-left: 1px solid var(--border-color); }
+.blog-body .project-highlights p { margin: 0 0 8px; color: var(--text-secondary); font-size: 0.88em; line-height: 1.5; }
+.blog-body .project-highlights .highlight-title { color: var(--text-primary); font-size: 1.12em; font-weight: 600; line-height: 1.3; }
+.project-highlights .highlight-title strong { color: var(--emphasis-color); }
+.project-highlights a { margin-top: auto; font-size: 0.85em; text-decoration: none; }
+.project-highlights a::after { content: " \2193"; }
+@media (max-width: 720px) {
+    .project-highlights .highlight + .highlight { border-left: 0; border-top: 1px solid var(--border-color); }
+}
+
+/* A part of a section on a paper page. */
+.blog-body h4 {
+    margin: 1.4em 0 0.4em;
+    color: var(--text-primary);
+    font-size: 1em;
+    font-weight: 600;
+}
+
+/* Emphasis on a paper page: bold is a result the page reports, underline a
+   term it introduces. */
+.blog-body u,
+.project-lead u {
+    text-decoration: underline;
+    text-decoration-color: var(--emphasis-color);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+.blog-body strong,
+.project-lead strong {
+    font-weight: 700;
+}
+
+.blog-body li::marker {
+    color: var(--emphasis-color);
+    font-weight: 700;
+}
+
+/* A project page writes each list marker as text of its item, hung in the
+   margin of the item like a list's own marker. */
+.blog-body .marked {
+    margin-bottom: 16px;
+}
+
+.blog-body .marked > p {
+    margin: 0 0 6px;
+    padding-left: 1.7em;
+    text-indent: -1.7em;
+}
+
+.blog-body .marked > p > .marker {
+    display: inline-block;
+    width: 1.35em;
+    text-indent: 0;
+    color: var(--emphasis-color);
+    font-weight: 700;
+}
+
+/* A highlighted phrase is the point of its paragraph. */
+.blog-body mark,
+.project-lead mark {
+    padding: 0.08em 0.28em;
+    border-radius: 3px;
+    background: rgba(2, 127, 57, 0.16);
+    background: color-mix(in srgb, var(--emphasis-color) 18%, transparent);
+    color: inherit;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+/* The number of a figure or table in its caption, and the links to it. */
+.float-label {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.blog-body a.xref,
+.blog-body .citation a,
+.project-lead .citation a {
+    text-decoration: none;
+}
+
+/* A heading is a link to itself: the link lies over it, and the heading is
+   underlined while the pointer is there, as every clickable title is. */
+.blog-body :is(h2, h3, h4) {
+    position: relative;
+}
+
+.heading-link {
+    position: absolute;
+    inset: 0;
+}
+
+.blog-body :is(h2, h3, h4):has(> .heading-link:hover) {
+    text-decoration: underline;
+}
+
+/* A jump to a heading, equation, figure, table or reference leaves a gap
+   above it. */
+.blog-body [id],
+.project-page [id] {
+    scroll-margin-top: 16px;
+}
+
+/* A side figure of a paper page is set small at the right, and the text
+   after it runs around it. Headings, tables and full figures start below
+   it; a block and a display equation keep to the text's side. */
+@media screen and (min-width: 900px) {
+    .paper-page .project-figure.side {
+        float: right;
+        width: 46%;
+        margin: 6px 0 14px 34px;
+    }
+
+    .paper-page .blog-body > h3,
+    .paper-page .blog-body > .blog-table,
+    .paper-page .blog-body > .project-figure:not(.side),
+    .paper-page .blog-body > .supplemental,
+    .paper-page .blog-body > .bibtex-block {
+        clear: both;
+    }
+
+    .paper-page .blog-body > .project-block,
+    .paper-page .blog-body > p > mjx-container[display="true"],
+    .paper-page .blog-body > .project-block mjx-container[display="true"] {
+        display: flow-root;
+    }
+}
+
+/* Interactive figures (assets/js/widget.js): an SVG drawing with its controls
+   under it. The drawing uses the colours of the page's figures; the dark
+   theme lightens them. */
+:root {
+    --fig-prior: #08519c;
+    --fig-vsj: #c62828;
+    --fig-ker: #7a2b8f;
+    --fig-aux: #6b6b6b;
+    --fig-slack: #b45309;
+    /* the other backward rules, beside blue and red */
+    --fig-r1: #00806b;
+    --fig-r2: #b86e00;
+    --fig-r3: #6a8500;
+    --fig-r4: #7d5a4a;
+    /* six tints that tell regions of a drawing apart, and their strength */
+    --fig-c0: #77aadd;
+    --fig-c1: #ee8866;
+    --fig-c2: #eedd88;
+    --fig-c3: #44bb99;
+    --fig-c4: #ffaabb;
+    --fig-c5: #bbcc33;
+    --fig-tint: 0.5;
+}
+
+[data-theme="dark"] {
+    --fig-prior: #6baed6;
+    --fig-vsj: #ef6f6c;
+    --fig-ker: #c58fd6;
+    --fig-aux: #a0a0a0;
+    --fig-slack: #f0a24a;
+    --fig-r1: #3fbfa6;
+    --fig-r2: #e0a040;
+    --fig-r3: #a9c446;
+    --fig-r4: #c39a88;
+    --fig-tint: 0.3;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --fig-prior: #6baed6;
+        --fig-vsj: #ef6f6c;
+        --fig-ker: #c58fd6;
+        --fig-aux: #a0a0a0;
+        --fig-slack: #f0a24a;
+    --fig-r1: #3fbfa6;
+    --fig-r2: #e0a040;
+    --fig-r3: #a9c446;
+    --fig-r4: #c39a88;
+        --fig-tint: 0.3;
+    }
+}
+
+.widget {
+    padding: 14px 16px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--bg-primary);
+}
+
+/* The static image stands for a figure that no script has drawn. */
+.widget:empty,
+.widget:not(:empty) + .widget-still {
+    display: none;
+}
+
+.widget-still {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+
+.blog-body .widget-svg,
+.widget-svg {
+    display: block;
+    max-width: none;
+    margin: 0;
+    width: 100%;
+    height: auto;
+}
+
+/* The formulas of a drawing, set by MathJax in a layer over it. */
+.widget-stage {
+    position: relative;
+    container-type: inline-size;
+}
+
+.widget-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.widget-tex {
+    position: absolute;
+    white-space: nowrap;
+    line-height: 1;
+    color: var(--text-primary);
+}
+
+.widget-tex > i {
+    display: inline-block;
+}
+
+.widget-tex mjx-container {
+    margin: 0;
+}
+
+.widget-tex.w-note { color: var(--text-tertiary); }
+.widget-tex.w-title,
+.widget-tex.w-strong { font-weight: 600; }
+.widget-tex.w-ker-text { color: var(--fig-ker); }
+
+.widget-svg text {
+    font-family: inherit;
+    font-size: 13px;
+    fill: var(--text-primary);
+}
+
+.widget-svg text.w-math {
+    font-family: "STIX Two Text", "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 16px;
+}
+
+.widget-svg .w-script {
+    font-size: 0.78em;
+}
+
+.widget-svg text.w-note {
+    font-size: 12px;
+    fill: var(--text-tertiary);
+}
+
+.widget-svg text.w-number {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.widget-svg line,
+.widget-svg path,
+.widget-svg ellipse {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.widget-svg .w-ker { stroke: var(--fig-ker); stroke-width: 1.6; }
+.widget-svg .w-prior { stroke: var(--fig-prior); stroke-width: 1.8; }
+.widget-svg .w-faint { opacity: 0.4; }
+.widget-svg .w-vsj { stroke: var(--fig-vsj); stroke-width: 2.1; }
+.widget-svg .w-aux { stroke: var(--fig-aux); stroke-width: 1; stroke-dasharray: 4 3; }
+.widget-svg .w-kept { stroke: var(--fig-aux); stroke-width: 1; stroke-dasharray: 1.2 3.2; }
+.widget-svg .w-ball { stroke: var(--fig-aux); stroke-width: 0.9; }
+.widget-svg .w-bracket { stroke: var(--text-primary); stroke-width: 1.2; }
+.widget-svg .w-dot { fill: var(--text-primary); }
+.widget-svg polygon.w-head { stroke: none; }
+.widget-svg .w-ink { stroke: var(--text-primary); stroke-width: 1.5; }
+.widget-svg polygon.w-ink { fill: var(--text-primary); }
+.widget-svg .w-edge { stroke: var(--text-secondary); stroke-width: 1.1; }
+.widget-svg .w-frame { fill: none; stroke: var(--border-color); }
+.widget-svg .w-box { fill: var(--bg-secondary); stroke: var(--text-secondary); stroke-width: 1; rx: 5px; }
+.widget-svg .w-ring { fill: none; stroke: var(--text-primary); stroke-width: 1.6; }
+.widget-svg .w-fiber { fill: none; stroke: var(--fig-ker); stroke-width: 1.6; stroke-linejoin: round; }
+.widget-svg .w-face { fill: var(--fig-aux); fill-opacity: 0.1; stroke: var(--text-secondary); stroke-width: 0.9; stroke-linejoin: round; }
+.widget-svg .w-face.w-open { fill: transparent; }
+.widget-svg .w-face-lit { fill: var(--fig-ker); fill-opacity: 0.22; stroke: var(--fig-ker); stroke-width: 1.4; }
+.widget-svg .w-c0 { fill: var(--fig-c0); }
+.widget-svg .w-c1 { fill: var(--fig-c1); }
+.widget-svg .w-c2 { fill: var(--fig-c2); }
+.widget-svg .w-c3 { fill: var(--fig-c3); }
+.widget-svg .w-c4 { fill: var(--fig-c4); }
+.widget-svg .w-c5 { fill: var(--fig-c5); }
+.widget-svg .w-tint { fill-opacity: var(--fig-tint); stroke: none; }
+.widget-svg .w-vertex { stroke: var(--text-primary); stroke-width: 1; }
+/* A spot the reader drags. */
+.widget-svg .w-drag { fill: transparent; stroke: none; cursor: grab; touch-action: none; }
+.widget-svg .w-drag:active { cursor: grabbing; }
+.widget-svg .w-turn { touch-action: pan-y; cursor: grab; }
+.widget-svg .w-map { cursor: grab; stroke: none; }
+.widget-svg .w-rim { fill: none; stroke: var(--text-primary); stroke-width: 0.9; stroke-opacity: 0.55; stroke-linejoin: round; }
+.widget-svg .w-post { fill: none; stroke: var(--text-tertiary); stroke-width: 0.8; }
+/* Marks of a chart: axes, grid lines and filled shapes in the same colours;
+   w-soft thins a fill to a tint. */
+.widget-svg .w-axis { stroke: var(--text-tertiary); stroke-width: 1; }
+.widget-svg .w-grid { stroke: var(--border-color); stroke-width: 1; }
+.widget-svg .w-fill-prior { fill: var(--fig-prior); stroke: none; }
+.widget-svg .w-fill-vsj { fill: var(--fig-vsj); stroke: none; }
+.widget-svg .w-fill-ker { fill: var(--fig-ker); stroke: none; }
+.widget-svg .w-fill-aux { fill: var(--fig-aux); stroke: none; }
+.widget-svg .w-soft { fill-opacity: 0.22; }
+.widget-svg .w-halo { stroke: var(--fig-aux); stroke-width: 9; stroke-linecap: round; }
+.widget-svg .w-paper { fill: var(--bg-primary); stroke: none; }
+.widget-svg .w-net { fill: var(--fig-c1); fill-opacity: 0.3; stroke: var(--fig-c1); stroke-width: 1.4; rx: 7px; }
+.widget-svg .w-solver { fill: var(--fig-aux); fill-opacity: 0.1; stroke: var(--fig-aux); stroke-width: 1.2; rx: 7px; }
+.widget-svg .w-node { fill: var(--bg-primary); stroke: var(--text-secondary); stroke-width: 1; }
+.widget-svg text.w-light { fill: var(--bg-primary); }
+.widget-svg text.w-strong { font-weight: 600; }
+.widget-svg text.w-flag { font-size: 18px; }
+.widget-svg text.w-tiny { font-size: 8.5px; font-variant-numeric: tabular-nums; }
+.widget-svg text.w-tiny.w-strong { font-weight: 600; }
+.widget-svg .w-none { stroke: none; }
+.widget-svg .w-sea { fill: var(--fig-c0); fill-opacity: 0.16; stroke: none; }
+.widget-svg path.w-land { fill: var(--fig-aux); fill-opacity: 0.42; stroke: none; }
+.widget-svg path.w-pairs { stroke: var(--fig-prior); stroke-width: 0.4; stroke-opacity: 0.14; }
+.widget-svg path.w-tour { stroke: var(--fig-vsj); stroke-width: 1.5; }
+.widget-svg .w-city { fill: var(--text-primary); stroke: var(--bg-primary); stroke-width: 0.5; }
+.widget-svg .w-tag { fill: var(--bg-primary); fill-opacity: 0.9; stroke: var(--fig-vsj); stroke-width: 0.8; rx: 4px; }
+.widget-tex.w-dark { color: var(--text-primary); }
+.widget-svg .w-parcel { fill: var(--fig-aux); fill-opacity: 0.16; stroke: var(--text-secondary); stroke-width: 0.7; rx: 1.5px; }
+.widget-svg .w-tape { stroke: var(--text-secondary); stroke-width: 1.4; stroke-opacity: 0.5; }
+.widget-svg path.w-sack { fill: var(--fig-c3); fill-opacity: 0.14; stroke: var(--fig-c3); stroke-width: 2; }
+.widget-svg path.w-strap { stroke: var(--fig-c3); stroke-width: 4; }
+.widget-svg .w-flap { fill: var(--fig-c3); stroke: none; rx: 4px; }
+.widget-svg path.w-slice { stroke: var(--bg-primary); stroke-width: 1.2; }
+.widget-svg path.w-price { stroke: var(--fig-aux); stroke-width: 0.7; stroke-opacity: 0.35; }
+.widget-svg .w-geo { fill: none; stroke: var(--fig-ker); stroke-width: 0.45; stroke-opacity: 0.26; stroke-linecap: butt; }
+.widget-svg .w-globe { fill: none; stroke: var(--text-tertiary); stroke-width: 0.6; stroke-opacity: 0.45; }
+.widget-svg .w-limb { stroke-width: 1; stroke-opacity: 0.8; }
+.widget-svg path.w-arc { fill: none; }
+.widget-svg .w-hollow { fill: var(--bg-primary); stroke: var(--text-primary); stroke-width: 1.4; }
+.widget-svg .w-allowed { fill: var(--fig-ker); fill-opacity: 0.12; stroke: var(--fig-ker); stroke-width: 1; stroke-opacity: 0.5; }
+.widget-svg .w-thin { stroke-width: 1; stroke-dasharray: 4 3; }
+.widget-svg .w-pale { stroke: var(--text-tertiary); stroke-width: 1; stroke-opacity: 0.7; }
+.widget-svg .w-pale.w-head { fill: var(--text-tertiary); fill-opacity: 0.7; stroke: none; }
+.widget-svg .w-thread { stroke: var(--text-tertiary); stroke-opacity: 0.35; }
+/* the move that the loss asks for: white with a dark rim, on either theme */
+.widget-svg polygon.w-ask { fill: #fff; stroke: #1c1c1c; stroke-width: 1.3; stroke-linejoin: round; }
+/* the part that the method takes out, and what it would do to the constraints */
+.widget-svg .w-out { stroke: var(--fig-ker); stroke-width: 1.9; }
+.widget-svg polygon.w-out { fill: var(--fig-ker); }
+.widget-svg line.w-dots { stroke-dasharray: 2 4; }
+/* the second point of a rule that solves twice, and the line to it */
+.widget-svg .w-mirror { stroke: var(--text-primary); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.widget-svg .w-second { fill: var(--text-primary); stroke: var(--bg-primary); stroke-width: 1; }
+/* ker F and range F' in three dimensions: planes and lines */
+.widget-svg .w-plane { fill-opacity: 0.16; stroke-opacity: 0.5; stroke-width: 0.8; }
+.widget-svg .w-along { stroke-width: 8; stroke-opacity: 0.2; stroke-linecap: butt; }
+.widget-svg .w-ker-of { fill: var(--fig-vsj); stroke: var(--fig-vsj); }
+.widget-svg .w-range { fill: var(--fig-ker); stroke: var(--fig-ker); }
+.widget-svg .w-faint { stroke-opacity: 0.35; }
+/* the edges of the feasible body, those behind it dashed */
+.widget-svg .w-edge { stroke: var(--text-secondary); stroke-width: 1.1; }
+.widget-svg .w-far { stroke-opacity: 0.45; stroke-dasharray: 2 3; }
+.widget-tex.w-ker-of-name { color: var(--fig-vsj); }
+.widget-tex.w-range-name { color: var(--fig-ker); }
+.widget-svg .w-domino { fill: none; stroke: var(--fig-vsj); stroke-width: 2.6; rx: 8px; }
+/* A text on hover, a die that draws anew, and an enlarged figure or panel. */
+.widget { position: relative; }
+.widget-layer [data-tip] { pointer-events: auto; }
+.widget-stage { cursor: zoom-in; overflow: hidden; }
+.widget-zoom .widget-stage { cursor: auto; }
+.widget-tip { position: fixed; z-index: 1100; max-width: 320px; padding: 7px 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18); font-size: 13px; line-height: 1.45; white-space: pre-line; pointer-events: none; }
+.widget-tip mjx-container { margin: 0; }
+.w-die { cursor: pointer; outline: none; }
+.w-die rect { fill: var(--bg-primary); stroke: var(--emphasis-color); stroke-width: 1.4; }
+.w-die circle { fill: var(--emphasis-color); }
+.widget-svg .w-button rect { stroke: var(--border-color); stroke-width: 1; }
+.widget-svg .w-button path { stroke: var(--text-secondary); stroke-width: 1.3; }
+.widget-svg .w-button:is(:hover, :focus-visible) path { stroke: var(--bg-primary); }
+.widget-svg .w-button text { font-size: 10.5px; fill: var(--text-secondary); }
+.widget-svg .w-button[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+.widget-svg .w-button[aria-pressed="true"] rect { stroke: var(--emphasis-color); }
+.widget-svg .w-button[aria-pressed="true"] text { fill: var(--emphasis-color); font-weight: 600; }
+.widget-svg .w-button:is(:hover, :focus-visible) text { fill: var(--bg-primary); }
+.w-die:hover rect,
+.w-die:focus-visible rect,
+.widget-die:focus-visible rect { fill: var(--emphasis-color); }
+.w-die:hover circle,
+.w-die:focus-visible circle,
+.widget-die:focus-visible circle { fill: var(--bg-primary); }
+.widget-expand { position: absolute; top: calc(var(--row, 26px) - 12px); right: 6px; z-index: 1; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: var(--text-tertiary); cursor: zoom-in; }
+.widget-expand::before { content: ""; position: absolute; inset: 6px; background: linear-gradient(currentColor, currentColor) 0 0 / 5px 1.5px, linear-gradient(currentColor, currentColor) 0 0 / 1.5px 5px, linear-gradient(currentColor, currentColor) 100% 0 / 5px 1.5px, linear-gradient(currentColor, currentColor) 100% 0 / 1.5px 5px, linear-gradient(currentColor, currentColor) 0 100% / 5px 1.5px, linear-gradient(currentColor, currentColor) 0 100% / 1.5px 5px, linear-gradient(currentColor, currentColor) 100% 100% / 5px 1.5px, linear-gradient(currentColor, currentColor) 100% 100% / 1.5px 5px; background-repeat: no-repeat; }
+.widget-expand:hover { color: var(--text-primary); }
+/* The same mark on the page's figures and tables. */
+.callout-frame { position: relative; display: block; width: fit-content; max-width: 100%; margin: 0 auto; }
+.publication-image .callout-frame,
+.plain-pub-thumb .callout-frame { width: 100%; }
+.callout-frame .widget-expand { border-radius: 4px; background: color-mix(in srgb, var(--bg-primary) 78%, transparent); }
+.project-figure .callout-frame .widget-expand { top: 12px; }
+.blog-table[id] { position: relative; }
+.blog-table[id] > .widget-expand { top: 0; right: 0; }
+.blog-table[id] caption { padding-inline: 28px; }
+.widget-die { display: inline-flex; padding: 0; border: 0; background: none; outline: none; cursor: pointer; }
+.widget-axis .widget-die { margin-left: 8px; vertical-align: -4px; }
+/* Under the forward pass: a derivation with numbers, and the program. */
+.widget-program { display: grid; grid-template-columns: minmax(0, 1fr) 48px max-content 48px minmax(0, 1fr); align-items: center; margin: 4px 0 8px; font-size: 14px; }
+.widget-box { min-width: 0; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; }
+/* the program is the label of the arrow from z to s */
+.widget-box.widget-lines { border-color: var(--text-primary); background: var(--bg-secondary); }
+.widget-program.widget-return { grid-template-columns: minmax(0, 2.1fr) 48px max-content 48px minmax(0, 1fr); }
+.widget-return .widget-way .line { stroke: var(--fig-vsj); }
+.widget-return .widget-way .tip { fill: var(--fig-vsj); }
+.widget-box.widget-rule { display: grid; gap: 8px; border-color: var(--fig-vsj); background: var(--bg-secondary); }
+.widget-return .widget-moves .widget-name { margin-top: 2px; }
+.widget-pick { display: flex; align-items: center; gap: 6px; }
+.widget-way { display: block; width: 48px; height: 48px; }
+.blog-body .widget-way { margin: 0; }
+.widget-way .line { fill: none; stroke: var(--text-primary); stroke-width: 1.6; }
+.widget-way .tip { fill: var(--text-primary); }
+.widget-name { margin-top: 7px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.widget-value-row { display: grid; grid-template-columns: minmax(0, 1fr) 52px; align-items: center; gap: 10px; }
+.widget-so { margin: 0 0 6px; color: var(--text-secondary); line-height: 1.4; }
+.widget-said { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.widget-track { position: relative; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--text-primary) 7%, transparent); }
+.widget-track b { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--fig-vsj); }
+.widget-track.second b { background: var(--fig-ker); }
+.widget-track.signed::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--text-tertiary); }
+.widget-moves { display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 5px 16px; font-size: 14px; }
+.widget-sides { display: flex; justify-content: space-between; color: var(--text-tertiary); font-size: 12px; }
+.widget-steps-by { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 22px; }
+.widget-step { min-width: 0; padding: 8px 0 10px; border-top: 1px solid var(--border-color); font-size: 13px; }
+.widget-step-head { margin-bottom: 6px; color: var(--text-secondary); line-height: 1.35; }
+.widget-step-head b { color: var(--text-primary); font-weight: 600; }
+.widget-step-head i { color: var(--emphasis-color); font-style: normal; white-space: nowrap; }
+.widget-step-rows { overflow-x: auto; overflow-y: hidden; padding: 1px 0; }
+.widget-steps-by [hidden] { display: none; }
+.widget-left { text-align: right; }
+.widget-sub { color: var(--text-secondary); }
+.widget-sub[data-part]::before { content: attr(data-part) "\2002"; color: var(--text-primary); font-weight: 600; }
+.widget-lines > .widget-sub { grid-column: 1 / -1; }
+.widget-lines { display: grid; grid-template-columns: max-content max-content; align-items: baseline; gap: 5px 14px; }
+.widget-lines [hidden] { display: none; }
+.widget-select { margin-left: 6px; padding: 1px 6px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-secondary); color: var(--text-primary); font: inherit; cursor: pointer; }
+.widget-lines .widget-cell[hidden] { display: none; }
+.widget-lines .widget-cell { width: 58px; margin-left: 4px; padding: 2px 6px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-secondary); color: var(--text-primary); font: inherit; text-align: right; }
+@media (max-width: 1120px) {
+  .widget-program.widget-return { grid-template-columns: minmax(0, 2.5fr) 28px max-content 28px minmax(0, 1fr); font-size: 13px; }
+  .widget-return .widget-way { width: 28px; height: 28px; }
+  .widget-return .widget-box { padding: 10px; }
+  .widget-return .widget-moves { gap: 5px 10px; font-size: 13px; }
+  .widget-return .widget-name { font-size: 12px; }
+}
+@media (max-width: 880px) {
+  .widget-program { grid-template-columns: minmax(0, 1fr); }
+  .widget-program.widget-return { grid-template-columns: minmax(0, 1fr); }
+  .widget-way { transform: rotate(90deg) scaleY(-1); justify-self: center; }
+  /* the way back is read from the last box to the first */
+  .widget-return > :nth-child(1) { order: 5; }
+  .widget-return > :nth-child(2) { order: 4; }
+  .widget-return > :nth-child(3) { order: 3; }
+  .widget-return > :nth-child(4) { order: 2; }
+  .widget-return > :nth-child(5) { order: 1; }
+  .widget-return .widget-way { transform: rotate(-90deg); }
+  .widget-lines { grid-template-columns: max-content minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .widget-return .widget-moves { gap: 5px 8px; font-size: 11px; }
+  .widget-return .widget-moves .widget-name { font-size: 9px; }
+}
+@media (max-width: 720px) {
+  /* the marks in a line of their own, as the titles below them shrink with the drawing */
+  .widget[data-widget^="vsj."] { padding-top: 30px; }
+  .widget[data-widget^="vsj."] :is(.widget-expand, .widget-reset) { top: 5px; }
+  .widget-matrix > .between { position: sticky; left: 0; width: calc(100vw - 80px); }
+}
+/* What is folded under these figures shares a line. */
+.widget[data-widget^="vsj."] .widget-controls { display: flex; flex-flow: row wrap; align-items: baseline; gap: 0 30px; }
+.widget[data-widget^="vsj."] .widget-controls > :is(.widget-own, .widget-main, details[open]) { flex: 1 0 100%; min-width: 0; max-width: 100%; }
+.widget[data-widget^="vsj."] .widget-main { display: flex; flex-flow: row wrap; gap: 0 24px; }
+.widget[data-widget^="vsj."] .widget-main .widget-row { flex: 0 0 auto; flex-wrap: nowrap; max-width: 100%; margin: 8px 0 2px; }
+.widget[data-widget^="vsj."] .widget-controls > details:not([open]) { flex: 0 0 auto; width: auto; }
+@media (max-width: 720px) {
+  .widget[data-widget^="vsj."] .widget-main .widget-row { flex: 1 1 100%; flex-wrap: wrap; }
+  .widget[data-widget^="vsj."] .widget-main .widget-row > :is(.widget-label, .widget-die) { flex: none; }
+  .widget[data-widget^="vsj."] .widget-controls > details:not([open]) { flex: 1 1 100%; min-width: 0; }
+}
+.widget-tex.w-upright { padding: 0 2px; background: var(--bg-primary); }
+.widget-svg text.w-upright { paint-order: stroke; stroke: var(--bg-primary); stroke-width: 4px; }
+/* a panel enlarged on its own shows nothing but the panel */
+.widget-zoom .widget.part .widget-controls,
+.widget-zoom .widget.part .widget-reset,
+.widget-zoom .widget.part .widget-expand { display: none; }
+.widget-reset { position: absolute; top: calc(var(--row, 26px) - 12px); right: 32px; z-index: 1; width: 24px; height: 24px; padding: 5px; border: 0; background: none; color: var(--text-tertiary); cursor: pointer; }
+.widget .widget-reset svg { display: block; width: 14px; height: 14px; max-width: none; margin: 0; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.widget-reset:hover { color: var(--text-primary); }
+/* On a paper page a widget opens as a still figure: the drawing and its
+   panels of numbers. "Try it" brings back the controls (widget.js). */
+.widget-try { position: absolute; top: calc(var(--row, 26px) - 12px); right: 34px; z-index: 1; height: 24px; padding: 0 10px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-primary); color: var(--text-secondary); font: inherit; font-size: 12px; line-height: 22px; cursor: pointer; }
+.widget-try:hover { border-color: var(--accent-color); color: var(--accent-color); }
+.widget:not(.quiet) .widget-try { right: 60px; }
+.widget.quiet :is(.widget-controls > :not(.widget-numbers), .widget-reset, .widget-numbers details, .widget-numbers .widget-reset, .widget-numbers .widget-die, .w-button, .w-die) { display: none; }
+.widget.quiet .widget-numbers select { appearance: none; -webkit-appearance: none; padding: 0; border: 0; background: none; color: inherit; font: inherit; pointer-events: none; }
+.widget-zoom .widget.quiet .widget-try { display: none; }
+.widget-zoom { max-width: none; max-height: none; width: fit-content; height: fit-content; max-height: 96vh; margin: auto; padding: 0; border: 0; border-radius: 10px; overflow: auto; background: var(--bg-primary); color: var(--text-primary); }
+.widget-zoom::backdrop { background: rgba(0, 0, 0, 0.8); }
+.widget-zoom .widget { margin: 0; padding: 22px 20px 16px; border: 0; box-sizing: border-box; }
+/* Number fields for every coordinate of a vector: numbered, as the matrix of
+   all pairs, or between the cells of a grid. */
+.widget-svg .w-touch { fill: transparent; stroke: transparent; stroke-width: 9; pointer-events: all; }
+.widget-svg path.w-touch,
+.widget-svg line.w-touch { fill: none; pointer-events: stroke; }
+.widget-svg .w-geo,
+.widget-svg .w-axis { pointer-events: none; }
+.widget-svg .w-slack { stroke: var(--fig-slack); stroke-width: 1.8; stroke-dasharray: 5 3; }
+.widget-tex.w-slack-text { color: var(--fig-slack); }
+.widget-svg text.w-slack-text { fill: var(--fig-slack); }
+.widget-svg .w-cost { stroke: var(--fig-prior); stroke-width: 3; stroke-linecap: butt; }
+.widget-fields { display: grid; gap: 3px 8px; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); max-height: 340px; overflow: auto; padding: 2px; flex: 1 1 100%; }
+.widget-fields label { display: flex; align-items: center; gap: 4px; color: var(--text-tertiary); font-size: 11px; justify-content: flex-end; }
+.widget-fields input { width: 48px; padding: 1px 3px; border: 1px solid var(--border-color); border-radius: 3px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 11px; font-variant-numeric: tabular-nums; box-sizing: border-box; }
+.widget-fields input.changed { border-color: var(--fig-vsj); color: var(--fig-vsj); font-weight: 600; }
+/* A row of F as it stands in the program: [ numbers ] s = number, under the
+   names of its columns. */
+.widget-matrix { display: grid; align-items: center; gap: 4px 0; flex: none; min-width: 0; max-width: 100%; overflow-x: auto; padding: 2px 0 4px; font-size: 12px; }
+.widget-matrix > .turned { writing-mode: vertical-rl; transform: rotate(180deg); align-self: end; justify-self: center; padding-top: 3px; color: var(--text-tertiary); font-size: 11px; line-height: 1; white-space: nowrap; }
+.widget-matrix > .name { padding-right: 8px; white-space: nowrap; color: var(--text-secondary); }
+.widget-matrix > .open,
+.widget-matrix > .close { align-self: stretch; width: 5px; border: 1px solid var(--text-primary); }
+/* of a row too long for the figure the name and the bound stay in sight */
+.widget-matrix > .name,
+.widget-matrix > .times,
+.widget-matrix > .bound { position: sticky; z-index: 1; background: var(--bg-primary); }
+.widget-matrix > .name { left: 0; }
+.widget-matrix > .times { right: 44px; }
+.widget-matrix > .bound { right: 0; width: 100%; box-shadow: -2px 0 0 var(--bg-primary); }
+.widget-matrix > span:is(.name, .times, .bound):empty { align-self: stretch; }
+.widget-matrix > .open { border-right: 0; }
+.widget-matrix > .close { border-left: 0; }
+.widget-matrix > .times { padding: 0 6px; white-space: nowrap; }
+.widget-matrix input,
+.widget-inline input { width: 100%; min-width: 0; padding: 1px 0; border: 0; border-bottom: 1px solid var(--border-color); border-radius: 0; background: none; color: var(--text-primary); font: inherit; font-size: 11px; text-align: center; font-variant-numeric: tabular-nums; box-sizing: border-box; }
+.widget-matrix > input { width: calc(100% - 3px); justify-self: center; }
+/* a part S of the countries: a dot for each that is in it */
+.widget-matrix.with-sets { row-gap: 3px; }
+.widget-matrix > .between { grid-column: 1 / -1; margin: 8px 0 2px; color: var(--text-secondary); font-size: 13px; }
+.widget-matrix > .set { width: 6px; }
+.widget-matrix > .open.set { border-radius: 6px 0 0 6px; }
+.widget-matrix > .close.set { border-radius: 0 6px 6px 0; }
+.widget-matrix > .member { align-self: stretch; min-height: 17px; padding: 0; border: 0; background: radial-gradient(circle, var(--border-color) 1.5px, transparent 2px); cursor: pointer; }
+.widget-matrix > .member[aria-pressed="true"] { background: radial-gradient(circle, var(--text-primary) 4.5px, transparent 5px); }
+.widget-matrix > .member:hover { background-color: var(--bg-secondary); }
+.widget-matrix > .name.tight { color: var(--text-primary); font-weight: 600; }
+.widget-rest { color: var(--text-secondary); font-size: 13px; }
+.widget-inline { display: flex; align-items: baseline; gap: 6px; }
+.widget-inline input { width: 74px; font-size: 13px; }
+.widget-matrix input:focus,
+.widget-inline input:focus { border-bottom-color: var(--emphasis-color); outline: none; }
+.widget-matrix input.changed,
+.widget-inline input.changed { border-bottom-color: var(--fig-vsj); color: var(--fig-vsj); font-weight: 600; }
+.widget-fields.pairs { gap: 1px; grid-template-columns: 30px repeat(40, 40px); }
+.widget-fields.pairs input { width: 40px; }
+.widget-fields.pairs > span { display: flex; align-items: center; justify-content: center; background-color: var(--bg-primary); }
+.widget-fields.pairs > .top { position: sticky; top: -2px; z-index: 2; height: 18px; }
+.widget-fields.pairs > .left { position: sticky; left: -2px; z-index: 1; }
+.widget-fields.cells { gap: 2px; grid-template-columns: repeat(23, 16px 38px) 16px; justify-content: start; justify-items: center; align-items: center; }
+.widget-fields.cells input { width: 38px; }
+.widget-fields i { display: inline-block; }
+.widget-link { padding: 0; border: 0; background: none; color: var(--link-color, var(--text-secondary)); font: inherit; text-decoration: underline; cursor: pointer; }
+.widget-panel.widget-more-body { flex-wrap: nowrap; align-items: stretch; min-width: 0; }
+.widget-panel > .widget-fields { flex: none; min-width: 0; }
+.widget-panel > p { flex: none; margin: 0; color: var(--text-secondary); }
+.widget-axis { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 14px; margin: 6px 0; }
+.widget-axis > .widget-label:first-child { flex: 0 0 260px; }
+.widget-own.widget-pair { display: flex; flex-wrap: wrap; gap: 4px 40px; }
+.widget-own.widget-pair .widget-axis { flex-direction: column; }
+.widget-own.widget-pair .widget-axis > .widget-label:first-child { flex: none; }
+.widget-axis .widget-cell { width: 92px; }
+.widget-chips { display: flex; flex-wrap: wrap; gap: 2px; flex: 1 1 420px; }
+.widget-chips.widget-grid { display: grid; grid-template-columns: repeat(24, 11px); gap: 0; flex: 0 0 auto; }
+.widget-grid .widget-chip { min-width: 11px; padding: 0; }
+.widget-axis.second .widget-chip[aria-pressed="true"] { border-color: var(--fig-ker); box-shadow: 0 0 0 1px var(--fig-ker); }
+.widget-chip i { display: block; }
+.widget-chip { min-width: 24px; padding: 2px; border: 1px solid transparent; border-radius: 3px; background: none; color: var(--text-secondary); font: inherit; font-size: 11px; line-height: 14px; cursor: pointer; box-sizing: border-box; }
+.widget-chip:hover { border-color: var(--text-tertiary); }
+.widget-chip[aria-pressed="true"] { border-color: var(--fig-vsj); box-shadow: 0 0 0 1px var(--fig-vsj); color: var(--text-primary); }
+.widget-svg polygon.w-ker { fill: var(--fig-ker); }
+.widget-svg polygon.w-prior { fill: var(--fig-prior); }
+.widget-svg polygon.w-vsj { fill: var(--fig-vsj); }
+.widget-svg text.w-prior-text { fill: var(--fig-prior); }
+.widget-svg text.w-vsj-text { fill: var(--fig-vsj); }
+.widget-svg text.w-ker-text { fill: var(--fig-ker); }
+.widget-svg text.w-title { font-size: 14px; font-weight: 600; }
+.widget-svg text.w-rowname { font-size: 12px; font-weight: 700; fill: var(--text-secondary); }
+.widget-svg text.w-rowname.w-ker-text { fill: var(--fig-ker); }
+
+/* The controls: the steps and the note of the one shown, then the rest,
+   folded under Settings when the widget has steps. */
+.widget-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 0.9em;
+    line-height: 1.4;
+}
+
+.widget-steps {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.widget-button.widget-next {
+    border-color: var(--emphasis-color);
+    background: var(--emphasis-color);
+    color: #fff;
+    white-space: nowrap;
+}
+
+.widget-where {
+    color: var(--text-secondary);
+}
+
+.widget-main .widget-label {
+    min-width: 0;
+}
+
+.blog-body .widget-note {
+    min-height: 2.8em;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.widget-more > summary {
+    width: fit-content;
+    color: var(--text-tertiary);
+    cursor: pointer;
+}
+
+.widget-more-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 40px;
+    margin-top: 10px;
+}
+
+.widget-more-body > .widget-settings {
+    flex: 1 1 300px;
+}
+
+.widget-settings,
+.widget-main {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.widget-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.blog-body .widget-table {
+    width: auto;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 1em;
+}
+
+.blog-body .widget-table th,
+.blog-body .widget-table td {
+    padding: 2px 3px;
+    border: 0;
+    background: none;
+}
+
+.blog-body .widget-table th {
+    padding-right: 10px;
+    font-weight: 400;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--text-secondary);
+}
+
+.blog-body .widget-table tr:first-child th {
+    text-align: center;
+    font-style: italic;
+}
+
+.widget-cell {
+    width: 4.3em;
+    padding: 3px 5px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+}
+
+select.widget-cell {
+    width: auto;
+}
+
+.widget-button.widget-drop {
+    padding: 0 8px;
+    color: var(--text-tertiary);
+}
+
+.widget-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.widget-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* the options keep their own column where the row breaks */
+.widget-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1 1 0;
+    min-width: min(100%, 260px);
+}
+
+.widget-label {
+    min-width: 10.5em;
+    color: var(--text-secondary);
+}
+
+.widget-slider input {
+    flex: 1;
+    min-width: 110px;
+    accent-color: var(--emphasis-color);
+}
+
+/* The names of a slider's two ends, under it. */
+.widget-ends {
+    display: flex;
+    justify-content: space-between;
+    flex-basis: 100%;
+    margin: -6px 4.6em 0 10.5em;
+    padding: 0 10px;
+    font-size: 0.86em;
+    color: var(--text-tertiary);
+}
+
+.widget-value {
+    min-width: 4.6em;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+
+.widget-row[hidden] {
+    display: none;
+}
+
+.widget-select {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font: inherit;
+}
+
+.widget-button {
+    padding: 3px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.widget-button.on {
+    border-color: var(--emphasis-color);
+    color: var(--emphasis-color);
+}
+
+@media print {
+    .widget-controls {
+        display: none;
+    }
+}
+
+/* Paper links as two-part badges: the name, then the identifier in the
+   service's colour. */
+.link-badge {
+    display: inline-flex;
+    align-items: stretch;
+    border-radius: 4px;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.link-badge span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px;
+    color: #fff;
+}
+
+.link-badge-name {
+    background: #555;
+}
+
+.link-badge:hover {
+    filter: brightness(1.15);
+}
+
+.project-block {
+    margin: 22px 0;
+    padding: 14px 22px;
+    border-left: 4px solid var(--emphasis-color);
+    border-radius: 0 8px 8px 0;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 1.06em;
+}
+
+.project-block.formula {
+    border: 1.5px solid var(--emphasis-color);
+    border-radius: 10px;
+}
+
+.blog-body .project-block > p {
+    margin: 0;
+}
+
+.blog-body .project-block mjx-container[display="true"] {
+    margin: 10px 0 4px;
+}
+
+/* a formula wider than a phone is set smaller, and scrolls in its box */
+@media (max-width: 600px) {
+    .blog-body .project-block mjx-container[display="true"] {
+        display: block;
+        min-width: 0 !important;
+        max-width: 100%;
+        overflow: auto hidden;
+        font-size: 64% !important;
+    }
+}
+
+.blog-body .project-block > p + p {
+    margin-top: 10px;
+}
+
+/* The BibTeX record that closes a paper page, with its Copy and Raw
+   buttons in the block's corner. */
+.bibtex-block {
+    position: relative;
+}
+
+.bibtex-tools {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: flex;
+}
+
+/* The toolbar of a file on GitHub: joined buttons, Raw then the copy mark,
+   which turns into a check once the record is copied. */
+.code-btn,
+.blog-body a.code-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.code-btn + .code-btn {
+    margin-left: -1px;
+}
+
+.code-btn:first-child {
+    border-radius: 6px 0 0 6px;
+}
+
+.code-btn:last-child {
+    border-radius: 0 6px 6px 0;
+}
+
+.code-btn:only-child {
+    border-radius: 6px;
+}
+
+.code-btn:hover {
+    background: var(--bg-secondary);
+}
+
+.code-btn svg {
+    fill: currentColor;
+}
+
+.code-btn .icon-check,
+.code-btn.copied .icon-copy {
+    display: none;
+}
+
+.code-btn.copied .icon-check {
+    display: inline;
+    fill: #1a7f37;
+}
+
 /* ---- Tech badges (Devicon / Font Awesome) ---- */
 .tech-badge svg {
     height: 1em;
@@ -2998,9 +4133,10 @@ footer {
     line-height: 1;
 }
 
-/* constrain project page images (bound height; keep aspect ratio) */
+/* constrain project page images (bound height; keep aspect ratio); a
+   139.7 x 65 mm paper figure still fills the 1032 px column */
 .project-image {
-    max-height: 360px;
+    max-height: 620px;
     width: auto;
     margin-left: auto;
     margin-right: auto;
@@ -3174,6 +4310,9 @@ footer {
     top: 10px;
     right: 12px;
     z-index: 2;
+}
+.booking-close,
+.lightbox-close {
     width: 32px;
     height: 32px;
     display: flex;
@@ -3188,7 +4327,8 @@ footer {
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
-.booking-close:hover {
+.booking-close:hover,
+.lightbox-close:hover {
     background: #f2f2f2;
 }
 
@@ -3295,8 +4435,8 @@ footer {
     font-size: 12px;
     font-weight: 600;
     color: #fff;
-    background: #f26522;
-    border: 1px solid #f26522;
+    background: var(--secondary);
+    border: 1px solid var(--secondary);
     border-radius: 999px;
     text-decoration: none;
     transition: opacity 0.15s ease, transform 0.15s ease;
@@ -3350,6 +4490,8 @@ footer {
 /* Motion switch (bio.yaml `animations`, default off). The hover        */
 /* lifts, shadows and fills above run only under data-motion="on";      */
 /* without it, and always under prefers-reduced-motion, nothing moves.  */
+/* The lightbox is the exception: data.js animates it, and only         */
+/* prefers-reduced-motion stills it.                                     */
 /* ------------------------------------------------------------------ */
 :root:not([data-motion="on"]) *,
 :root:not([data-motion="on"]) *::before,
@@ -3379,7 +4521,7 @@ footer {
 /* sidebar, a text header and a thumbnail list of every paper.          */
 /* ------------------------------------------------------------------ */
 .layout-plain .main-content {
-    max-width: 1080px;
+    max-width: 960px;
     margin: 0 auto;
 }
 
@@ -3463,15 +4605,7 @@ span.plain-pub-title {
 }
 .plain-status {
     font-weight: 600;
-    color: #b45309;
-}
-[data-theme="dark"] .plain-status {
-    color: #f0b35a;
-}
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .plain-status {
-        color: #f0b35a;
-    }
+    color: var(--secondary);
 }
 .page-section p.home-background {
     font-size: 0.92em;
@@ -3522,13 +4656,6 @@ span.plain-pub-title {
     text-wrap: balance;
 }
 
-/* CV references wrap at one width on every row, whatever the number of
-   link pills beside them (up to four). */
-@media screen and (min-width: 769px) {
-    .pub-compact-body {
-        flex: 0 1 calc(100% - 17em);
-    }
-}
 .resume-header .date {
     font-size: 1em;
     flex-shrink: 0;
@@ -3650,7 +4777,7 @@ span.plain-pub-title {
 }
 
 /* Reserve the scrollbar's space on every page, so a short page and a long
-   one centre the same 1080px column and the width does not jump. */
+   one centre the same 960px column and the width does not jump. */
 html {
     scrollbar-gutter: stable;
 }
@@ -3724,6 +4851,14 @@ html {
 .layout-plain .content-section:has(> h2) ~ .content-section:not(:has(> h2, > .section-head)) > * {
     margin-left: 16px;
 }
+/* On a phone the bodies line up with their heading. */
+@media (max-width: 600px) {
+    .layout-plain .content-section > h2 ~ *,
+    .layout-plain .content-section > .section-head ~ *,
+    .layout-plain .content-section:has(> h2) ~ .content-section:not(:has(> h2, > .section-head)) > * {
+        margin-left: 0;
+    }
+}
 
 /* On paper the link pills cannot be clicked, so they are not printed. */
 @media print {
@@ -3782,10 +4917,10 @@ html {
     padding-bottom: 4px;
 }
 
-/* In-page link targets: data.js sets each one's scroll margin so the
-   section title shows under the sticky bar; this is the fallback. */
-.layout-plain .content-section > h2 + [id] {
-    scroll-margin-top: 150px;
+/* An in-page link stops with the section's title, which sits above its
+   target, in view. */
+.content-section > h2 + [id] {
+    scroll-margin-top: 66px;
 }
 
 /* Lightbox caption: the paper's title under the enlarged figure. */
@@ -3804,6 +4939,48 @@ html {
     font-size: 15px;
     text-align: center;
     max-width: 80vw;
+}
+
+.lightbox-caption .float-label {
+    color: inherit;
+}
+
+/* A table in the overlay: a copy on a card, its text selectable. */
+.lightbox-table {
+    display: none;
+    max-width: 92vw;
+    max-height: 78vh;
+    overflow: auto;
+    padding: 18px 22px;
+    border-radius: 8px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    cursor: auto;
+    user-select: text;
+}
+
+.lightbox-overlay.table-mode .lightbox-img {
+    display: none;
+}
+
+.lightbox-overlay.table-mode .lightbox-table {
+    display: block;
+}
+
+.lightbox-table table {
+    border-collapse: collapse;
+    font-size: 1.05em;
+}
+
+.lightbox-table th,
+.lightbox-table td {
+    border: 1px solid var(--border-color);
+    padding: 8px 12px;
+    text-align: left;
+}
+
+.lightbox-table thead th {
+    background: var(--bg-secondary);
 }
 
 /* A project page's figure and the paper's caption beneath it. */
@@ -3826,4 +5003,358 @@ html {
 .plain-pub-thumb .publication-venue-tag {
     margin-bottom: 4px;
     font-size: 0.72em;
+}
+
+/* A project page prints its figures, badges and highlighted blocks; the
+   print rules above hide them for the CV. */
+@media print {
+    .project-page .project-image {
+        display: block !important;
+        max-width: 100%;
+        max-height: none;
+        margin: 0 auto;
+    }
+    .project-page .publication-links {
+        display: flex !important;
+    }
+    .project-page .link-badge span,
+    .project-page .project-block {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    /* Paper is white whatever the theme on screen: a post or project page
+       prints with the light theme's colours. */
+    .blog-page,
+    .project-page {
+        --bg-primary: #ffffff;
+        --bg-secondary: #f3f5f7;
+        --text-primary: #1a1a1a;
+        --text-secondary: #4a4a4a;
+        --text-tertiary: #6b6b6b;
+        --text-muted: #999999;
+        --border-color: #e0e0e0;
+        --accent-color: #0066cc;
+        --link-color: #0066cc;
+        --emphasis-color: var(--secondary);
+        color: #1a1a1a;
+    }
+    .project-page .csl-bib-body {
+        font-size: 0.82em;
+        line-height: 1.5;
+    }
+    .project-page .csl-entry {
+        margin-bottom: 0.3em;
+    }
+    .project-page .project-figure,
+    .project-page .blog-table,
+    .project-page .bibtex-block,
+    .project-page .project-block {
+        break-inside: avoid;
+    }
+    /* a heading stays with the text under it */
+    .project-page h3 {
+        break-after: avoid;
+    }
+    .project-page .bibtex-tools {
+        display: none;
+    }
+    .project-page .bibtex-block pre,
+    .project-page .bibtex-block code {
+        overflow: visible;
+        white-space: pre-wrap;
+    }
+    /* Of an interactive figure the drawing, its bars and its program print;
+       what is there to be pressed does not. */
+    .widget {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    .widget-expand,
+    .widget-try,
+    .widget .widget-reset,
+    .widget .w-die,
+    .widget .widget-controls > :not(.widget-program, .widget-note) {
+        display: none !important;
+    }
+    .widget .widget-program {
+        grid-template-columns: minmax(0, 1fr) 40px max-content 40px minmax(0, 1fr);
+        font-size: 11px;
+    }
+    .widget .widget-program.widget-return {
+        grid-template-columns: minmax(0, 2.5fr) 28px 128px 28px minmax(0, 1fr);
+    }
+    .widget .widget-return > * {
+        order: 0;
+    }
+    .widget .widget-way {
+        width: 40px;
+        height: 40px;
+        transform: none;
+    }
+    .widget .widget-return .widget-way {
+        width: 28px;
+        height: 28px;
+    }
+    .widget .widget-box {
+        padding: 6px 9px;
+    }
+    .widget .widget-return .widget-box {
+        font-size: 10px;
+    }
+    .widget .widget-pick > button:not(.on) {
+        display: none;
+    }
+    .widget .widget-return .widget-sub {
+        font-size: 10.5px;
+    }
+    .widget .widget-moves {
+        gap: 4px 10px;
+        font-size: 10px;
+    }
+    .widget .widget-moves .widget-name {
+        font-size: 9px;
+    }
+    .widget .widget-sides {
+        font-size: 8px;
+    }
+    .widget .widget-select,
+    .widget .widget-lines .widget-cell {
+        padding: 0;
+        border: 0;
+        background: none;
+        appearance: none;
+    }
+}
+
+/* The lab of a paper page, in its timeline tone. */
+.paper-lab a {
+    font-weight: 600;
+    text-decoration: none;
+}
+.paper-lab a:hover {
+    text-decoration: underline;
+}
+
+/* The badges of a CV reference, where its text ends. */
+.pub-badges {
+    text-indent: 0;
+}
+.pub-badges .link-badge {
+    margin: 1px 3px 1px 0;
+    font-size: 10.5px;
+    vertical-align: 1px;
+}
+
+/* The Try it and enlarge buttons of a widget sit in a strip above its panel titles. */
+.widget:has(> .widget-try) { padding-top: 38px; }
+.widget > .widget-try,
+.widget:has(> .widget-try) > .widget-expand { top: 8px; }
+
+/* The Lab menu beside the timeline chips, styled as one more chip. */
+.timeline-lab {
+    padding: 4px 10px;
+    font: inherit;
+    font-size: 0.82em;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+/* A paper card of the timeline: date and venue with badges, title, authors, lab. */
+.timeline-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.timeline-badges { font-size: 0.78em; white-space: nowrap; color: var(--text-tertiary); }
+.timeline-badges a { text-decoration: none; }
+.timeline-lab-line { font-size: 0.78em; font-weight: 600; margin-top: 3px; }
+
+/* A blog list row: date, title, then its tags in a quiet column on the right. */
+.blog-item {
+    display: grid;
+    grid-template-columns: 7.5em 1fr auto;
+    gap: 12px;
+    align-items: baseline;
+    list-style: none;
+}
+.blog-item-tags {
+    text-align: right;
+    font-size: 0.78em;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+}
+@media (max-width: 600px) {
+    .blog-item { grid-template-columns: 1fr; gap: 2px; }
+    .blog-item-tags { text-align: left; }
+}
+
+/* Links in running text look like the links of the rest of the page. */
+.bio-description a { text-decoration: none; }
+.bio-description a:hover { text-decoration: underline; }
+
+/* Position and degree cards wear their lab's tone on the left edge, as papers do. */
+.timeline-plain[data-pos] { border-left: 2px solid var(--dot-color); padding-left: 10px; }
+
+/* A position's own news, as dated lines inside its card. */
+.timeline-note { font-size: 0.82em; margin-top: 3px; color: var(--text-primary); }
+.timeline-note-date { font-weight: 600; font-size: 0.9em; margin-right: 4px; }
+
+/* Hovering a position lights its bar and arms and steps the others back. */
+.tl-posbar, .rail-marker::before { transition: opacity 0.15s ease, box-shadow 0.15s ease; }
+.timeline:has(.pos-hot) .tl-posbar:not(.pos-hot),
+.timeline:has(.pos-hot) .rail-marker-span:not(.pos-hot)::before { opacity: 0.25; }
+.tl-posbar.pos-hot,
+.rail-marker-span.pos-hot::before {
+    box-shadow: 0 0 6px 1px color-mix(in srgb, var(--dot-color) 70%, transparent) !important;
+    z-index: 2;
+}
+.tl-posbar.pos-hot { width: 3px; margin-left: -1.5px; }
+/* Where an arm crosses another bar, a gap of the page colour shows which one passes over. */
+.rail-marker-span::before { z-index: 1; box-shadow: 0 -2px 0 var(--bg-primary), 0 2px 0 var(--bg-primary); }
+
+/* The rail: month names alone, no tick dashes; a bar is a rounded 3px line
+   whose lower end, the entry date, carries a small ring. */
+.timeline-month-tick { display: none; }
+.tl-posbar { width: 3px; margin-left: -1.5px; border-radius: 2px; }
+.tl-posbar::after {
+    content: "";
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border: 2px solid var(--dot-color);
+    border-radius: 50%;
+    background: var(--bg-primary);
+    box-sizing: border-box;
+}
+.tl-posbar.pos-hot { width: 4px; margin-left: -2px; }
+.rail-marker-right::before { z-index: 1; box-shadow: 0 -2px 0 var(--bg-primary), 0 2px 0 var(--bg-primary); background: var(--dot-color, var(--border-color)); }
+
+/* Blog views */
+.blog-views { font-size: 0.9em; color: var(--text-secondary); margin: 8px 0 12px; }
+.blog-views a { color: var(--text-secondary); text-decoration: none; }
+.blog-views a.active { color: var(--text-primary); font-weight: 600; }
+.blog-topic-count { font-weight: 400; color: var(--text-secondary); font-size: 0.85em; }
+/* Bars lie on the rail, beneath the dots and arms. */
+.tl-posbar { z-index: 0; width: 4px; margin-left: -2px; }
+.tl-posbar::after { content: none; }
+.rail-marker::after { z-index: 3; }
+
+/* Z arm: the dot stays on its date, the card sits --dz lower; the arm runs
+   out from the dot, drops half way to the card, then runs on to it. */
+.rail-marker-z::after { top: calc(18px - var(--dz)); }
+.rail-z {
+    position: absolute;
+    top: calc(24px - var(--dz));
+    height: var(--dz);
+    width: calc(var(--rail-gap) - 13px);
+    border-top: 2px solid var(--dot-color);
+    box-sizing: content-box;
+    pointer-events: none;
+}
+.rail-marker-right .rail-z { left: calc(var(--rail-x) + 7px); border-right: 2px solid var(--dot-color); }
+.rail-marker-left .rail-z { right: calc(100% - var(--rail-x) + 7px); border-left: 2px solid var(--dot-color); }
+.rail-marker-z.rail-marker-right::before {
+    left: calc(var(--rail-x) + var(--rail-gap) - 6px);
+    width: calc(6px + var(--lane-ratio) * (var(--right-side-w) + var(--lane-gap)));
+}
+.rail-marker-z.rail-marker-left::before {
+    right: calc(100% - var(--rail-x) + var(--rail-gap) - 6px);
+    width: calc(6px + var(--lane-ratio) * (var(--left-side-w) + var(--lane-gap)));
+}
+.rail-marker-z .rail-dot-hit { top: calc(11px - var(--dz)); }
+
+/* Every arm, on either side, takes the colour of its dot. */
+.rail-marker::before { background: var(--dot-color, var(--border-color)); }
+/* Left cards wear their colour on the edge that faces the rail. */
+.timeline-item.timeline-publication[data-pos] {
+    border-left: 1px solid var(--border-color);
+    border-right: 2px solid var(--dot-color, var(--accent-color));
+}
+/* A left card steps in from its outer edge by its lab's indent. */
+.timeline-left { width: calc(var(--card-w) - var(--indent, 0px)); }
+
+/* Position palette: eight hues at one lightness and chroma, so every lab
+   has its own colour and none stands out over the others. */
+:root {
+    --pal-1: oklch(0.52 0.13 255);
+    --pal-2: oklch(0.52 0.13 205);
+    --pal-3: oklch(0.52 0.13 160);
+    --pal-4: oklch(0.52 0.13 130);
+    --pal-5: oklch(0.52 0.13 75);
+    --pal-6: oklch(0.52 0.13 40);
+    --pal-7: oklch(0.52 0.13 10);
+    --pal-8: oklch(0.52 0.13 305);
+}
+[data-theme="dark"] {
+    --pal-1: oklch(0.74 0.11 255);
+    --pal-2: oklch(0.74 0.11 205);
+    --pal-3: oklch(0.74 0.11 160);
+    --pal-4: oklch(0.74 0.11 130);
+    --pal-5: oklch(0.74 0.11 75);
+    --pal-6: oklch(0.74 0.11 40);
+    --pal-7: oklch(0.74 0.11 10);
+    --pal-8: oklch(0.74 0.11 305);
+}
+
+.blog-group { margin: 14px 0 4px; font-size: 1em; }
+h4.blog-group { font-size: 0.92em; font-weight: 600; margin-left: 0; }
+.blog-group a, .blog-group a:visited { color: inherit !important; text-decoration: none; }
+.blog-group + .blog-list { margin: 0 0 6px; }
+
+/* Clickable titles have no motion: on hover a title is only underlined. */
+:root[data-motion="on"] .work-item:hover,
+:root[data-motion="on"] .post-card:hover,
+:root[data-motion="on"] .blog-item:hover {
+    transform: none;
+    box-shadow: none;
+}
+:root[data-motion="on"] .post-card:hover .post-card-link i { transform: none; }
+.work-item, .post-card, .blog-item { transition: none; }
+.work-item:hover .work-name,
+.post-card:hover .post-card-title,
+.blog-group a:hover { text-decoration: underline; }
+.blog-tag-inline[data-tag="papers"] { text-decoration: underline; }
+
+/* Phone: the news date stays beside its line, in a narrow column. */
+@media (max-width: 600px) {
+    .news-row { grid-template-columns: 4.8em 1fr; gap: 0; }
+    .news-date { font-size: 0.9em; }
+}
+/* One-column timeline: the rail is at the left, so every card wears its
+   colour on its left edge, with no lab indent. */
+@media screen and (max-width: 1100px) {
+    .timeline-item.timeline-publication[data-pos] {
+        border-right: 1px solid var(--border-color);
+        border-left: 2px solid var(--dot-color, var(--accent-color));
+    }
+    .timeline .timeline-left { width: auto; }
+}
+/* The blog search: one plain box. */
+.blog-search { padding: 6px 10px; border-radius: 4px; font-size: 0.9em; max-width: 22em; display: block; margin-bottom: 4px; }
+.blog-group[hidden], .blog-item[hidden] { display: none !important; }
+/* Views at the left, the count and the search box at the right, one line. */
+.blog-bar { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; }
+.blog-bar .blog-views { margin: 0; }
+.blog-bar .blog-count { margin-left: auto; font-size: 0.85em; color: var(--text-secondary); }
+.blog-bar .blog-search { width: 16em; margin: 0; }
+@media (max-width: 600px) { .blog-bar { flex-wrap: wrap; } .blog-bar .blog-search { width: 100%; } }
+
+/* Figure colours come from the site palette, in both themes. */
+:root, [data-theme="dark"] {
+    --fig-prior: var(--pal-1);
+    --fig-vsj: var(--pal-7);
+    --fig-ker: var(--pal-8);
+    --fig-slack: var(--pal-6);
+    --fig-r1: var(--pal-2);
+    --fig-r2: var(--pal-5);
+    --fig-r3: var(--pal-4);
+    --fig-r4: var(--pal-3);
+    --fig-c0: color-mix(in oklch, var(--pal-1) 60%, white);
+    --fig-c1: color-mix(in oklch, var(--pal-6) 60%, white);
+    --fig-c2: color-mix(in oklch, var(--pal-5) 60%, white);
+    --fig-c3: color-mix(in oklch, var(--pal-2) 60%, white);
+    --fig-c4: color-mix(in oklch, var(--pal-7) 60%, white);
+    --fig-c5: color-mix(in oklch, var(--pal-4) 60%, white);
 }
