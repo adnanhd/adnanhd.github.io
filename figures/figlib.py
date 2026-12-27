@@ -5,11 +5,11 @@ The blog figures fall into two archetypes, both in plain Matplotlib style
 
   * family_timeline -- scatter of methods over a year axis; marker shape+colour
     keyed by "family"; per-point text labels; optional baseline reference lines.
-    (gp-family-timeline, pac-bayes-trends, rl-method-timeline, ...)
+    (col-family-timeline is drawn this way)
 
   * landscape -- a 2D conceptual map with pastel horizontal bands, labelled
-    points, and an optional curved trend arrow.
-    (inference-tractability-landscape, ot-feasibility-fidelity)
+    points, and an optional curved trend arrow. Its positions must be measured
+    values; a map of scores given by hand is not a figure.
 
 Author a figure by calling one of these with plain data (lists of dicts) and
 passing the result to save(). See figures/build.py for worked examples.
@@ -29,9 +29,9 @@ FIGSIZE = (9.2, 3.8)
 
 # Matplotlib's default tab10 cycle, named for readable figure definitions.
 TAB10 = {
-    "blue": "#1f77b4", "orange": "#ff7f0e", "green": "#2ca02c",
-    "red": "#d62728", "purple": "#9467bd", "brown": "#8c564b",
-    "pink": "#e377c2", "gray": "#7f7f7f", "olive": "#bcbd22", "cyan": "#17becf",
+    "blue": "#2E69B2", "orange": "#A54A28", "green": "#007F4E",
+    "red": "#A54358", "purple": "#7B52A4", "brown": "#935B00",
+    "pink": "#A54358", "gray": "#7f7f7f", "olive": "#4F7715", "cyan": "#007C8C",
 }
 
 # Pastel band fills used by the landscape figures.

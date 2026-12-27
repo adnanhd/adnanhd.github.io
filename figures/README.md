@@ -1,6 +1,7 @@
-# Blog figures
+# Figures
 
-In-repo, reproducible generators for every figure used by the blogs.
+In-repo, reproducible generators for the figures of the blogs and of the
+paper pages.
 
 ## Layout
 
@@ -11,36 +12,33 @@ In-repo, reproducible generators for every figure used by the blogs.
   SVG lands in `blogs/<blog>/figures/<name>.svg`. Holds the figure -> blog map.
 - `figlib.py` -- a small style + archetype helper (`family_timeline`,
   `landscape`) for authoring *new* figures in the house style.
+- `papers/<name>.tex` -- one TikZ file per figure of a paper page, compiled
+  to `assets/img/publications/<name>.png` at 500 dpi. `papers/vsj-style.tex`
+  is the preamble the VSJ figures share (fonts, colours, line styles); every
+  figure is 139.7 mm wide so the text has one size across a page.
+- `papers/<name>-motion.py` -- the same figure as an animation, written to
+  `assets/img/publications/<name>.gif` for the card on the home page.
 
 ## Usage
 
 ```bash
-pip install matplotlib                          # only dependency
+pip install matplotlib                          # blog figures
+# paper figures need pdflatex (TikZ) and pdftoppm (poppler)
 python figures/build.py                         # rebuild every figure
-python figures/build.py gp-family-timeline      # rebuild a subset
+python figures/build.py col-family-timeline     # rebuild a subset
+python figures/build.py iclr2027                # one paper figure
+python figures/build.py iclr2027-motion         # its animation (needs ffmpeg)
 ```
 
 Each generated SVG matches its committed counterpart (same source); a re-render
 differs only in matplotlib's per-run element IDs / timestamp.
 
-## The figures
+## The blog figures
 
 | figure | blog | kind |
 |---|---|---|
-| cnn-detection-timeline | computer-vision | timeline |
-| ar-causal-masking | generative-models | custom |
-| dgm-taxonomy | generative-models | custom |
-| col-family-timeline | optimization | timeline |
-| ot-family-timeline | optimization | timeline |
-| ot-feasibility-fidelity | optimization | landscape |
-| gp-family-timeline | probabilistic-deep-learning | timeline |
-| inference-tractability-landscape | probabilistic-deep-learning | landscape |
-| qat-family-timeline | quantization-aware-training | timeline |
-| rl-method-timeline | reinforcement-learning | timeline |
-| kd-family-timeline | self-supervised-learning | timeline |
-| ssl-family-timeline | self-supervised-learning | timeline |
-| classical-trends | statistical-deep-learning | timeline |
-| pac-bayes-trends | statistical-deep-learning | timeline |
+| ar-causal-masking | autoregressive-models | custom |
+| col-family-timeline | constrained-optimization-learning | timeline |
 
 ## Adding a new figure
 
