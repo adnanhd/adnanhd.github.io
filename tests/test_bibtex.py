@@ -61,7 +61,7 @@ def test_a_stored_record_is_published_as_it_is():
     assert bibtex.record({**PAPER, "bibtex": "@misc{mine,\n}\n"}, PEOPLE, "Journal of Examples") == "@misc{mine,\n}"
 
 
-def test_an_arxiv_paper_needs_arxivs_record():
+def test_an_arxiv_paper_needs_its_arxiv_number():
     arxiv = {**PAPER, "links": [{"name": "arXiv", "url": "https://arxiv.org/abs/2407.14204"}]}
     with pytest.raises(SystemExit):
         bibtex.record(arxiv, PEOPLE, "arXiv")

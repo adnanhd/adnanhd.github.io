@@ -1,8 +1,9 @@
 """A paper's BibTeX record, with the key and the layout arXiv exports.
 
-A paper with an arXiv link publishes arXiv's own record, kept verbatim
-in its `bibtex` field (curl -s https://arxiv.org/bibtex/<id>). Any other
-paper gets a record built from its fields in the same form.
+A paper with an arXiv link keeps its record in its `bibtex` field: arXiv's
+own (curl -s https://arxiv.org/bibtex/<id>), and once the paper is published
+the venue and the DOI beside the arXiv number. Any other paper gets a record
+built from its fields in the same form.
 """
 import re
 import sys
@@ -54,8 +55,8 @@ def record(paper, people, venue, volume=None, detail="", editors=""):
     if "arXiv" in links:
         eprint = links["arXiv"].rstrip("/").rsplit("/", 1)[-1]
         if f"eprint={{{eprint}}}" not in stored:
-            sys.exit(f"publications.yaml: {paper['id']}: bibtex must hold the record "
-                     f"of https://arxiv.org/bibtex/{eprint}")
+            sys.exit(f"publications.yaml: {paper['id']}: bibtex must hold the arXiv "
+                     f"number of https://arxiv.org/bibtex/{eprint}")
     if stored:
         return stored
     kind, container = ENTRY[paper["kind"]]
