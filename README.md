@@ -1,203 +1,186 @@
 # Adnan Harun Dogan - Personal Website
 
-A clean, simple single-page personal website for GitHub Pages with data-driven content using YAML files.
+Personal site, deployed at [adnanhd.github.io](https://adnanhd.github.io).
+All content lives in `data/*.yaml` and `meta/*.yaml`; a Python builder
+renders it into static pages (About, CV, Blogs, Timeline, one page per
+paper, project and post) and two PDFs, ready to publish on GitHub Pages.
+
+## Data model in one paragraph
+
+Everything is an **entry**: a unique `id`, a `data:` record, a `show:`
+list of the views it appears in, and prose, awards and links beside
+them. The grammar of every file is written once in `meta/schema.yaml`
+and checked before each build. Publications nest under the position
+that produced them via `source`; venues, authors, institutions,
+courses and projects resolve from the shared pools in `meta/`; any
+entry can carry dated `news` one-liners.
+A news entry feeds the **News** section and the **Timeline** at once:
+News is the curated cut of the Timeline, the way `resume.pdf` is the
+cut of `cv.pdf`. There is no separate news file. The shapes are
+explained in [`data/README.md`](data/README.md).
 
 ## Features
 
-- **Data-Driven**: All content stored in easy-to-edit YAML files
-- **Smart Link Generation**: Just provide IDs (e.g., GitHub username) instead of full URLs
-- **Auto-fetch Publications**: Fetch from Google Scholar automatically using the scholarly library
-- **Bio Section**: Short bio with profile image and social links
-- **Resume**: Web-based resume with education and experience
-- **News**: Latest updates and announcements
-- **Timeline**: Dual timeline showing internships/education on one side and papers/projects on the other
-- **Responsive Design**: Works beautifully on desktop and mobile
+- **Data-driven**: every list (education, experience, research,
+  publications, honors, blogs, open-source) lives in a YAML file;
+  `python -m builder` regenerates the site.
+- **Four pages from one template**: About (`index.html`), CV
+  (`cv/index.html`), Blogs (`blogs/index.html`) and Timeline
+  (`timeline/index.html`) share a sidebar identity card (`home.layout:
+  plain` in `bio.yaml` drops it). Navigation is plain links between the
+  files; old `?tab=` links redirect. Sections and timeline years and
+  months are anchors (`timeline/index.html#2024-06`).
+- **Calendar-block Timeline**: newest year on top, year pills as
+  boundary markers, months as fixed rail stops; publication cards on
+  the left, degrees and news on the right, positions as parallel
+  coloured bars with exact date endpoints. Hovering a bar, card or
+  rail dot highlights its colour group.
+- **Source-nested publications**: `source` links a paper to the
+  position that produced it; the paper card wears the position's
+  colour and shows Supervisor / Laboratory / Employment meta rows.
+- **Attached awards**: any entry can carry `awards:`; they badge the
+  parent and aggregate into CV Honors.
+- **Blogs**: one bullet per post (`date: linked title #tags`), tag
+  filters with inheritance (`tag_tree`), full-text search over a
+  [pagefind](https://pagefind.app/) index, and per-post pages generated
+  from `data/blogs/*.org` with pandoc. Paper and software pages are wired into
+  the same listing.
+- **Two PDFs from the same data**: `resume.pdf` (entries whose
+  `show` lists `resume`) and `cv.pdf` (everything), both via LaTeX templates.
+- **Print-friendly CV**: Ctrl+P on the CV page yields a clean
+  multi-page document; chrome, bars and images are stripped.
+- **Light / dark theme**: persisted to `localStorage`, matches the
+  system preference on first load.
+- **No third-party requests**: fonts and icons are self-hosted and
+  subsetted (`assets/fonts/`, `assets/css/vendor.css`).
 
-## Quick Start
+## Requirements
 
-### 1. Add Your Profile Picture
-Place your profile image as `profile.jpeg` (or `profile.jpg`) in the root directory (200x200px recommended, square aspect ratio)
+Python 3 with PyYAML; `pdflatex` for the PDFs; `pagefind` on `PATH` for
+the search index (without it the index is left as it is); `pdfinfo` and
+`pdftotext` for the PDF checks; `pandoc` for the blog pages.
+`requirements.txt` also lists matplotlib (`figures/`), fonttools and
+brotli (`tools/build_vendor_fonts.py`).
 
-### 2. Update YAML Data Files
+## Quick start
 
-All content is stored in the `data/` directory. Edit these files:
+1. Drop a square `assets/img/profile.jpeg` (and a 160x160
+   `assets/img/profile-sm.jpeg` for the sidebar).
+2. Edit the YAML under `data/` and `meta/` - see
+   [`data/README.md`](data/README.md) for every file and field.
+3. Build.
 
-#### `data/bio.yaml`
-```yaml
-social:
-  email: "your.email@example.com"
-  github: "adnanhd"
-  linkedin: "yourprofile"
-  google_scholar: "QGaRpqYAAAAJ"  # Your Google Scholar ID
-  twitter: ""  # Optional
-  orcid: ""    # Optional
-```
+> **Note**: `data/**` and `meta/**` are git-crypt encrypted, except
+> `data/README.md` and `meta/schema.yaml` (`.gitattributes`); a fresh
+> clone needs `git-crypt unlock` with the key before it builds.
 
-Just provide the IDs/usernames - full URLs are generated automatically!
-
-Supported platforms:
-- **email**: your email address
-- **github**: GitHub username
-- **linkedin**: LinkedIn username (from profile URL)
-- **google_scholar**: Google Scholar ID (from your profile URL)
-- **acm**: ACM Digital Library profile ID
-- **ieee**: IEEE Xplore author ID
-- **dblp**: DBLP author ID (e.g., "301/3453")
-- **semantic_scholar**: Semantic Scholar author ID
-- **twitter**: Twitter/X handle
-- **orcid**: ORCID ID
-
-You can also add custom links:
-```yaml
-custom_links:
-  - name: "CV"
-    url: "cv.pdf"
-  - name: "Blog"
-    url: "https://yourblog.com"
-```
-
-#### `data/cv.yaml`
-- Education entries
-- Work experience entries
-- Timeline entries for the left column (education & internships)
-
-#### `data/news.yaml`
-- News items with dates
-- Optional links for news items
-
-#### `data/publications.yaml`
-- Publication entries with title, authors, venue, description
-- Links (paper, code, project page, etc.)
-- These appear in the right timeline column
-
-### 3. (Optional) Fetch Publications from Google Scholar
-
-You have two options for publications:
-
-**Option A: Automatic (Recommended)**
-
-1. Install Python dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-2. Set your Google Scholar ID in `data/publications.yaml`:
-   ```yaml
-   google_scholar_id: "QGaRpqYAAAAJ"
-   ```
-   
-   Find your ID in your Google Scholar profile URL:
-   `https://scholar.google.com/citations?user=YOUR_ID_HERE`
-
-3. Run the fetch script:
-   ```bash
-   python builder/fetch_publications.py
-   ```
-
-The script will automatically fetch all your publications from Google Scholar and update `data/publications.yaml`. You can run this periodically to keep your publications up to date.
-
-**Option B: Manual Entry**
-
-Just edit `data/publications.yaml` directly:
-```yaml
-papers:
-  - date: "2025"
-    title: "Your Paper Title"
-    authors: "Author 1, Author 2, Your Name"
-    venue: "Conference Name 2025"
-    description: "Brief description"
-    links:
-      - name: "Paper"
-        url: "https://arxiv.org/abs/xxxx.xxxxx"
-      - name: "Code"
-        url: "https://github.com/user/project"
-```
-
-### 4. (Optional) Add Your CV PDF
-Add a PDF of your CV as `cv.pdf` in the root directory if you want the CV link to work.
-
-## Customization
-
-### Colors
-The main accent color (`#3498db` - blue) is defined in `style.css`. Search and replace to change:
-```css
-/* Find: #3498db */
-/* Replace with your preferred color (e.g., #e74c3c for red) */
-```
-
-### Layout
-The site is fully responsive. Edit `style.css` to adjust spacing, fonts, or layout as needed.
-
-### Adding/Removing Sections
-Edit `index.html` to add or remove sections. The JavaScript in `data.js` automatically populates content from YAML files.
-
-## Local Testing
-
-**Important**: YAML loading requires a web server (can't just open the HTML file due to CORS).
+## Building
 
 ```bash
-# Python 3
-python -m http.server 8000
-
-# Then visit: http://localhost:8000
+python -m builder
 ```
 
-## Deployment to GitHub Pages
+Writes `index.html`, `cv/index.html`, `blogs/index.html`,
+`timeline/index.html`, `sitemap.xml`, `feed.xml`, `resume.pdf`,
+`cv.pdf`, the per-paper / per-work pages under `projects/` and the
+`pagefind/` index, then warns about CV and resume bullets that wrap
+or leave a gap (`builder/check_lines.py`). A tracked pre-commit hook
+runs the build when a commit touches `data/`, `meta/`, `builder/`,
+`assets/` or a template, refuses the commit when `resume.pdf` is not
+one page or `python -m builder.check_links` finds a dead link (404 or
+410), and stages the regenerated artifacts. Enable it once per clone:
 
-1. Push your changes to GitHub
-2. Go to your repository Settings → Pages
-3. Under "Source", select your branch (usually `main` or `master`)
-4. Your site will be available at `https://yourusername.github.io`
-
-## File Structure
-
-```
-├── index.html              # Generated site (built by `python -m builder`)
-├── style.css               # All styling
-├── data.js                 # Client-side JS (page navigation, etc.)
-├── builder/                # Static site builder (run: python -m builder)
-│   ├── __main__.py         # Entry point
-│   ├── build.py            # Orchestrates the build
-│   ├── build_config.py     # Paths, author identity, link templates
-│   ├── build_html.py       # HTML section renderers
-│   ├── build_resume.py     # LaTeX → resume.pdf
-│   ├── build_utils.py      # Shared helpers + YAML loading
-│   └── fetch_publications.py  # Fetch from Google Scholar
-├── requirements.txt        # Python dependencies
-├── profile.jpeg            # Your profile picture
-├── cv.pdf                  # (Optional) Your CV PDF
-├── data/
-│   ├── bio.yaml            # Bio information with social IDs
-│   ├── cv.yaml             # Education & experience
-│   ├── news.yaml           # News items
-│   └── publications.yaml   # Publications/papers
-└── README.md               # This file
+```bash
+git config core.hooksPath .githooks
 ```
 
-## How It Works
+Blog pages are built separately, from `data/blogs/<slug>.org` (they shell out
+to `pandoc` and read the `.bib` files under `~/org/roam.d/informatics`):
 
-1. When the page loads, `data.js` fetches all YAML files from the `data/` directory
-2. The js-yaml library parses the YAML into JavaScript objects
-3. Social links are automatically constructed from IDs using URL templates
-4. The page content is dynamically populated using the data
-5. All content updates are made by editing YAML files - no need to touch HTML!
+```bash
+python -m builder.build_blogs
+```
 
-## Google Scholar Integration Details
+Blog figures come from `python figures/build.py` (see
+[`figures/README.md`](figures/README.md)); `tools/build_vendor_fonts.py`
+refreshes the self-hosted fonts.
 
-The `fetch_publications.py` script uses the free **scholarly** library to fetch publications:
+## Local testing
 
-- **Free**: No API keys or costs
-- **Automatic**: Fetches all your publications from Google Scholar
-- **Flexible**: You can still manually edit the YAML after fetching
-- **Rate-limited**: Google Scholar may rate-limit, so the script includes delays
+The blog search loads pagefind as a module and reads its index in byte
+ranges, which works neither from `file://` nor under
+`python -m http.server`; `serve.py` serves the tree with Range support:
 
-### Troubleshooting Google Scholar Fetch
+```bash
+python3 serve.py            # http://localhost:8000; a port as argument
+```
 
-If you encounter rate-limiting issues:
-1. Wait a few hours and try again
-2. Use a VPN to change your IP address
-3. Manually add publications to `data/publications.yaml`
+## Deployment
+
+GitHub Pages: push to `main`. The build runs in the pre-commit hook,
+so the committed artifacts are always up to date with the YAML.
+
+The same site is also served from a second host. It is copied from the
+commit, never from the working tree, which can hold unpublished files:
+
+```bash
+site=$(mktemp -d)
+git archive HEAD index.html 404.html sitemap.xml robots.txt feed.xml resume.pdf cv.pdf \
+  assets projects blogs cv timeline pagefind static | tar -x -C "$site"
+(cd "$site" && rsync -rlc --delete --chmod=D755,F644 -p * user@host:public_html/)
+```
+
+## File structure
+
+```
+index.html, cv/, blogs/, timeline/   Generated tab pages (python -m builder)
+projects/               Generated per-paper / per-work pages
+blogs/<slug>/           Generated blog posts (python -m builder.build_blogs)
+pagefind/               Generated search index
+resume.pdf, cv.pdf      Generated; resume: true entries only, and everything
+template.html           HTML template with {{PLACEHOLDER}} slots
+resume_template.tex, cv_template.tex
+builder/
+  build.py              Orchestrates: load YAML -> render -> write
+  build_config.py       Paths, author identity, link templates
+  build_html.py         Section renderers (news, timeline, blogs, ...)
+  build_projects.py     Per-paper / per-work pages
+  build_blogs.py        Blog pages from data/blogs/*.org (pandoc)
+  build_resume.py       resume_template.tex -> resume.pdf
+  build_cv.py           cv_template.tex -> cv.pdf
+  build_utils.py        load_data + normalization, esc, format_date
+  schema.py             Checks the YAML against meta/schema.yaml
+  check_lines.py        Bullet wrap and gap warnings for the PDFs
+  check_links.py        External link check
+data/                   YAML inputs - see data/README.md
+meta/                   Shared pools and schema.yaml
+assets/
+  css/style.css         All styling (@media print near the bottom)
+  css/vendor.css        Self-hosted font and icon rules
+  js/data.js            Client-side only: theme, filters, search,
+                        timeline hover; no runtime YAML loading
+  fonts/, img/
+figures/                Blog figure generators
+tools/                  Font subsetting
+serve.py                Local server with Range support
+.githooks/pre-commit    Build, checks and staging on commit
+```
+
+## Design
+
+1. `builder/build_utils.py` loads every `data/*.yaml` and `meta/*.yaml`,
+   checks them against `meta/schema.yaml` (`builder/schema.py`) and
+   normalizes: `data` records are hoisted, `show` and `dates` become
+   flags and endpoints, the pools resolve, APA author strings and
+   sentence-case titles derive.
+2. `build_html.py` renders each section and substitutes the results
+   into the `{{...}}` placeholders in `template.html`; `build.py` then
+   writes one page per tab, each carrying only its own section.
+3. `build_projects.py` renders per-item pages under
+   `projects/<slug>/`; `build_blogs.py` renders posts under
+   `blogs/<slug>/`; pagefind indexes the post and project pages.
+4. Static assets are cache-busted with a content hash (`?v=<hash>`).
 
 ## License
 
-See LICENSE.md for details.
+MIT - see `LICENSE.md`.
