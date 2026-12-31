@@ -599,8 +599,10 @@ def generate_project_pages(data, motion=""):
     for p in pubs.get("papers", []) + pubs.get("local_papers", []):
         if not (p.get("selected") or p.get("local")):
             continue
-        # A submitted paper's target stays unnamed (double-blind review).
+        # A submitted paper's target stays unnamed (double-blind review), and
+        # so does its month, which would tell it.
         submitted = p.get("stage") == "submitted"
+        when = str(p.get("date", ""))[:4] if submitted else format_date(p.get("date", ""), day=False)
         venue = "Submitted" if submitted else p.get("venue", "")
         where = (f'<a href="{esc(p["venue_link"])}" class="author-link" target="_blank" '
                  f'rel="noopener noreferrer">{esc(venue)}</a>'
@@ -609,7 +611,7 @@ def generate_project_pages(data, motion=""):
         # then where and when it appeared; the links follow.
         meta = (f'<div class="paper-authors">{_authors_html(p.get("author_list") or [])}</div>'
                 f'<div class="paper-venue">'
-                + " &middot; ".join(x for x in [where, None if submitted else esc(p.get("city") or ""), esc(format_date(p.get("date", ""), day=False))] if x)
+                + " &middot; ".join(x for x in [where, None if submitted else esc(p.get("city") or ""), esc(when)] if x)
                 + '</div>' + _lab_html(p, positions, tones))
         slug = p["id"]
         folder = "local" if p.get("local") else "projects"
@@ -630,7 +632,7 @@ def generate_project_pages(data, motion=""):
         body += references + _bibtex_html(p.get("bibtex"), f"../../{BIBTEX_DIR}/{p['id']}.txt")
         if not p.get("local"):
             written.add(slug)
-            old = slugify(p["title"])  # the address before pages were named by id
+            old = slugify(re.sub(r"^\S+: ", "", p["title"]))  # the address before pages were named by id, from the title without a short name
             _redirect(BASE_DIR / "projects" / old, f"{site}/projects/{slug}/", f"../{slug}/")
             written.add(old)
         # The page prints the record, so its links carry no BibTeX entry.

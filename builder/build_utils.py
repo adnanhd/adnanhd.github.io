@@ -760,10 +760,12 @@ def cite(text, data, mark):
 
 
 def _letter_labels(papers):
-    """Papers of one venue and year take a letter, the oldest `a`: CVPR 2026a."""
+    """Papers of one venue and year take a letter, the oldest `a`: CVPR 2026a.
+    A submitted paper has no venue to tell apart, so it takes none."""
     same = {}
     for p in sorted(papers, key=lambda p: parse_date(p.get("date")).toordinal()):
-        same.setdefault(p["label"], []).append(p)
+        if p["stage"] != "submitted":
+            same.setdefault(p["label"], []).append(p)
     for group in same.values():
         if len(group) > 1:
             for i, p in enumerate(group):

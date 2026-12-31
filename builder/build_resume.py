@@ -331,17 +331,19 @@ def render_skills(data):
     def _joined(items):
         return ", ".join(_fmt(s) for s in items)
 
-    # A research area carries the linked codes of the coursework group
-    # mapped to it (derived.coursework_areas), so the courses sit beside
-    # the area they ground instead of on lines of their own.
+    # A line for each research area of a coursework group
+    # (derived.coursework_areas), then one line with the linked course
+    # codes, the groups in the order of the areas.
     groups = data["derived"]["coursework"]
     codes = {}
     for group, area in data["derived"]["coursework_areas"].items():
         links = [m.group(0) for course in groups.get(group) or [] for m in _MD_LINK.finditer(course)]
         if links:
-            codes[area] = f" ({_tex_with_links(', '.join(links))})"
-    lines = [f"\\textbf{{{tex_escape(area)}{codes[area]}}}{{: {_joined(items)}}}"
-             for area, items in areas.items() if items and area in codes]
+            codes[area] = _tex_with_links(', '.join(links))
+    shown = {area: items for area, items in areas.items() if items and area in codes}
+    lines = [f"\\textbf{{{tex_escape(area)}}}{{: {_joined(items)}}}" for area, items in shown.items()]
+    if shown:
+        lines.append(f"\\textbf{{Coursework}}{{: {'; '.join(codes[area] for area in shown)}}}")
     return " \\\\\n     ".join(lines)
 
 
