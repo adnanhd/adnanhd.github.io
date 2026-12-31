@@ -30,6 +30,7 @@ COLOURS = 64
 
 PAGE = """<!doctype html><meta charset="utf-8"><title>pending</title>
 <link rel="stylesheet" href="{repo}/assets/css/style.css">
+<link rel="stylesheet" href="{repo}/assets/css/widget.css">
 <style>
 html, body {{ margin: 0; background: #fff; }}
 #sheet {{ display: grid; grid-template-columns: repeat({columns}, {width}px); }}
