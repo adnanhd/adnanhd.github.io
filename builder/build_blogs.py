@@ -161,7 +161,7 @@ def _number_targets(html):
 
 _FN_REF = re.compile(r'<a\s+href="#fn(\d+)"\s+class="footnote-ref"\s+id="fnref(\d+)"'
                      r'\s+role="doc-noteref"><sup>\d+</sup></a>')
-_FN_ITEM = re.compile(r'<li\s+id="fn(\d+)">(.*?)</li>\s*(?=<li\s+id="fn\d+">|</ol>)', re.S)
+_FN_ITEM = re.compile(r'<li\s+id="fn(\d+)">(.*?)</li>\s*(?=<li\s+id="fn\d+">|\Z)', re.S)
 _FN_BACK = re.compile(r'<a\s+href="#fnref\d+"\s+class="footnote-back"\s+role="doc-backlink">')
 
 
