@@ -1,10 +1,11 @@
 """Validate the raw data/ and meta/ YAML files against meta/schema.yaml.
 
 The schema maps each file to a record. A record maps field names to specs;
-a field name ending in "!" is required, and any field the record does not
-name is an error. A spec is either a string or a dict:
+a field name ending in "!" is required, one ending in "!field=word" only
+where that field holds the word, and any field the record does not name is
+an error. A spec is either a string or a dict:
 
-  str, text, name, int, bool, url, date, dates, years, term, apa, any
+  str, text, name, int, bool, url, commit, date, dates, years, term, apa, any
   key:<pool>          a key of a pool (authors, venues, courses,
                       institutions, papers, positions, coursework_groups,
                       home_sections, page_sections, pdf_sections)
@@ -31,6 +32,7 @@ PATTERNS = {
     "dates": r"^\d{4}-\d{2}(-\d{2})?/(\d{4}-\d{2}(-\d{2})?|\.\.)$",
     "years": r"^\d{4}/\d{4}$",
     "term": r"^\d{4}-(spring|summer|fall)$",
+    "commit": r"^[0-9a-f]{40}$",
     "url": r"^(https?://\S+|mailto:\S+|[A-Za-z0-9_][A-Za-z0-9_./%-]*)$",
 }
 
@@ -153,8 +155,12 @@ class Validator:
     def record(self, fields, value, where):
         if not isinstance(value, dict):
             raise Invalid(f"{where}: expected a mapping")
-        names = {f.rstrip("!"): f.endswith("!") for f in fields}
-        specs = {f.rstrip("!"): s for f, s in fields.items()}
+        names, specs = {}, {}
+        for f, s in fields.items():
+            k, required, when = f.partition("!")
+            field, _, word = when.partition("=")
+            names[k] = bool(required) and (not when or value.get(field) == word)
+            specs[k] = s
         for k in value:
             if k not in names:
                 raise Invalid(f"{where}: unknown field {k!r}")

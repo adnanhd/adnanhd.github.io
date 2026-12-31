@@ -33,9 +33,9 @@ files:
 records:
   # --- shared pieces
   news_item: {"date!": date, "text!": text, topic: str, where: name}
-  # commit: the commit of a Code link's repository that the paper page shows and links to
+  # commit: the commit of a Code link's repository, which every page shows it at; a Code link needs one
   # Lab: the page a lab keeps for the paper; the site's own page is the project page
-  link: {"name!": "enum:DOI,ISBN,arXiv,OpenReview,ECVA,PDF,Thesis,Code,Data,Lab,Video", "url!": url, commit: str}
+  link: {"name!": "enum:DOI,ISBN,arXiv,OpenReview,ECVA,PDF,Thesis,Code,Data,Lab,Video", "url!": url, "commit!name=Code": commit}
   linked_name: {"name!": name, "url!": url}
   award:
     "name!": name
