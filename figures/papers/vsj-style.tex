@@ -1,0 +1,23 @@
+% Shared preamble of the VSJ page figures: fonts, colours and line styles.
+% A figure starts with \input{vsj-style} and draws in \begin{tikzpicture}[vsj],
+% 139.7 mm wide, so the text has one size across the figures of the page.
+\documentclass[border=0pt, multi=tikzpicture]{standalone}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{cprior}{HTML}{2E69B2}% the prior P and what an existing rule does on its own
+\definecolor{cvsj}{HTML}{A54358}% the VSJ Jacobian J* and VSJ's results
+\definecolor{cker}{HTML}{7B52A4}% constraints: rows of F, ker(F), feasible sets
+\definecolor{cgray}{HTML}{6B6B6B}% auxiliary lines
+\definecolor{cstep}{HTML}{007F4E}% panel numbers, the green of the page's list numbers
+\newcommand{\sm}[4]{\bigl[\begin{smallmatrix}#1&#2\\ #3&#4\end{smallmatrix}\bigr]}
+\tikzset{
+  vsj/.style={x=1mm, y=1mm, >={Stealth[length=1.4mm, width=1.1mm]}},
+  lab/.style={font=\scriptsize, inner sep=0.5pt},
+  row/.style={font=\scriptsize, inner sep=0pt, anchor=base west},
+  ttl/.style={font=\footnotesize, inner sep=0pt, anchor=base west},
+  vec/.style={->, line width=0.7pt},
+  aux/.style={cgray, line width=0.35pt},
+  drop/.style={cgray, line width=0.4pt, dash pattern=on 1.1pt off 0.8pt},
+  kept/.style={cgray, line width=0.4pt, dash pattern=on 0.3pt off 0.8pt, line cap=round}}

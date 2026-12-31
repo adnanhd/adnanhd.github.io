@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>https://adnanhd.github.io/blogs/</loc>
-    <lastmod>2026-10-06</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -205,6 +205,11 @@
   <url>
     <loc>https://adnanhd.github.io/projects/bucketed-losses/</loc>
     <lastmod>2024-10-01</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://adnanhd.github.io/projects/vsj/</loc>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
 </urlset>
