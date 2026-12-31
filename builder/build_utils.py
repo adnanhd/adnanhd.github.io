@@ -583,7 +583,8 @@ def _title_case(phrase):
 def _normalize_keywords(data):
     """bio.yaml research_keywords (group -> phrases) -> derived.keywords,
     the flat list cv.pdf prints, and derived.research_areas, one resume
-    line per group titled by coursework_groups.<group>.resume."""
+    line per group titled by coursework_groups.<group>.resume, with the
+    group's course topics first."""
     bio = data.get("bio") or {}
     kw = bio.get("research_keywords") or {}
     groups = bio.get("coursework_groups") or {}
@@ -591,7 +592,7 @@ def _normalize_keywords(data):
     derived["keywords"], derived["research_areas"] = [], {}
     for g, phrases in kw.items():
         derived["keywords"] += phrases
-        derived["research_areas"][groups[g]["resume"]] = [_title_case(p) for p in phrases]
+        derived["research_areas"][groups[g]["resume"]] = [_title_case(p) for p in (groups[g].get("topics") or []) + phrases]
 
 
 def _normalize_coursework(data):

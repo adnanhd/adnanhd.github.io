@@ -32,9 +32,9 @@
 \renewcommand{\footrulewidth}{0pt}
 
 % Adjust margins
-\addtolength{\oddsidemargin}{-0.5in}
-\addtolength{\evensidemargin}{-0.5in}
-\addtolength{\textwidth}{1in}
+\addtolength{\oddsidemargin}{-0.6in}
+\addtolength{\evensidemargin}{-0.6in}
+\addtolength{\textwidth}{1.2in}
 \addtolength{\topmargin}{-.6in}
 \addtolength{\textheight}{1.2in}
 
@@ -99,6 +99,12 @@
 \newcommand{\resumeItemListStart}{\begin{itemize}[parsep=0pt, itemsep=2pt]}
 \newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
 
+% Text that is wider than the line is scaled down to it, a hair below its
+% width: a box of the full width can fall to a line of its own.
+\newsavebox{\fitbox}
+\newcommand{\fitwidth}[1]{\sbox{\fitbox}{#1}%
+  \ifdim\wd\fitbox>\linewidth\resizebox{.999\linewidth}{!}{\usebox{\fitbox}}\else\usebox{\fitbox}\fi}
+
 %-------------------------------------------
 %%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%
 
@@ -142,9 +148,9 @@
 %-----------RESEARCH INTERESTS AND COURSEWORK-----------
 \section{Research Interests and Coursework}
  \begin{itemize}[leftmargin=0.15in, label={}]
-    \small{\item{
+    \small{\item{\fitwidth{\begin{tabular}[t]{@{}l@{}}
      {{SKILLS}}
-    }}
+    \end{tabular}}}}
  \end{itemize}
 
 %-------------------------------------------

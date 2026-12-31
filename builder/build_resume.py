@@ -331,19 +331,16 @@ def render_skills(data):
     def _joined(items):
         return ", ".join(_fmt(s) for s in items)
 
-    # A line for each research area of a coursework group
-    # (derived.coursework_areas), then one line with the linked course
-    # codes, the groups in the order of the areas.
+    # One line for each research area of a coursework group
+    # (derived.coursework_areas): the area, the linked codes of the group's
+    # courses, the keywords. The template sets the lines as wide as the page.
     groups = data["derived"]["coursework"]
-    codes = {}
+    lines = []
     for group, area in data["derived"]["coursework_areas"].items():
+        items = areas.get(area)
         links = [m.group(0) for course in groups.get(group) or [] for m in _MD_LINK.finditer(course)]
-        if links:
-            codes[area] = _tex_with_links(', '.join(links))
-    shown = {area: items for area, items in areas.items() if items and area in codes}
-    lines = [f"\\textbf{{{tex_escape(area)}}}{{: {_joined(items)}}}" for area, items in shown.items()]
-    if shown:
-        lines.append(f"\\textbf{{Coursework}}{{: {'; '.join(codes[area] for area in shown)}}}")
+        if items and links:
+            lines.append(f"\\textbf{{{tex_escape(area)}}} ({_tex_with_links(', '.join(links))}): {_joined(items)}")
     return " \\\\\n     ".join(lines)
 
 

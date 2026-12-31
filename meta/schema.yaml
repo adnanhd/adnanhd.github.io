@@ -69,7 +69,7 @@ records:
     texts: {map: record:own_text}
     "cv!": {"page!": list:key:page_sections, "pdf!": list:key:pdf_sections}
     research_keywords: {map: list:str, keys: key:coursework_groups}
-    coursework_groups: {map: {"title!": name, "resume!": name}}
+    coursework_groups: {map: {"title!": name, "resume!": name, topics: list:str}}
     social: {map: str}
     custom_links: list:record:linked_name
 
